@@ -1,7 +1,7 @@
 ---
 name: formio-auth
 description: >-
-  Form.io authentication and authorization — resource-backed login, roles and RBAC, group permissions, SSO (OIDC, OAuth, SAML, LDAP) with role mapping, Token Swap, Custom JWT, email-token auth (magic links, password reset), and JWT/session mechanics (`x-jwt-token`, logout, 2FA, reCAPTCHA). Use when the user asks to configure how users sign in or what they may do — SSO, OIDC, SAML, LDAP, Token Swap, Custom JWT, passwordless auth, password reset, sessions, roles, permissions, RBAC, group permissions, 2FA, or reCAPTCHA. Not for: designing the data model (see `formio-resource-planner`); building an app (see `formio-application`); adding a Login or Role Assignment action to one form (see `formio-actions`).
+  Form.io authentication and authorization — resource-backed login, roles, RBAC and group permissions, SSO (OIDC, OAuth, SAML, LDAP) with role mapping, Token Swap, Custom JWT, email-token auth (magic links, password reset), and sessions (`x-jwt-token`, logout, 2FA, reCAPTCHA). Use when the user asks to configure how users sign in or what they may do. Not for: designing the data model (see `formio-resource-planner`); a Login or Role Assignment action on one form (see `formio-actions`).
 ---
 
 ## Preflight — the Form.io MCP server

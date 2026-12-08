@@ -11,10 +11,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allSkills, repoRoot } from './helpers.js';
+import { UNGATED_SKILLS, allSkills, repoRoot } from './helpers.js';
 
 // The handoff target carries no preflight, and the planner calls no MCP tool.
-const EXEMPT = ['formio-mcp-setup', 'formio-resource-planner'];
+const EXEMPT = [...UNGATED_SKILLS, 'formio-resource-planner'];
 
 const WRITES_SENTENCE = /Before the first call that WRITES \(([^)]*)\)/;
 

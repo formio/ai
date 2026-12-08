@@ -1,7 +1,7 @@
 ---
 name: formio-mcp-setup
 description: >-
-  Connects the Form.io MCP server (`@formio/mcp`) to the running coding agent — Claude Code, Cursor, VS Code, or Codex — so the Form.io skills have tools to call, then records which Form.io project this directory uses. Use when a Form.io skill finds the MCP tools missing, when no Form.io tools are available, or when the user asks to install, connect, configure, or fix the Form.io MCP server. Not for: logging in to Form.io — the server opens that in the browser on the first tool call; an application's end-user auth (see `formio-auth`); building anything with Form.io — return to the skill that sent you here.
+  Connects the Form.io MCP server (`@formio/mcp`) to the running coding agent — Claude Code, Cursor, VS Code, or Codex — so the Form.io skills have tools to call, and records which Form.io project this directory uses. Use when a Form.io skill finds the MCP tools missing, or the user asks to install, connect, or fix the Form.io MCP server. Not for: logging in to Form.io — the server opens that on the first tool call; end-user auth (see `formio-auth`); building anything — return to the skill that sent you here.
 ---
 
 # Connect the Form.io MCP server
@@ -15,6 +15,7 @@ Your job here is to write that configuration, get it approved, and hand control 
 - **Not** collecting an API key. Nothing you write into a client configuration file contains a URL, a key, or any other secret.
 - **Not** continuing the user's original request. Configuration only takes effect after a reload, so this skill ends by asking them to reload and ask again.
 - **Not** logging the user in to Form.io. The server opens the Form.io login in the browser on the first tool call that needs it and caches the token, so there is no login step to run here. `formio-auth` is about how an application's own users sign in, not about this.
+- **Not** connecting an MCP client — Claude Desktop, a team's assistant — to a project's forms for that project's own users, so they can fill in or look up submissions through it. That client talks to the forms' own agent endpoint, not to this library's server; load `formio-extensions` for it.
 
 You **are** offering to capture which Form.io project to use — see Step 4. That is one errand for the user rather than two, and it means the first Form.io tool call after the reload works instead of failing with "no project configured". It is an offer, never a requirement.
 

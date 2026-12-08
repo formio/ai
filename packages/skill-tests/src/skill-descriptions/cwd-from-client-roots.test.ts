@@ -12,12 +12,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allSkills, repoRoot, toPosixPath } from './helpers.js';
+import { UNGATED_SKILLS, allSkills, repoRoot, toPosixPath } from './helpers.js';
 
 const PREFLIGHT_LEAD = '**Available tools are not a configured project.**';
 
 // The handoff target carries no preflight, and the planner calls no MCP tool.
-const EXEMPT = ['formio-mcp-setup', 'formio-resource-planner'];
+const EXEMPT = [...UNGATED_SKILLS, 'formio-resource-planner'];
 
 function preflightOf(path: string): string | undefined {
   return readFileSync(join(repoRoot, path), 'utf8')

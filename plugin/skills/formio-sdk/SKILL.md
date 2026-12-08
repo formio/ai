@@ -1,7 +1,7 @@
 ---
 name: formio-sdk
 description: >-
-  Source-derived reference for the Form.io JavaScript SDK (`@formio/js`) and its Utilities (`@formio/js/utils`): `Formio.*` statics (`setBaseUrl`, `setProjectUrl`, `setToken`, `currentUser`, `logout`), `new Formio(url)` instances, `Formio.createForm`, plugins, and `Utils` (Evaluator, traversal, conditions, JSONLogic, mask/sanitize). Use when the user asks to call a `Formio.*` method, use a `new Formio(...)` instance, invoke a `Utils.*` helper, evaluate JSONLogic, register a plugin, or decode the JWT. Not for: REST endpoints (see `formio-api`); app builds (see `formio-application`); `@formio/angular` wrappers (see `formio-angular`); embedding a form (see `formio-form`).
+  Reference for the Form.io JavaScript SDK (`@formio/js`) and its Utilities (`@formio/js/utils`): `Formio.*` statics (`setBaseUrl`, `setProjectUrl`, `setToken`), `new Formio(url)` instances, plugins, and `Utils` (Evaluator, JSONLogic, traversal). Use when the user asks to call a `Formio.*` method or `Utils.*` helper, evaluate JSONLogic, register a plugin, or decode the JWT. Not for: REST endpoints (see `formio-api`); `@formio/angular` wrappers (see `formio-angular`); embedding a form (see `formio-form`).
 ---
 
 # Form.io SDK Skills

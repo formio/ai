@@ -93,6 +93,7 @@ A single monolithic "Form.io skill" would be loaded in full for every request, w
 | **Reference** | [`formio-auth`](./plugin/skills/formio-auth/SKILL.md) | Auth architecture on top of the model: SSO (OIDC/OAuth, SAML, LDAP), Token Swap, Custom JWT, passwordless, JWT/session mechanics, 2FA, reCAPTCHA, RBAC tuning. |
 | **Reference** | [`formio-api`](./plugin/skills/formio-api/SKILL.md) | The full REST surface across platform, project, runtime, and PDF scopes. |
 | **Reference** | [`formio-sdk`](./plugin/skills/formio-sdk/SKILL.md) | `@formio/js` and `@formio/js/utils` — statics, instances, `Formio.createForm`, plugins, `Utils`. |
+| **Catalog** | [`formio-extensions`](./plugin/skills/formio-extensions/SKILL.md) | Requests for a capability installed separately, as an [extension](./extensions/README.md). Hands the request to the extension's skill when it is installed, and gives the install command when it is not. |
 | **Bootstrap** | [`formio-mcp-setup`](./plugin/skills/formio-mcp-setup/SKILL.md) | Connecting the MCP server to whichever client is running, and capturing the project URL. The single remedy every other skill offers when the tools are absent. |
 
 Nested sub-skills — [`formio-angular-resources`](./plugin/skills/formio-angular/formio-angular-resources/SKILL.md), [`formio-angular-form`](./plugin/skills/formio-angular/formio-angular-form/SKILL.md), [`formio-react-resources`](./plugin/skills/formio-react/formio-react-resources/SKILL.md), [`formio-react-form`](./plugin/skills/formio-react/formio-react-form/SKILL.md) — are **loaded by file path** by their parent, not activated by name. They do the per-resource and per-form generation work.
@@ -568,6 +569,7 @@ The seams are deliberate, so extension is additive:
   ```
 
   `formio-react` extends the second payload with `branch: 'greenfield' | 'existing'` and, on the existing branch, its inspection findings — an addition its own sub-skill consumes, not something the orchestrator supplies.
+- **A new Form.io product** — an extension under [`extensions/`](./extensions/README.md#adding-an-extension): a plugin of its own, reached from the core through one registry row in `formio-extensions`, so the core's always-loaded descriptions do not grow with every product.
 - **A new capability area** — a new reference skill with a three-clause description whose "not for" clause disambiguates it from its neighbors, plus an `## MCP Tool Preference` section.
 - **A new MCP tool** — register it through `registerAllTools` in `packages/mcp-server/`, then reference it from the skills that should prefer it over raw HTTP.
 

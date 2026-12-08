@@ -14,28 +14,19 @@
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { UNGATED_SKILLS, allSkillDocuments, allSkills, repoRoot } from './helpers.js';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const skillsRoot = join(repoRoot, 'plugin/skills');
 
 // The handoff target carries no probe (it IS the fallback), and the planner calls
 // no MCP tool by design — it writes template.md / template.json locally and says
 // so, and `formio-application` has already probed before invoking it.
-const EXEMPT = ['formio-mcp-setup', 'formio-resource-planner'];
-
-function walk(dir: string, name: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) return walk(full, name);
-    return entry.isFile() && entry.name === name ? [full] : [];
-  });
-}
+const EXEMPT = [...UNGATED_SKILLS, 'formio-resource-planner'];
 
 function allSkillMd(): string[] {
-  return walk(skillsRoot, 'SKILL.md');
+  return allSkills().map((skill) => join(repoRoot, skill.path));
 }
 
 function probingSkillMd(): string[] {
@@ -43,13 +34,7 @@ function probingSkillMd(): string[] {
 }
 
 function allMarkdown(): string[] {
-  const collect = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) return collect(full);
-      return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
-    });
-  return collect(skillsRoot);
+  return allSkillDocuments().map((doc) => join(repoRoot, doc.path));
 }
 
 function read(path: string): string {
@@ -61,8 +46,8 @@ function offenders(paths: string[], predicate: (text: string) => boolean): strin
 }
 
 describe('every tool-calling skill probes the project configuration', () => {
-  it('covers fifteen skills — the seventeen SKILL.md files minus the two exemptions', () => {
-    expect(allSkillMd()).toHaveLength(17);
+  it('covers fifteen skills — the eighteen SKILL.md files minus the three exemptions', () => {
+    expect(allSkillMd()).toHaveLength(18);
     expect(probingSkillMd()).toHaveLength(15);
   });
 
@@ -480,7 +465,7 @@ describe('the Angular sub-skill treats project_get as the authority', () => {
 // the machine-local mapping. The skills need the vocabulary to say where a value
 // came from — but not the precedence rule itself, which the server reports.
 describe('the skills know about the committed configuration', () => {
-  const EXEMPT_FROM_PROBE = ['formio-mcp-setup', 'formio-resource-planner'];
+  const EXEMPT_FROM_PROBE = [...UNGATED_SKILLS, 'formio-resource-planner'];
 
   const probing = () =>
     allSkillMd().filter((path) => !EXEMPT_FROM_PROBE.some((skill) => path.includes(`/${skill}/`)));
@@ -590,7 +575,7 @@ describe('this repository carries no committed project configuration', () => {
 // domain — so presenting the two as co-equal values to configure asks every reader
 // to reason about a value they will almost never supply.
 describe('the Project URL is the single configuration', () => {
-  const EXEMPT = ['formio-mcp-setup', 'formio-resource-planner'];
+  const EXEMPT = [...UNGATED_SKILLS, 'formio-resource-planner'];
   const probing = () =>
     allSkillMd().filter((path) => !EXEMPT.some((skill) => path.includes(`/${skill}/`)));
 

@@ -17,6 +17,9 @@ jobs:
       # Consumed by the image jobs below, which run on their own runners and so
       # cannot see this job's step outputs.
       image_version: ${{ steps.dockerhub.outputs.version }}
+      # Read by extension-sync: a push that carried changesets opened the Version
+      # Packages PR instead of publishing, so there is nothing to sync.
+      has_changesets: ${{ steps.changesets.outputs['has-changesets'] }}
     permissions:
       contents: write
       pull-requests: write
@@ -237,6 +240,68 @@ jobs:
           else
             echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           fi
+
+  ### Sync each newly published extension to its public install repository.
+  # `pnpm -r publish` above publishes `@formio/ai-<name>` like any other workspace
+  # package; this job then opens or updates a pull request on the extension's
+  # install repository (`formio/uag` for the UAG) that replaces `agent-plugin/`
+  # with the published tarball. It runs only for an extension whose version this
+  # push changed, so a core-only release syncs nothing.
+  #
+  # Its own job, after the release job, so a sync failure can never touch the npm,
+  # registry, bundle or image publishes — and so the token it reads is the only
+  # secret in reach. EXTENSION_SYNC_TOKEN is a fine-grained token of the `travist`
+  # account limited to contents and pull-request write on the install
+  # repositories; without it the sync script warns and exits 0.
+  extension-sync:
+    needs: plugin-changeset
+    if: needs.plugin-changeset.outputs.has_changesets != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The parent commit, to tell which extension versions this push changed.
+          fetch-depth: 2
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Sync extensions whose version changed
+        env:
+          EXTENSION_SYNC_TOKEN: ${{ secrets.EXTENSION_SYNC_TOKEN }}
+        run: |
+          set -euo pipefail
+          for manifest in extensions/*/package.json; do
+            name=$(basename "$(dirname "$manifest")")
+            package=$(jq -r .name "$manifest")
+            version=$(jq -r .version "$manifest")
+            previous=$(git show "HEAD^:${manifest}" 2>/dev/null | jq -r .version || echo none)
+            if [ "$version" = "$previous" ]; then
+              echo "${package} stays at ${version} — nothing to sync."
+              continue
+            fi
+
+            # Same wait as the server's: npm accepts a publish before it lists it.
+            DEADLINE=$((SECONDS + 600))
+            until npm view "${package}@${version}" version >/dev/null 2>&1; do
+              if [ "$SECONDS" -ge "$DEADLINE" ]; then
+                echo "::error::npm still does not list ${package}@${version}; re-run this job once it does."
+                exit 1
+              fi
+              echo "Waiting for npm to list ${package}@${version}…"
+              sleep 15
+            done
+
+            pnpm sync:extension "$name"
+          done
 
   ### Build the container image, one architecture per native runner.
   # arm64 as well as amd64: a large share of developers run Apple Silicon, where an

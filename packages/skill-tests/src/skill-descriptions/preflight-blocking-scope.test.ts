@@ -18,37 +18,24 @@
 // authenticates, so there is no installed-but-unauthenticated state for a skill to
 // describe, and eleven copies of the description cost more attention than they bought.
 
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { allSkillDocuments, allSkills, isUngated, repoRoot } from './helpers.js';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const skillsRoot = join(repoRoot, 'plugin/skills');
 
-function walk(dir: string, name: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) return walk(full, name);
-    return entry.isFile() && entry.name === name ? [full] : [];
-  });
-}
-
 function allMarkdown(): string[] {
-  const collect = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) return collect(full);
-      return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
-    });
-  return collect(skillsRoot);
+  return allSkillDocuments().map((doc) => join(repoRoot, doc.path));
 }
 
 // formio-mcp-setup is the remedy, not a holder of the gate: it runs precisely
 // when no tools exist, and it is the one skill allowed to give install and
-// reload instructions.
+// reload instructions. formio-extensions calls no tool (UNGATED_SKILLS).
 function gatedSkillMd(): string[] {
-  return walk(skillsRoot, 'SKILL.md').filter((path) => !path.includes('/formio-mcp-setup/'));
+  return allSkills()
+    .map((skill) => join(repoRoot, skill.path))
+    .filter((path) => !isUngated(path));
 }
 
 function read(path: string): string {

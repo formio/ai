@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the boundary the `formio-actions` skill holds: it claims per-form action mechanics and routes authentication architecture to `formio-auth`.
+
 ## Requirements
+
 ### Requirement: formio-actions claims per-form action mechanics and routes auth architecture to formio-auth
 
 The `formio-actions` `SKILL.md` frontmatter `description` SHALL keep its trigger surface scoped to per-form action mechanics — adding, configuring, or troubleshooting actions on a form, choosing an action type, the action execution lifecycle, action settings/priorities/conditions/handlers, and the per-form shapes of email, login, webhook, role, save, and reset-password actions. It SHALL contain a `Not for:` clause naming the backtick-delimited `` `formio-auth` `` for auth-architecture concerns — SSO (OIDC/OAuth/SAML/LDAP), Token Swap, Custom JWT, JWT/session mechanics, 2FA, and RBAC tuning.
@@ -65,3 +67,11 @@ The `formio-actions` `SKILL.md` frontmatter `description` SHALL keep its trigger
 - **THEN** it updates the default Save action's `settings.resource` to the user resource
 - **AND** it does not describe Save as built-in and already correct
 
+### Requirement: formio-actions hands Agent: Run task to formio-uag
+
+The `formio-actions` description's `Not for:` clause SHALL name `formio-uag` for the UAG's "Agent: Run task" action, and its Action Types section SHALL state that Form.io's catalog does not list `agentRunTask`, that `action_create` refuses it, and that `formio-uag` owns it.
+
+#### Scenario: A Run task request
+
+- **WHEN** the user asks to add an "Agent: Run task" action to a form
+- **THEN** `formio-uag` activates, not `formio-actions`

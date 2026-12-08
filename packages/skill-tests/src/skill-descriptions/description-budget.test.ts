@@ -16,8 +16,12 @@ import { DESCRIPTION_BUDGET, allSkills, descriptionOf, topLevelSkills } from './
 // is what routing depends on. Every installed skill and plugin shares that listing, so
 // this library cannot fit it alone; it keeps its own share bounded instead, and a new
 // skill pays for its description by tightening the others rather than growing the total.
-// Measured over the top-level skills, which are the ones Claude Code registers.
-export const LIBRARY_LISTING_BUDGET = 9_600;
+// Measured over the top-level skills, which are the ones Claude Code registers. At 7,200
+// the core library leaves room in a default listing for the names and for an extension or
+// two; the catalog `formio-extensions` is used least by design, so its description is the
+// first dropped when the listing overflows, and the routing eval's `core-pressure` profile
+// measures that case.
+export const LIBRARY_LISTING_BUDGET = 7_200;
 
 describe('skill description budget', () => {
   // Every skill in the library, nested ones included: the budget is also the

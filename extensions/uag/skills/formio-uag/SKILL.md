@@ -34,6 +34,10 @@ One deployment serves them all, over the same forms. The rest of the references:
 | Compose stacks, environment variables, engines, the database, modules, plugins and add-ons, AI Document, production | [references/deployment.md](./references/deployment.md) |
 | A symptom and its cause | [references/troubleshooting.md](./references/troubleshooting.md) |
 
+## Requires the Form.io core library
+
+**This skill is an extension of the Form.io core library and needs that library installed beside it.** Check for it when you reach the first step that needs a core skill or a Form.io tool, not when this skill activates: the core library is present when the `formio-mcp-setup` skill is in your list of available skills, under its bare name or a client-namespaced one such as `formio-ai:formio-mcp-setup`. If it is, continue with the preflight below. If it is not, tell the user that this skill needs the Form.io core library, that it installs with `npx skills add formio/ai` or, in Claude Code, as the `formio-ai` plugin from the `formio` marketplace (`/plugin marketplace add formio/ai`, then `/plugin install formio-ai@formio`), and that their client may need a reload or a new session before it is listed. Then stop before any step that needs a core skill or a Form.io tool. Questions this skill’s own text answers need neither, and you may still answer them.
+
 ## Preflight — the Form.io MCP server
 
 **Check this when you reach your first Form.io tool call, not when this skill activates.** The check is whether `form_list` is callable by you, under whatever name this client exposes it. If it is, proceed. If it is not, load the `formio-mcp-setup` skill and use it to help the user connect the server; that skill is the only remedy you offer, and this skill writes no MCP configuration itself.
@@ -44,7 +48,7 @@ One deployment serves them all, over the same forms. The rest of the references:
 
 Do **not** work around missing tools by making direct HTTP requests against a Form.io deployment, and do not write a throwaway script that makes them for you. This library documents the whole Form.io REST surface, which makes hand-rolling requests tempting and wrong — it bypasses the guardrails the tools enforce and can write to a live deployment unreviewed. Stop and report what is blocking instead.
 
-That ban is on **build-time** work — the configuring you do in this session. It says nothing about the application you are building: an app is expected to call the Form.io REST API **at runtime**, to log its users in and to read and write their submissions, and [`formio-api`](../formio-api/SKILL.md)'s runtime-scope references document those endpoints for exactly that code.
+That ban is on **build-time** work — the configuring you do in this session. It says nothing about the application you are building: an app is expected to call the Form.io REST API **at runtime**, to log its users in and to read and write their submissions, and `formio-api`'s runtime-scope references document those endpoints for exactly that code.
 
 The same line runs through the UAG. Code you write into the user's application or server — a relay that calls `{form}/agent/extract`, an MCP client that calls `{uagUrl}/mcp`, a chat page — is runtime code, and the references below document it for exactly that purpose. Probing a live UAG from this session (a `curl` to `/agent/capabilities`, a test `decide` call) is not yours to run: write the command into the verification steps you hand the user, and let them run it.
 
@@ -160,7 +164,7 @@ The UAG is also an MCP server, at `{uagUrl}/mcp`, with tools such as `get_forms`
 - `baseUrl` refers only to the **Base URL** — the deployment hosting the project.
 - `projectUrl` refers only to the **Project URL** — the project this work reads and writes, and the one value anyone supplies.
 
-Both are values `project_get` reports, not variables to read: nothing looks them up in the environment. Neither is composed from the other, and the shapes each one takes on each kind of deployment are in [`project-urls.md`](../formio-mcp-setup/references/project-urls.md) rather than here — one copy, so the two cannot drift apart.
+Both are values `project_get` reports, not variables to read: nothing looks them up in the environment. Neither is composed from the other, and the shapes each one takes on each kind of deployment are in `formio-mcp-setup`'s `project-urls.md` rather than here — one copy, so the two cannot drift apart.
 
 `uagUrl` refers only to the **UAG URL**, which the user supplies and the application's own configuration holds. In code samples, `{uagUrl}` is that value, `{form}` is a form's URL on the UAG (see [The UAG URL is a third value](#the-uag-url-is-a-third-value)), and `{projectUrl}/{formPath}` is the same form on Form.io.
 

@@ -1,7 +1,7 @@
 ---
 name: formio-actions
 description: >-
-  Configure Form.io actions — the server-side layer for email notifications, login, webhooks, role assignment, and form-to-form saves: types, settings, handler/method, priorities, conditions. Use when the user wants to add, configure, or troubleshoot an action on a form, even without saying "action": "send an email when someone submits", "add login to this form", "assign a role after registration", "call a webhook on update". Not for: SSO, Token Swap, Custom JWT, sessions, 2FA, or RBAC (see `formio-auth`); REST endpoint lookups (see `formio-api`); the UAG's "Agent: Run task" action (see `formio-uag`).
+  Configure Form.io actions — the server-side layer for email, login, webhooks, role assignment, and form-to-form saves: settings, priorities, conditions. Use when the user wants to add, configure, or troubleshoot an action on a form, even without saying "action": "send an email when someone submits", "assign a role after registration", "call a webhook on update". Not for: SSO, Custom JWT, sessions, 2FA, or RBAC (see `formio-auth`); REST endpoints (see `formio-api`); the UAG's "Agent: Run task" (see `formio-extensions`).
 ---
 
 # Form.io Actions Reference
@@ -158,7 +158,7 @@ Form.io ships 6 action types in the open-source server, of which this skill docu
 
 For detailed settings and configuration for each action type, read `references/action-types.md`. A server's catalog is dynamic and may expose action types beyond these — types that copy submissions into an external system of record are out of scope for this skill; see "Action types this reference does not cover" in that file.
 
-The Universal Agent Gateway (UAG) adds one action of its own, **"Agent: Run task"** (`agentRunTask`), which runs a form's agent task on submissions sent to the UAG. Form.io's own catalog does not list it, so `action_type_list` will not show it and `action_create` refuses it. It belongs to `formio-uag`, which documents its settings and the ways to add it.
+The Universal Agent Gateway (UAG) adds one action of its own, **"Agent: Run task"** (`agentRunTask`), which runs a form's agent task on submissions sent to the UAG. Form.io's own catalog does not list it, so `action_type_list` will not show it and `action_create` refuses it. It belongs to the UAG extension, reached through `formio-extensions`, whose skill documents its settings and the ways to add it.
 
 ## Conditions
 

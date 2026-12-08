@@ -203,56 +203,289 @@
       "id": "uag-mcp-claude",
       "prompt": "Let our support staff use Claude Desktop to file and look up service requests in our Form.io project.",
       "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
-      "expected_skill": "formio-uag",
-      "must_not": ["formio-mcp-setup", "formio-auth"]
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-mcp-setup", "formio-auth"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-mcp-setup", "formio-auth"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-mcp-setup"]
+        }
+      }
     },
     {
       "id": "uag-chat-widget",
       "prompt": "Add a chat to our service request page so customers can fill in the form by just talking to it.",
       "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
-      "expected_skill": "formio-uag",
-      "must_not": ["formio-form", "formio-form-builder"]
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-form", "formio-form-builder"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-form", "formio-form-builder"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-form"]
+        }
+      }
     },
     {
       "id": "uag-formflow-prefill",
       "prompt": "When a policyholder describes the accident in the first box, fill in the rest of the claim wizard for them automatically.",
       "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
-      "expected_skill": "formio-uag",
-      "must_not": ["formio-form"]
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-form"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-form"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-form"]
+        }
+      }
     },
     {
       "id": "uag-workflow-score",
       "prompt": "Have an AI agent score every college application as soon as it is submitted, and save its decision on the submission.",
       "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
-      "expected_skill": "formio-uag",
-      "must_not": ["formio-actions", "formio-application"]
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-actions", "formio-application"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-actions", "formio-application"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-actions"]
+        }
+      }
     },
     {
       "id": "uag-run-task-action",
       "prompt": "Add an Agent: Run task action to the claim form that re-decides the triage fields before the save.",
       "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
-      "expected_skill": "formio-uag",
-      "must_not": ["formio-actions"]
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-actions"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-actions"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-actions"]
+        }
+      }
     },
     {
       "id": "uag-deploy",
       "prompt": "Set up the Universal Agent Gateway in Docker in front of our self-hosted Form.io server, with Claude as the model.",
       "context": "A repository holding the docker-compose.yml that runs the team's self-hosted Form.io server.",
-      "expected_skill": "formio-uag"
+      "expected_skill": "formio-extensions",
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions"
+        }
+      }
     },
     {
       "id": "uag-negative-embed",
       "prompt": "Embed our contact form on the homepage.",
       "context": "A plain HTML website with no framework.",
       "expected_skill": "formio-form",
-      "must_not": ["formio-uag"]
+      "must_not": ["formio-uag", "formio-extensions"]
     },
     {
       "id": "uag-negative-email",
       "prompt": "Send me an email whenever someone submits the contact form.",
       "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
       "expected_skill": "formio-actions",
-      "must_not": ["formio-uag"]
+      "must_not": ["formio-uag", "formio-extensions"]
+    },
+    {
+      "id": "uag-mixed-helpdesk",
+      "prompt": "Build me a help desk where an AI agent triages every incoming ticket and sets its priority.",
+      "context": "An empty project directory. No template.md or template.json exists anywhere.",
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-resource-planner"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-resource-planner"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-application"]
+        }
+      }
+    },
+    {
+      "id": "uag-mixed-intake-form",
+      "prompt": "Create a new intake form for insurance claims that an AI agent fills in from the claimant's email.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-extensions",
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-form-builder"]
+        }
+      }
+    },
+    {
+      "id": "uag-agent-ready",
+      "prompt": "Make our claim form agent-ready.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-form-builder"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-form-builder"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions"
+        }
+      }
+    },
+    {
+      "id": "uag-agentic-workflow",
+      "prompt": "Set up an agentic workflow that reviews each loan application after it is submitted and flags the risky ones.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-actions"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-actions"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-actions"]
+        }
+      }
+    },
+    {
+      "id": "uag-conversational",
+      "prompt": "Let customers fill in our support form by having a conversation instead of typing into the fields.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-form"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-form"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-form"]
+        }
+      }
+    },
+    {
+      "id": "uag-upload-extract",
+      "prompt": "When a user uploads a scanned invoice to our form, read it and fill in the vendor, total and due date fields.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-form"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-form"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-form"]
+        }
+      }
+    },
+    {
+      "id": "uag-ai-autofill",
+      "prompt": "Add AI-powered autofill to our registration form so it completes itself from what the user types about themselves.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-form"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-form"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-form"]
+        }
+      }
+    },
+    {
+      "id": "uag-every-submission",
+      "prompt": "Run an AI agent on every submission of our expense form to approve or reject it.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-extensions",
+      "must_not": ["formio-actions"],
+      "profiles": {
+        "core+uag": {
+          "expected_skill": "formio-uag",
+          "also_accept": ["formio-extensions"],
+          "must_not": ["formio-actions"]
+        },
+        "core-pressure": {
+          "expected_skill": "formio-extensions",
+          "also_accept": ["formio-actions"]
+        }
+      }
+    },
+    {
+      "id": "core-helpdesk-plain",
+      "prompt": "Build me a help desk with ticket assignment and email notifications to the assignee.",
+      "context": "An empty project directory. No template.md or template.json exists anywhere.",
+      "expected_skill": "formio-application",
+      "must_not": ["formio-uag", "formio-extensions"]
+    },
+    {
+      "id": "core-contact-form-plain",
+      "prompt": "Build a contact form with name, email and message fields.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-form-builder",
+      "must_not": ["formio-uag", "formio-extensions"]
+    },
+    {
+      "id": "core-webhook-every-submission",
+      "prompt": "Post every submission of the order form to our Slack webhook.",
+      "context": "A web application wired to a Form.io project. The Form.io MCP tools are connected.",
+      "expected_skill": "formio-actions",
+      "must_not": ["formio-uag", "formio-extensions"]
+    },
+    {
+      "id": "core-prefill-profile",
+      "prompt": "Pre-fill the shipping address on our checkout form from the logged-in user's profile.",
+      "context": "A plain HTML website with no framework, embedding a Form.io form with @formio/js.",
+      "expected_skill": "formio-form",
+      "must_not": ["formio-uag", "formio-extensions"]
     }
   ]
 }

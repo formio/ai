@@ -15,14 +15,22 @@
 //      names no file makes the reader guess which of eleven skills owns it.
 //   3. Every relative markdown link resolves to a file that exists.
 
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import { dirname, join, normalize, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allSkillDocuments } from './helpers.js';
+import { allSkillDocuments, repoRoot, skillRoots } from './helpers.js';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+// The skills root (core, or one extension's) a document lives under. Citations
+// resolve within that root: an extension never cites into the core library by path.
+function skillsRootOf(path: string): string {
+  const root = skillRoots()
+    .map((candidate) => join(repoRoot, candidate))
+    .find((candidate) => path.startsWith(`${candidate}${sep}`) || path.startsWith(`${candidate}/`));
+  if (!root) {
+    throw new Error(`${path} is under no skills root`);
+  }
+  return root;
+}
 
 // Every spelling of a line-number citation the library could reach for:
 // "lines 555–590" / "line 162" (en dash, em dash, or hyphen), the `file.md:555`
@@ -104,6 +112,7 @@ function hasHeading(path: string, wanted: string): boolean {
 // The skill directory owning a document — the parent of `references/`, so a bare
 // `SKILL.md` cited from inside `references/` resolves to its own skill.
 function skillRootOf(path: string): string {
+  const skillsRoot = skillsRootOf(path);
   // `path` is platform-separated (it came through `join`), so split on either
   // separator: on Windows a `/`-only split yields the whole relative path as
   // `top` and every candidate built from it is nonsense.
@@ -127,6 +136,7 @@ function candidatesFor(named: string, from: string): string[] {
   if (spec) {
     return [join(repoRoot, spec)];
   }
+  const skillsRoot = skillsRootOf(from);
   const rel = from.slice(skillsRoot.length + 1);
   const direct = [
     normalize(join(dirname(from), bare)),

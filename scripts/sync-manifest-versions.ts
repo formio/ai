@@ -10,11 +10,29 @@
 // would mutate committed manifests during a release and after any hand-edit of
 // plugin/package.json. `pnpm sync:versions --check` is that verification on its
 // own. plugin-manifests.test.ts fails when the four disagree.
+//
+// Each extension under extensions/ follows the same rule with its own
+// package.json, and the core marketplace's `npm` entry for it pins that version
+// (extension-release.test.ts). With no file arguments this script covers all of
+// them; `--marketplace=<file>` limits it to one marketplace's pins.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
+import {
+  CORE_MARKETPLACE,
+  EXTENSION_MANIFESTS,
+  describeStalePins,
+  extensionDir,
+  extensionNames,
+  extensionPackage,
+  findStaleMarketplacePins,
+  readJson,
+  withSyncedPins,
+  type ExtensionPackage,
+  type Marketplace,
+} from './extensions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
@@ -37,9 +55,9 @@ function pluginVersion(): string {
  * it does not repair it in committed source.
  */
 export function findStaleManifestVersions(
-  manifestPaths: readonly string[] = SOURCE_MANIFESTS
+  manifestPaths: readonly string[] = SOURCE_MANIFESTS,
+  version: string = pluginVersion()
 ): string[] {
-  const version = pluginVersion();
   return manifestPaths.filter((manifestPath) => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as { version?: unknown };
     return manifest.version !== version;
@@ -69,10 +87,9 @@ export function assertSourceManifestVersionsAgree(
  * dirty a clean tree.
  */
 export async function syncSourceManifestVersions(
-  manifestPaths: readonly string[] = SOURCE_MANIFESTS
+  manifestPaths: readonly string[] = SOURCE_MANIFESTS,
+  version: string = pluginVersion()
 ): Promise<string[]> {
-  const version = pluginVersion();
-
   const results = await Promise.all(
     manifestPaths.map(async (manifestPath) => {
       const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as Record<string, unknown>;
@@ -91,15 +108,7 @@ export async function syncSourceManifestVersions(
       // long line, because it keeps an object expanded only when the source had
       // a line break after its brace — compact input reflows objects that were
       // authored multi-line.
-      const options = await resolveConfig(manifestPath);
-      fs.writeFileSync(
-        manifestPath,
-        await format(JSON.stringify({ ...manifest, version }, null, 2), {
-          ...options,
-          filepath: manifestPath,
-        }),
-        'utf8'
-      );
+      await writeFormattedJson(manifestPath, { ...manifest, version });
       return manifestPath;
     })
   );
@@ -107,46 +116,160 @@ export async function syncSourceManifestVersions(
   return results.filter((changed): changed is string => changed !== undefined);
 }
 
+async function writeFormattedJson(file: string, value: unknown): Promise<void> {
+  const options = await resolveConfig(file);
+  fs.writeFileSync(
+    file,
+    await format(JSON.stringify(value, null, 2), { ...options, filepath: file }),
+    'utf8'
+  );
+}
+
+/** One extension's manifests, paired with the package.json that versions them. */
+export interface ExtensionManifestSet {
+  pkg: ExtensionPackage;
+  manifests: string[];
+}
+
+export function extensionManifestSets(): ExtensionManifestSet[] {
+  return extensionNames().map((name) => {
+    const dir = extensionDir(name);
+    return {
+      pkg: extensionPackage(dir),
+      manifests: EXTENSION_MANIFESTS.map((manifest) => path.join(dir, manifest)),
+    };
+  });
+}
+
+/**
+ * Writes each extension's version into its pinned `npm` entry in a marketplace,
+ * and reports whether the file changed.
+ */
+export async function syncMarketplacePins(
+  marketplacePath: string = CORE_MARKETPLACE,
+  packages: readonly ExtensionPackage[] = extensionManifestSets().map((set) => set.pkg)
+): Promise<boolean> {
+  if (findStaleMarketplacePins(marketplacePath, packages).length === 0) return false;
+  await writeFormattedJson(
+    marketplacePath,
+    withSyncedPins(readJson<Marketplace>(marketplacePath), packages)
+  );
+  return true;
+}
+
+/** Every stale version the default run covers, described for a reader. */
+function describeEverythingStale(marketplacePath: string): string[] {
+  const plugin = findStaleManifestVersions().map(
+    (file) => `${path.relative(REPO_ROOT, file)} (want ${pluginVersion()})`
+  );
+  const extensions = extensionManifestSets().flatMap((set) =>
+    findStaleManifestVersions(set.manifests, set.pkg.version).map(
+      (file) => `${path.relative(REPO_ROOT, file)} (want ${set.pkg.version})`
+    )
+  );
+  const stalePins = findStaleMarketplacePins(marketplacePath);
+  const pins = stalePins.length > 0 ? [describeStalePins(stalePins, marketplacePath)] : [];
+  return [...plugin, ...extensions, ...pins];
+}
+
 if (process.argv[1] && __filename === path.resolve(process.argv[1])) {
   // Explicit paths override the source manifests, so the rewrite can be
-  // exercised against a scratch copy instead of the committed tree. `--check` is
-  // the only recognized flag; any other is a usage error rather than a file name
-  // that fails with an ENOENT explaining nothing.
+  // exercised against a scratch copy instead of the committed tree; so does
+  // `--marketplace=<file>` for the extension pins. `--check` is the only other
+  // recognized flag; any other is a usage error rather than a file name that
+  // fails with an ENOENT explaining nothing.
   const args = process.argv.slice(2);
   const check = args.includes('--check');
+  const marketplace = args
+    .find((arg) => arg.startsWith('--marketplace='))
+    ?.slice('--marketplace='.length);
   const targets = args.filter((arg) => !arg.startsWith('-'));
-  const unknown = args.filter((arg) => arg.startsWith('-') && arg !== '--check');
+  const unknown = args.filter(
+    (arg) => arg.startsWith('-') && arg !== '--check' && !arg.startsWith('--marketplace=')
+  );
   if (unknown.length > 0) {
     console.error(
-      `Unknown option(s): ${unknown.join(', ')}\nUsage: sync-manifest-versions [--check] [manifest.json ...]`
+      `Unknown option(s): ${unknown.join(', ')}\n` +
+        'Usage: sync-manifest-versions [--check] [--marketplace=<file>] [manifest.json ...]'
     );
     process.exit(1);
   }
-  const manifests = targets.length > 0 ? targets : SOURCE_MANIFESTS;
 
   // Verification writes nothing, which is what makes it safe for the build and
   // for CI: the answer is the exit code.
+  if (marketplace !== undefined) {
+    const stale = findStaleMarketplacePins(marketplace);
+    if (check) {
+      if (stale.length > 0) {
+        console.error(
+          `✗ ${describeStalePins(stale, marketplace)}\n  Run \`pnpm sync:versions\` to write them.`
+        );
+        process.exit(1);
+      }
+      console.log('✓ extension pins match their package versions');
+      process.exit(0);
+    }
+    const changed = await syncMarketplacePins(marketplace);
+    console.log(
+      changed ? `✓ synced extension pins in ${marketplace}` : '✓ extension pins already match'
+    );
+    process.exit(0);
+  }
+
+  if (targets.length > 0) {
+    if (check) {
+      const stale = findStaleManifestVersions(targets);
+      if (stale.length > 0) {
+        const described = stale.map((file) => {
+          const { version } = JSON.parse(fs.readFileSync(file, 'utf8')) as { version?: unknown };
+          return `${path.relative(REPO_ROOT, file)}=${JSON.stringify(version)}`;
+        });
+        console.error(
+          `✗ manifest versions disagree with plugin/package.json (${pluginVersion()}): ${described.join(', ')}\n` +
+            '  Run `pnpm sync:versions` to write them.'
+        );
+        process.exit(1);
+      }
+      console.log('✓ manifest versions match plugin/package.json');
+      process.exit(0);
+    }
+    const changed = await syncSourceManifestVersions(targets);
+    console.log(
+      changed.length === 0
+        ? '✓ manifest versions already match plugin/package.json'
+        : `✓ synced manifest versions: ${changed.map((file) => path.relative(REPO_ROOT, file)).join(', ')}`
+    );
+    process.exit(0);
+  }
+
+  const covered = ['@formio/ai', ...extensionManifestSets().map((set) => set.pkg.name)];
   if (check) {
-    const stale = findStaleManifestVersions(manifests);
+    const stale = describeEverythingStale(CORE_MARKETPLACE);
     if (stale.length > 0) {
-      const described = stale.map((file) => {
-        const { version } = JSON.parse(fs.readFileSync(file, 'utf8')) as { version?: unknown };
-        return `${path.relative(REPO_ROOT, file)}=${JSON.stringify(version)}`;
-      });
       console.error(
-        `✗ manifest versions disagree with plugin/package.json (${pluginVersion()}): ${described.join(', ')}\n` +
+        `✗ versions disagree with their package.json: ${stale.join(', ')}\n` +
           '  Run `pnpm sync:versions` to write them.'
       );
       process.exit(1);
     }
-    console.log('✓ manifest versions match plugin/package.json');
+    console.log(`✓ manifest versions and marketplace pins match: ${covered.join(', ')}`);
     process.exit(0);
   }
 
-  const changed = await syncSourceManifestVersions(manifests);
+  const changed = [
+    ...(await syncSourceManifestVersions()),
+    ...(
+      await Promise.all(
+        extensionManifestSets().map((set) =>
+          syncSourceManifestVersions(set.manifests, set.pkg.version)
+        )
+      )
+    ).flat(),
+    ...((await syncMarketplacePins()) ? [CORE_MARKETPLACE] : []),
+  ];
   console.log(
     changed.length === 0
-      ? '✓ manifest versions already match plugin/package.json'
-      : `✓ synced manifest versions: ${changed.map((file) => path.relative(REPO_ROOT, file)).join(', ')}`
+      ? `✓ manifest versions and marketplace pins already match: ${covered.join(', ')}`
+      : `✓ synced: ${changed.map((file) => path.relative(REPO_ROOT, file)).join(', ')}`
   );
 }

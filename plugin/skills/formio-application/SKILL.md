@@ -1,7 +1,7 @@
 ---
 name: formio-application
 description: >-
-  Default "build me an app" orchestrator — builds a Form.io-backed app from a plain-language idea, or extends one with a feature. Use when the user wants to build, create, or spin up an app, tool, portal, dashboard, or tracker around data — "build me an app", "create a CRM", "task manager", "help desk", or a new app naming a framework ("build me a CRM in React") — or extend one, even in an Angular or React workspace: "also track X", "add a way to see Y". Not for: Angular- or React-named requests, whether for an imported project or an existing workspace in that framework (see `formio-angular` / `formio-react`); planning a data model only (see `formio-resource-planner`); embedding an existing form (see `formio-form`); a standalone single form (see `formio-form-builder`).
+  Default "build me an app" orchestrator — builds a Form.io-backed app from an idea, or extends one. Use when the user wants to build an app, portal, dashboard, or tracker around data — "create a CRM", "help desk", a new app naming a framework ("build me a CRM in React") — or extend one, even in an Angular or React workspace: "also track X". Not for: Angular- or React-named requests, whether for an imported project or an existing workspace in that framework (see `formio-angular` / `formio-react`); one standalone form (see `formio-form-builder`); forms an AI agent fills in or decides (see `formio-extensions`).
 ---
 
 # Form.io Application Orchestrator

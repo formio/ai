@@ -14,46 +14,34 @@
 // install path.
 
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { allSkillDocuments, allSkills, repoRoot, skillRoots } from './helpers.js';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const pluginDir = join(repoRoot, 'plugin');
-const skillsRoot = join(pluginDir, 'skills');
 
 // The marketplace entry declares this path; the CLI reads skill paths from it.
 const MARKETPLACE = join(repoRoot, '.claude-plugin/marketplace.json');
 
 const CLIENT_SKILL_DIRS = ['.claude/skills/', '.cursor/skills/', '.github/skills/'];
 
-function markdownFilesUnder(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      return markdownFilesUnder(full);
-    }
-    return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
-  });
+// Every markdown file and every SKILL.md under every skills root, core and extensions.
+function markdownFiles(): string[] {
+  return allSkillDocuments().map((doc) => join(repoRoot, doc.path));
 }
 
-function skillMdPathsUnder(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      return skillMdPathsUnder(full);
-    }
-    return entry.isFile() && entry.name === 'SKILL.md' ? [full] : [];
-  });
+function skillMdPaths(): string[] {
+  return allSkills().map((skill) => join(repoRoot, skill.path));
 }
 
 // An installed skill lives wherever the client puts it, not under this
-// repository's plugin/skills/. A path that names that prefix resolves only inside
-// the repository, so a file the agent is told to load would not be there.
+// repository's plugin/skills/ or extensions/. A path that names either prefix
+// resolves only inside the repository, so a file the agent is told to load would
+// not be there.
 describe('no skill names a repository path', () => {
-  it('no markdown under plugin/skills/ contains plugin/skills/', () => {
-    const offenders = markdownFilesUnder(skillsRoot)
-      .filter((path) => readFileSync(path, 'utf8').includes('plugin/skills/'))
+  it.each(['plugin/skills/', 'extensions/'])('no skill markdown contains %s', (prefix) => {
+    const offenders = markdownFiles()
+      .filter((path) => readFileSync(path, 'utf8').includes(prefix))
       .map((path) => relative(repoRoot, path));
     expect(offenders).toEqual([]);
   });
@@ -61,9 +49,10 @@ describe('no skill names a repository path', () => {
 
 describe('no skill hides behind a symlink', () => {
   it('every SKILL.md is reachable without traversing one', () => {
-    const throughSymlink = skillMdPathsUnder(skillsRoot).filter((skillMd) => {
+    const roots = new Set(skillRoots().map((root) => join(repoRoot, root)));
+    const throughSymlink = skillMdPaths().filter((skillMd) => {
       let current = dirname(skillMd);
-      while (current !== skillsRoot && current !== repoRoot) {
+      while (!roots.has(current) && current !== repoRoot) {
         if (lstatSync(current).isSymbolicLink()) {
           return true;
         }
@@ -78,7 +67,7 @@ describe('no skill hides behind a symlink', () => {
 
 describe('no skill depends on a client-specific directory', () => {
   it('names no per-client skills directory outside an eval runbook', () => {
-    const offenders = markdownFilesUnder(skillsRoot)
+    const offenders = markdownFiles()
       .filter((file) => !file.includes('/evals/'))
       .filter((file) => {
         const body = readFileSync(file, 'utf8');
