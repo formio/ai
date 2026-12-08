@@ -87,3 +87,12 @@ The skill-test helpers SHALL expose an extensions scope enumerating every `exten
 - **WHEN** the extensions scope is evaluated
 - **THEN** it includes `extensions/uag/skills/formio-uag/SKILL.md`
 - **AND** the core top-level scope does not
+
+### Requirement: Core orchestrators send an extension's part of a request to the catalog
+
+`formio-application` and `formio-form-builder` SHALL name `formio-extensions` in their descriptions for requests whose forms an AI agent fills in or decides. `formio-application`'s intent step SHALL send any part of a request that no core skill owns to `formio-extensions` before planning, and `formio-form-builder`'s intent step SHALL do the same for a form an AI agent fills in or decides, so a mixed request that reaches an orchestrator first still reaches the extension or its install route. `formio-mcp-setup` SHALL send a request to connect an MCP client to a project's forms for that project's own users to `formio-extensions`, since that is the UAG's MCP endpoint and not this library's server. The orchestrator SHALL name the catalog only, generically: neither it nor `formio-resource-planner` SHALL name an extension's subject or action (the UAG, `agentRunTask`), since an extension puts its own pieces into a first build, and the planner SHALL NOT name the catalog.
+
+#### Scenario: Application with agent triage reaches the orchestrator first
+
+- **WHEN** `formio-application` receives "a help desk where an agent triages every ticket"
+- **THEN** its intent step loads `formio-extensions` for the agent triage before planning the data model

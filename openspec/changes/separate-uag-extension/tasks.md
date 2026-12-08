@@ -167,3 +167,41 @@
 ### Refactor
 
 - [x] 9.5 Review implementation and refactor as needed
+
+## 10. Routing into extensions under pressure
+<!-- depends_on: 8 -->
+
+### Red
+
+- [x] 10.1 Write failing test (`routing-eval-harness.test.ts`): `grade.py` accepts a `core-pressure` profile whose snapshot lists `formio-extensions` and the observed least-used core skills by name only, and grades only the prompts that name that profile
+- [x] 10.2 Add routing prompts: mixed app-plus-agent and form-plus-agent requests; untested agentic phrasings (agent-ready, agentic workflow, conversational form, uploads read into fields, AI autofill, Run task on every submission); boundary prompts that must stay in core (a plain help desk, a plain contact form, a webhook on every submission, prefill from a profile). Every extension-domain prompt also names a `core-pressure` expectation
+- [x] 10.3 Run the new prompts on the base descriptions in `core`, `core+uag` and `core-pressure`; record the failures in `design.md`
+- [x] 10.4 Write failing test (`catalog.test.ts`): each trigger group is at most 150 characters, and the description's fixed text leaves room for four groups within 1,024; the catalog's Not-for clause names no extension's subject
+- [x] 10.5 Write failing test: `formio-application` and `formio-form-builder` name `formio-extensions` in their descriptions, and `formio-application`'s intent step sends a part no core skill owns to the catalog
+
+### Green
+
+- [x] 10.6 Rewrite the catalog description: an extension-neutral fixed text and Not-for clause, and a UAG group covering every phrasing the eval adds within 150 characters
+- [x] 10.7 Point `formio-application` and `formio-form-builder` at the catalog for agent-filled forms; add the intent-step rule
+- [x] 10.8 Run all three profiles; no prompt that passed on the base fails; record results in `design.md`
+
+### Refactor
+
+- [x] 10.9 Correct `design.md`'s catalog capacity statement; review and refactor
+
+## 11. Core listing budget
+<!-- depends_on: 10 -->
+
+### Red
+
+- [x] 11.1 Write failing test (`description-budget.test.ts`): `LIBRARY_LISTING_BUDGET` is 7,200
+
+### Green
+
+- [x] 11.2 Trim the core descriptions to fit, cutting first from `Not for:` clauses whose neighbor the routing eval does not confuse, and keeping every phrase a suite pins
+- [x] 11.3 Run all three profiles; no prompt that passed in 10.8 fails; record results and the new total in `design.md`
+- [x] 11.4 Run `pnpm test`, `pnpm lint`, `pnpm format`
+
+### Refactor
+
+- [x] 11.5 Update the README budget notes and `CLAUDE.md`; review and refactor

@@ -27,12 +27,24 @@ describe('core skills name no extension skill', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('the orchestrator and planner name neither an extension nor its actions', () => {
+  // An extension puts its own pieces into a first build (`formio-uag` edits the
+  // planner's template itself), so the orchestrator and the planner know nothing of
+  // any extension's subject. The orchestrator may name the catalog, generically, for
+  // a part of a request no core skill owns; the planner calls no other skill.
+  it('the orchestrator and planner name no extension subject or action', () => {
     const owners = coreDocs.filter((doc) =>
       /^plugin\/skills\/(formio-application|formio-resource-planner)\//.test(doc.path)
     );
     const offenders = owners
-      .filter((doc) => /agentRunTask|formio-extensions/.test(doc.body))
+      .filter((doc) => /agentRunTask|\bUAG\b|Universal Agent Gateway/.test(doc.body))
+      .map((doc) => doc.path);
+    expect(offenders).toEqual([]);
+  });
+
+  it('the planner does not name the catalog', () => {
+    const offenders = coreDocs
+      .filter((doc) => doc.path.startsWith('plugin/skills/formio-resource-planner/'))
+      .filter((doc) => doc.body.includes('formio-extensions'))
       .map((doc) => doc.path);
     expect(offenders).toEqual([]);
   });

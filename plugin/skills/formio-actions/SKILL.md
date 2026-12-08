@@ -1,7 +1,7 @@
 ---
 name: formio-actions
 description: >-
-  Configure Form.io actions — the server-side layer for email notifications, login, webhooks, role assignment, and form-to-form saves: types, settings, handler/method, priorities, conditions. Use when the user wants to add, configure, or troubleshoot an action on a form, even without saying "action": "send an email when someone submits", "add login to this form", "assign a role after registration", "call a webhook on update". Not for: SSO, Token Swap, Custom JWT, sessions, 2FA, or RBAC (see `formio-auth`); REST endpoint lookups (see `formio-api`); the UAG's "Agent: Run task" action (see `formio-extensions`).
+  Configure Form.io actions — the server-side layer for email, login, webhooks, role assignment, and form-to-form saves: settings, priorities, conditions. Use when the user wants to add, configure, or troubleshoot an action on a form, even without saying "action": "send an email when someone submits", "assign a role after registration", "call a webhook on update". Not for: SSO, Custom JWT, sessions, 2FA, or RBAC (see `formio-auth`); REST endpoints (see `formio-api`); the UAG's "Agent: Run task" (see `formio-extensions`).
 ---
 
 # Form.io Actions Reference

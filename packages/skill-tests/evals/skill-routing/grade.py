@@ -17,6 +17,11 @@ An install profile is what a user has installed. `core` (the default) lists the
 core library's top-level skills, plugin/skills/*; `core+<name>` adds the top-level
 skills of the extension at extensions/<name>/skills/*.
 
+`core-pressure` is the core listing as Claude Code shows it over its listing
+budget: every name is kept, but the descriptions of the least-used skills are
+dropped. NAME_ONLY_UNDER_PRESSURE lists them. It is graded only on prompts whose
+`profiles` object names it.
+
 A prompt's top-level expected_skill / also_accept / must_not hold in every profile
 unless its `profiles` object overrides them for one. A prompt passes when the chosen
 skill is the expected skill or one it also accepts, and is not one it must not reach.
@@ -68,11 +73,32 @@ def top_level(root: Path) -> dict:
     }
 
 
+# Listed by name only in `core-pressure`. The catalog is invoked least by design,
+# so it loses its description first; the others are the Form.io skills a Claude
+# Code session with about eighty skills installed listed by name only on
+# 2026-12-08.
+PRESSURE = "core-pressure"
+NAME_ONLY_UNDER_PRESSURE = (
+    "formio-extensions",
+    "formio-api",
+    "formio-form",
+    "formio-mcp-setup",
+    "formio-sdk",
+)
+
+
 def registered_skills(profile: str) -> dict:
     if profile == "core":
         return top_level(SKILLS)
+    if profile == PRESSURE:
+        return {
+            name: "" if name in NAME_ONLY_UNDER_PRESSURE else description
+            for name, description in top_level(SKILLS).items()
+        }
     if not profile.startswith("core+"):
-        raise SystemExit(f"unknown profile {profile!r}: use core or core+<extension>")
+        raise SystemExit(
+            f"unknown profile {profile!r}: use core, {PRESSURE} or core+<extension>"
+        )
     extension = EXTENSIONS / profile[len("core+"):] / "skills"
     if not extension.is_dir():
         raise SystemExit(f"profile {profile!r} names no extension under {EXTENSIONS}")
@@ -103,6 +129,8 @@ def grade(profile: str) -> None:
         raise SystemExit(f"no {choices_path}; record the runs first (see README.md)")
     choices = json.loads(choices_path.read_text(encoding="utf8"))
     results = []
+    if profile == PRESSURE:
+        evals = [entry for entry in evals if PRESSURE in entry.get("profiles", {})]
     for entry in evals:
         expected = expectation(entry, profile)
         chosen = choices.get(entry["id"])
@@ -124,7 +152,7 @@ def parse(argv: list) -> tuple:
     if "--profile" in args:
         index = args.index("--profile")
         if index + 1 >= len(args):
-            raise SystemExit("--profile needs a value: core or core+<extension>")
+            raise SystemExit(f"--profile needs a value: core, {PRESSURE} or core+<extension>")
         profile = args[index + 1]
         del args[index:index + 2]
     if args not in ([], ["descriptions"]):

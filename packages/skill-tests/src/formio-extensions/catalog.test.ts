@@ -54,7 +54,16 @@ function triggerGroups(): string[] {
   return clause.split('; ').filter(Boolean);
 }
 
-const PHRASE_GROUP_BUDGET = 200;
+// Each extension's share of the catalog, and how many extensions the catalog's
+// own text leaves room for. Over that, the change adding an extension rethinks the
+// catalog (grouping extensions by category, say) rather than squeezing every group.
+const PHRASE_GROUP_BUDGET = 150;
+const EXTENSION_CAPACITY = 4;
+const GROUP_SEPARATOR = '; ';
+
+function notForClause(): string {
+  return descriptionOf('formio-extensions').split('Not for:')[1] ?? '';
+}
 
 describe('formio-extensions layout and description', () => {
   it('exists with name: formio-extensions', () => {
@@ -82,12 +91,12 @@ describe('formio-extensions layout and description', () => {
     const description = descriptionOf('formio-extensions');
     for (const phrase of [
       /Universal Agent Gateway/,
-      /fill(s)? in, triage(s)?, score(s)? or decide(s)?/,
+      /fill in, triage, score or decide/,
+      /every submission/,
+      /agent-ready/,
       /chat/,
       /prefill/,
-      /uploaded documents/,
-      /MCP client/,
-      /deploying the UAG/,
+      /upload/,
     ]) {
       expect(description).toMatch(phrase);
     }
@@ -100,6 +109,27 @@ describe('formio-extensions layout and description', () => {
   it(`keeps each extension's trigger group within ${PHRASE_GROUP_BUDGET} characters`, () => {
     const over = triggerGroups().filter((group) => group.length > PHRASE_GROUP_BUDGET);
     expect(over).toEqual([]);
+  });
+
+  it(`leaves room for ${EXTENSION_CAPACITY} trigger groups within ${DESCRIPTION_BUDGET} characters`, () => {
+    const description = descriptionOf('formio-extensions');
+    const groups = triggerGroups().join(GROUP_SEPARATOR);
+    const fixed = description.length - groups.length;
+    const room =
+      EXTENSION_CAPACITY * PHRASE_GROUP_BUDGET + (EXTENSION_CAPACITY - 1) * GROUP_SEPARATOR.length;
+    expect(fixed + room, `fixed text is ${fixed} characters`).toBeLessThanOrEqual(
+      DESCRIPTION_BUDGET
+    );
+  });
+
+  // The Not-for clause is shared by every row, so it must hold unchanged as rows
+  // are added: it disambiguates core work in general, never one extension's subject.
+  it("names no extension's subject in its Not-for clause", () => {
+    const subjectWords = registry()
+      .flatMap((row) => row.Extension.match(/[A-Za-z]{4,}|\b[A-Z]{2,}\b/g) ?? [])
+      .map((word) => word.toLowerCase());
+    const notFor = notForClause().toLowerCase();
+    expect(subjectWords.filter((word) => new RegExp(`\\b${word}`).test(notFor))).toEqual([]);
   });
 
   it('has one trigger group per registry row', () => {

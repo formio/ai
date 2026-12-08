@@ -3,7 +3,7 @@
 // against the text that ships — never against a copy kept in the harness.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -117,5 +117,57 @@ describe('skill-routing install profiles', () => {
       expect(uag?.expected_skill, entry.id).toBe('formio-uag');
       expect(uag?.also_accept, entry.id).toContain('formio-extensions');
     }
+  });
+});
+
+// The pressure profile (`skill-routing-evals` spec): over its listing budget,
+// Claude Code keeps every skill's name but drops the descriptions of the skills
+// used least, and the catalog is used least by design. `core-pressure` lists
+// those skills by name only, so the eval measures whether a request still finds
+// its way to an extension when the catalog's own description is gone.
+describe('skill-routing pressure profile', () => {
+  const run = (args: string[]): { out: string; iteration: string } => {
+    const iteration = `pressure-test-${process.pid}`;
+    const out = mkdtempSync(join(tmpdir(), 'routing-'));
+    execFileSync('python3', [join(harness, 'grade.py'), ...args], {
+      env: { ...process.env, ITERATION: iteration, ROUTING_OUT: out },
+    });
+    return { out, iteration };
+  };
+
+  it('lists every core skill, with the catalog by name only', () => {
+    const { out, iteration } = run(['descriptions', '--profile', 'core-pressure']);
+    const listing = JSON.parse(
+      readFileSync(join(out, iteration, 'core-pressure', 'descriptions.json'), 'utf8')
+    ) as Record<string, string>;
+    expect(Object.keys(listing).sort()).toEqual([...topLevelSkills()].sort());
+    expect(listing['formio-extensions']).toBe('');
+    expect(listing['formio-application']).not.toBe('');
+  });
+
+  it('grades only the prompts that name it', () => {
+    const named = evals().filter((entry) => entry.profiles?.['core-pressure']);
+    expect(named.length).toBeGreaterThan(0);
+    const { out, iteration } = run(['descriptions', '--profile', 'core-pressure']);
+    const choices = Object.fromEntries(named.map((entry) => [entry.id, 'none']));
+    writeFileSync(
+      join(out, iteration, 'core-pressure', 'choices.json'),
+      `${JSON.stringify(choices)}\n`
+    );
+    execFileSync('python3', [join(harness, 'grade.py'), '--profile', 'core-pressure'], {
+      env: { ...process.env, ITERATION: iteration, ROUTING_OUT: out },
+    });
+    const grading = JSON.parse(
+      readFileSync(join(out, iteration, 'core-pressure', 'grading.json'), 'utf8')
+    ) as { total: number };
+    expect(grading.total).toBe(named.length);
+  });
+
+  it('every extension-domain prompt names a core-pressure expectation', () => {
+    const missing = evals()
+      .filter((entry) => entry.expected_skill === 'formio-extensions')
+      .filter((entry) => !entry.profiles?.['core-pressure'])
+      .map((entry) => entry.id);
+    expect(missing).toEqual([]);
   });
 });

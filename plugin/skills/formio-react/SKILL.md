@@ -1,7 +1,7 @@
 ---
 name: formio-react
 description: >-
-  React implementor: build a greenfield React app around a Form.io project, add Form.io resource CRUD to an existing React app, or embed one form — Vite, React Router data routers, `@formio/react`. Claims only React-named requests. Use when the user says "build it in React", "React front-end for this Form.io project", "use `@formio/react`", "add Form.io CRUD to my React app", "wire this Form.io project into my existing React app", or "embed a Form.io form in React". Not for: a new app whose data model is not yet planned, React-named or not (see `formio-application`); planning a data model (see `formio-resource-planner`); framework-agnostic embedding (see `formio-form`); Angular work (see `formio-angular`).
+  React implementor: build a greenfield React app on a Form.io project, extend an existing one, or embed one form with `@formio/react` (Vite, React Router data routers). Claims only React-named requests. Use when the user says "build it in React", "add Form.io CRUD to my React app", or "embed a Form.io form in React". Not for: a new app whose data model is not yet planned, React-named or not (see `formio-application`, which runs `formio-resource-planner`); framework-agnostic embedding (see `formio-form`); Angular (see `formio-angular`).
 ---
 
 # Form.io + React — Framework Implementor

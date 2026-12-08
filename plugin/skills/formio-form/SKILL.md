@@ -1,7 +1,7 @@
 ---
 name: formio-form
 description: >-
-  Embed and render Form.io forms in any web app with the `@formio/js` renderer — by URL or JSON, pre-filled, controlled from JavaScript — and own field behavior: conditionals, calculated values, JSON Logic validation, cascading selects. The default "embed a form" entry point. Use when the user asks to "embed a form", "render a form", "add this form to my page", "pre-fill a form", "show or hide a field based on another field", "calculate a field value", "add custom validation to a field", or add conditional wizard pages — field behavior in ANY framework's form stays here. Not for: Angular (see `formio-angular`) or React-named (see `formio-react`) embedding; building an app (see `formio-application`) or its data model (see `formio-resource-planner`); REST endpoints (see `formio-api`); the raw SDK (see `formio-sdk`); creating a new form (see `formio-form-builder`); agent-filled forms or chats (see `formio-extensions`).
+  Embed and render Form.io forms with the `@formio/js` renderer — by URL or JSON, pre-filled — and own field behavior: conditionals, calculated values, JSON Logic validation, cascading selects, conditional wizard pages. Use when the user asks to "embed a form", "pre-fill a form", "show or hide a field based on another field", "calculate a field value", or "add custom validation" — in ANY framework's form. Not for: Angular- or React-named embedding (see `formio-angular`, `formio-react`); apps (see `formio-application`) or data models (see `formio-resource-planner`); REST (see `formio-api`); the raw SDK (see `formio-sdk`); creating a form (see `formio-form-builder`); agent-filled forms or chats (see `formio-extensions`).
 ---
 
 # Embedding Form.io Forms (Vanilla JS renderer)

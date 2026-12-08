@@ -1,7 +1,7 @@
 ---
 name: formio-form-builder
 description: >-
-  Default "build me a form" orchestrator — builds one Form.io form end to end (webform, wizard, or PDF form) and saves it via the MCP server, optionally handing off to embedding. Use when the user asks to "build a form", "create a form", make a "multi-page form", a "survey", "contact form", "intake form", "registration form", "questionnaire", or "pdf form", or to edit an existing form: "add a phone field to my registration form". Boundary: "build a form to collect X" is this skill; "track X / manage X" (a data model) is `formio-application`. Not for: embedding an existing form (see `formio-form`); building an app (see `formio-application`); designing resources (see `formio-resource-planner`); raw schema lookups (see `formio-schema`); REST endpoints (see `formio-api`).
+  Default "build me a form" orchestrator — builds one Form.io form end to end (webform, wizard, or PDF) and saves it via the MCP server. Use when the user asks to "build a form", "create a form", a "multi-page form", "survey", "questionnaire", "contact form", "intake form", or "pdf form", or to edit an existing form: "add a field to my registration form". Boundary: "build a form to collect X" is this skill; "track X", a data model, is `formio-application`. Not for: embedding (see `formio-form`); apps (see `formio-application`); resources (see `formio-resource-planner`); schema lookups (see `formio-schema`); REST (see `formio-api`); a form an AI agent fills in or decides (see `formio-extensions`).
 ---
 
 # Form.io Form Builder Orchestrator
@@ -42,7 +42,7 @@ Never invent a Base URL, never reuse one from another project or an earlier sess
 
 ### Step 1 — INTENT
 
-Determine, in one batched interview, (a) the form type — `webform` (single-page form) or `wizard` (multi-page form) — inferring from phrasing when unambiguous and confirming, asking when ambiguous; and (b) whether the user wants the form embedded in an application afterward. See [`INTENT.md`](./INTENT.md) for the question script and [`FORM_TYPES.md`](./FORM_TYPES.md) for what each type is and the phrasing signals that distinguish them.
+Determine, in one batched interview, (a) the form type — `webform` (single-page form) or `wizard` (multi-page form) — inferring from phrasing when unambiguous and confirming, asking when ambiguous; and (b) whether the user wants the form embedded in an application afterward. When the form is one an AI agent fills in, triages or decides, load `formio-extensions` for that part before Step 2: the form is still built here, and the extension that makes it agent-ready — or, when that extension is not installed, its install route — comes from the catalog. See [`INTENT.md`](./INTENT.md) for the question script and [`FORM_TYPES.md`](./FORM_TYPES.md) for what each type is and the phrasing signals that distinguish them.
 
 ### Step 2 — SCHEMA
 

@@ -1,7 +1,7 @@
 ---
 name: formio-extensions
 description: >-
-  Catalog of Form.io capabilities installed separately from this library, as extensions: hands a request to the extension's skill when it is installed, and otherwise tells the user how to install it. Use when the user asks for: the Universal Agent Gateway (UAG) — AI agents that fill in, triage, score or decide forms, a form chat, prefill from a description, reading uploaded documents, MCP clients on forms, deploying the UAG. Not for: a plain form (see `formio-form-builder`); embedding a form with no agent (see `formio-form`); building an app (see `formio-application`); email, webhook or login actions (see `formio-actions`); connecting this library's MCP server (see `formio-mcp-setup`).
+  Catalog of Form.io extensions, capabilities installed apart from this library: hands a request to the installed extension's skill, or tells the user how to install it. Use when the user asks for: Universal Agent Gateway (UAG): AI agents to fill in, triage, score or decide every submission, agent-ready forms, chats, prefill, uploads, MCP clients. Not for: a form (see `formio-form-builder`), app (see `formio-application`), embed (see `formio-form`) or action (see `formio-actions`) needing no extension; this library's MCP server (see `formio-mcp-setup`).
 ---
 
 # Form.io extensions

@@ -281,6 +281,13 @@ describe('preflight contract', () => {
   // formio-actions and formio-form hand UAG work to formio-extensions, the catalog
   // that knows whether the extension is installed, instead of naming a skill that
   // may not be. The routing eval ran before and after, in both install profiles.
+  //
+  // Two more moved when mixed requests were found never to reach an extension:
+  // formio-application and formio-form-builder point a form an AI agent fills in
+  // or decides at the catalog. Then every description was shortened again, to a
+  // combined 7,200 characters, so the core library leaves room in a default
+  // listing; the routing eval ran before and after in all three profiles,
+  // `core-pressure` included.
   it('left every existing description byte-identical', () => {
     const before = JSON.parse(readFileSync(descriptionSnapshot, 'utf8')) as Record<string, string>;
     const now = Object.fromEntries(
