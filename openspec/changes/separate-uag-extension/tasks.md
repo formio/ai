@@ -1,0 +1,169 @@
+## 1. Prerequisites and baseline
+<!-- depends_on: none -->
+
+### Red
+
+- [x] 1.1 Confirm `openspec validate separate-uag-extension` fails while `add-formio-uag-skill` is unarchived (the MODIFIED/REMOVED requirements have no base spec)
+
+### Green
+
+- [x] 1.2 Archive `add-formio-uag-skill` so `formio-uag-skill`, `formio-actions-skill`, `formio-form-skill` and the combined-budget requirement reach `openspec/specs/`; re-run `openspec validate separate-uag-extension`
+- [x] 1.3 Take the routing-eval baseline on the base commit (`grade.py descriptions`, route, grade) and record its pass rate in `design.md`
+
+### Refactor
+
+- [x] 1.4 Review implementation and refactor as needed
+
+## 2. Extensions scope in the skill-test helpers
+<!-- depends_on: 1 -->
+
+### Red
+
+- [x] 2.1 Write failing test: the extensions scope enumerates `extensions/uag/skills/formio-uag/SKILL.md`, and the core top-level scope does not include it
+- [x] 2.2 Write failing test: every library-wide suite listed in the `skill-extensions` spec runs over extension documents (a fixture extension file with a `${FORMIO_PROJECT_URL}` slot fails URL terminology; with a 1,100-character description fails the per-skill budget)
+- [x] 2.3 Write failing test: `LIBRARY_LISTING_BUDGET` sums core descriptions only
+- [x] 2.4 Write failing test: `packages/mcp-server/src/__tests__/skill-tool-references.ts` scans extension markdown
+
+### Green
+
+- [x] 2.5 Add `extensionsRoot`, `extensionSkills()` and `extensionDocuments()` to `helpers.ts`; route each library-wide suite through a combined enumerator
+- [x] 2.6 Point the MCP server's tool-reference scan at both roots
+
+### Refactor
+
+- [x] 2.7 Review implementation and refactor as needed
+
+## 3. Extension layout and the UAG move
+<!-- depends_on: 2 -->
+
+### Red
+
+- [x] 3.1 Write failing test: `extensions/uag/` holds `package.json` (`@formio/ai-uag`), three manifests named `formio-ai-uag`, `README.md`, `CHANGELOG.md`, `skills/formio-uag/`; top-level entries match the extension allowlist; no eval tooling beneath it
+- [x] 3.2 Write failing test: no extension manifest declares `mcpServers` and no `extensions/*/mcp.json` exists
+- [x] 3.3 Write failing test: no relative link under `extensions/*/skills/` leaves the extension's `skills/` directory
+- [x] 3.4 Write failing test: no markdown under `plugin/skills/` or `extensions/*/skills/` contains `plugin/skills/` or `extensions/`
+- [x] 3.5 Move `packages/skill-tests/src/formio-uag/skill-structure.test.ts` to the new paths and add failing assertions: eleven references, `plugin/skills/formio-uag/` absent
+
+### Green
+
+- [x] 3.6 `git mv plugin/skills/formio-uag extensions/uag/skills/formio-uag` and `examples/agents/*` to `extensions/uag/examples/`; create `package.json`, the three manifests, README (with minimum core version) and CHANGELOG
+- [x] 3.7 Replace the four relative links into core skills with backticked names
+- [x] 3.8 Retarget `.claude/skills/formio-uag` to `../../extensions/uag/skills/formio-uag`; add `extensions/*` to `pnpm-workspace.yaml`
+- [x] 3.9 Extend the shipped-surface boundary test with the extension allowlist
+
+### Refactor
+
+- [x] 3.10 Review implementation and refactor as needed
+
+## 4. Extension core check
+<!-- depends_on: 3 -->
+
+### Red
+
+- [x] 4.1 Write failing test: every extension `SKILL.md` preflight opens with the core-check paragraph naming `formio-mcp-setup`, `npx skills add formio/ai` and the `formio-ai` plugin
+- [x] 4.2 Write failing test: the core-check paragraph is identical across extension skills (shared-prose suite), using a second fixture extension
+- [x] 4.3 Write failing test: the no-install-commands suite allows an install route in an extension only inside the core-check paragraph
+
+### Green
+
+- [x] 4.4 Write the canonical core-check paragraph into `formio-uag`'s preflight
+- [x] 4.5 Extend `no-install-commands-in-skills.test.ts` and the shared-prose suite with the extension exemption and identity rule
+
+### Refactor
+
+- [x] 4.6 Review implementation and refactor as needed
+
+## 5. formio-extensions catalog skill
+<!-- depends_on: 3 -->
+
+### Red
+
+- [x] 5.1 Write failing test: `plugin/skills/formio-extensions/SKILL.md` exists, `name: formio-extensions`, description has `Use when` and `Not for:` naming `formio-form-builder`, `formio-form`, `formio-application`, and names no extension skill
+- [x] 5.2 Write failing test: the registry table parses; every row's Skill exists under `extensions/`; every extension has exactly one row; the UAG row carries `npx skills add formio/uag` and `formio-ai-uag`
+- [x] 5.3 Write failing test: the body states the installed branch (load the skill, bare or namespaced), the missing branch (install route per client, reload note, no self-install, no domain work from memory, core-owned parts may proceed) and the declined branch
+- [x] 5.4 Write failing test: the catalog's description is ≤1,024 characters and each phrase group ≤200; the no-install-commands suite allows extension routes in the catalog only
+
+### Green
+
+- [x] 5.5 Write the catalog `SKILL.md`: description, registry table with the UAG row, the three branches
+- [x] 5.6 Add the `.claude/skills/formio-extensions` dev symlink; register the skill in both READMEs, `CLAUDE.md`, and the plugin manifests' descriptions
+
+### Refactor
+
+- [x] 5.7 Review implementation and refactor as needed
+
+## 6. Core names no extension skill
+<!-- depends_on: 5 -->
+
+### Red
+
+- [x] 6.1 Write failing test: no markdown under `plugin/skills/` outside `formio-extensions/` contains the name of any skill found under `extensions/*/skills/` (derived, not hard-coded)
+- [x] 6.2 Update the description snapshot and collision guards to expect `formio-extensions` in the `formio-actions` and `formio-form` `Not for:` clauses
+
+### Green
+
+- [x] 6.3 Retarget `formio-actions` (description and Action Types section) and `formio-form` (description and agent section) to `formio-extensions`
+- [x] 6.4 Make `formio-form-builder`'s edit lane accept a prepared change "from another skill" without naming one
+- [x] 6.5 Remove `formio-uag` from the core Security-section list and add it to the extension list in `security-section-convention.test.ts`
+
+### Refactor
+
+- [x] 6.6 Review implementation and refactor as needed
+
+## 7. Extension build and release
+<!-- depends_on: 3 -->
+
+### Red
+
+- [x] 7.1 Write failing test: `buildExtension('uag')` writes `dist/extensions/uag/` without `node_modules` and stamps the package version into all three manifests
+- [x] 7.2 Write failing test: the build fails on a missing manifest, on disagreeing source versions, and on an `mcpServers` key
+- [x] 7.3 Write failing test: the release-coverage check requires a `@formio/ai-uag` changeset for a change under `extensions/uag/skills/` and not one for `@formio/ai`
+- [x] 7.4 Write failing test: the sync script, given a tarball and a checkout, replaces `agent-plugin/` and writes a marketplace named `formio-uag` listing only `formio-ai-uag` with `source` `./agent-plugin`, `allowCrossMarketplaceDependenciesOn: ["formio"]`, and `dependencies: [{ "name": "formio-ai", "marketplace": "formio" }]` without a version; no `extensions/*/.claude-plugin/plugin.json` has `dependencies`
+- [x] 7.5 Write failing test: `.claude-plugin/marketplace.json` has exactly one string-source entry (`formio-ai`, `./plugin`) and a `formio-ai-uag` entry with an `npm` source pinned to `extensions/uag/package.json`'s version and `dependencies: ["formio-ai"]`; the build fails on pin drift
+- [x] 7.6 Write failing test: the sync step warns and succeeds when `EXTENSION_SYNC_TOKEN` is absent
+
+### Green
+
+- [x] 7.7 Add the `formio-ai-uag` marketplace entry; extend `pnpm sync:versions` to write its pinned version
+- [x] 7.8 Add `scripts/build-extension.ts` and `pnpm build:extension`; extend `sync-manifest-versions.ts` and `require-release-coverage.ts` to extensions
+- [x] 7.9 Add `scripts/sync-extension-repo.ts` and a release-workflow job that, after an extension publishes, opens or updates the pull request on its install repository using `EXTENSION_SYNC_TOKEN`
+- [ ] 7.10 Create the `travist` fine-grained token (contents + pull requests on `formio/uag`) and store it as `EXTENSION_SYNC_TOKEN`; check `formio/uag` for tracked agent-skill mirrors the `skills` CLI would also offer, and remove them there if present
+
+### Refactor
+
+- [ ] 7.11 Verify end to end: `/plugin install formio-ai-uag@formio` installs core alongside; with only `formio/uag` added, record what `/plugin install formio-ai-uag@formio-uag` does about the `formio` marketplace and document the result in the extension README; `npx skills add formio/ai` offers no extension skill; `npx skills add formio/uag` offers `formio-uag` only
+- [x] 7.12 Review implementation and refactor as needed
+
+## 8. Routing eval install profiles
+<!-- depends_on: 5, 6 -->
+
+### Red
+
+- [x] 8.1 Write failing test (`routing-eval-harness.test.ts`): `grade.py descriptions --profile core` excludes extension skills; `--profile core+uag` adds `formio-uag`
+- [x] 8.2 Write failing test: every UAG-domain prompt in `evals.json` names `formio-extensions` for `core` and `formio-uag` (also accepting `formio-extensions`) for `core+uag`
+
+### Green
+
+- [x] 8.3 Add profile support to `grade.py` and per-profile expectations to `evals.json`; update the README runbook
+- [x] 8.4 Run both profiles on the change; record pass rates and the per-prompt comparison against the baseline in `design.md`
+
+### Refactor
+
+- [x] 8.5 Review implementation and refactor as needed
+
+## 9. Documentation and release notes
+<!-- depends_on: 6, 7 -->
+
+### Red
+
+- [x] 9.1 Write failing test (`readme-install-routes.test.ts`): the root README lists `formio-uag` as an extension with `npx skills add formio/uag`, not in the core skill table
+
+### Green
+
+- [x] 9.2 Update root and plugin READMEs, `CLAUDE.md` (extension pattern, catalog, validators), `MARKETING.md`, `examples/README.md` (agentic examples now live with the extension)
+- [x] 9.3 Add changesets: minor for `@formio/ai` with a note naming the extension's install command and its new namespaced name `formio-ai-uag:formio-uag`; initial release for `@formio/ai-uag`
+- [x] 9.4 Run `pnpm test`, `pnpm lint`, `pnpm format`
+
+### Refactor
+
+- [x] 9.5 Review implementation and refactor as needed

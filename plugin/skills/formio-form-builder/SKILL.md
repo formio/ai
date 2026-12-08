@@ -60,7 +60,7 @@ Only if the user answered an explicit yes to embed intent at INTENT: hand off to
 
 When the trigger is a field change on an existing form ("add a phone field to my registration form", "remove a question", "make this field required"), run a shortened pipeline instead of the four steps: fetch the current definition with `form_get` (use `form_list` when the user names the form loosely), invoke `formio-schema` to author the component change against the fetched JSON, then persist with `form_update` behind the same approval gate as SAVE — show what will change before writing. Skip INTENT's form-type interview (the saved form already fixes the type); EMBED still fires only on an explicit yes.
 
-The edit lane also takes a prepared change from another skill — `formio-uag` hands it component JSON plus form-level `tags` and `properties` that make a form agent-ready. Apply that change to the fetched definition as given rather than re-authoring it, and when the handing skill names settings to confirm on their own (for `formio-uag`: `uagAnonymous: "true"`, tools added to `uagTools`, `uagAuthoritative` removed from a field, or create access granted to the Anonymous role), show each on its own line at the approval gate and get a separate yes for each before writing.
+The edit lane also takes a prepared change from another skill — component JSON plus form-level `tags` and `properties`, such as the ones that make a form agent-ready. Apply that change to the fetched definition as given rather than re-authoring it, and when the handing skill names settings to confirm on their own (for an agent-ready form: `uagAnonymous: "true"`, tools added to `uagTools`, `uagAuthoritative` removed from a field, or create access granted to the Anonymous role), show each on its own line at the approval gate and get a separate yes for each before writing.
 
 ## Forms with behavior — login, registration, email notifications
 
@@ -71,7 +71,7 @@ A form request that carries server-side behavior stays in this skill for the for
 - `baseUrl` refers only to the **Base URL** — the deployment hosting the project.
 - `projectUrl` refers only to the **Project URL** — the project this work reads and writes, and the one value anyone supplies.
 
-Both are values `project_get` reports, not variables to read: nothing looks them up in the environment. Neither is composed from the other, and the shapes each one takes on each kind of deployment are in [`project-urls.md`](../formio-mcp-setup/references/project-urls.md) rather than here — one copy, so the two cannot drift apart.
+Both are values `project_get` reports, not variables to read: nothing looks them up in the environment. Neither is composed from the other, and the shapes each one takes on each kind of deployment are in `formio-mcp-setup`'s [`project-urls.md`](../formio-mcp-setup/references/project-urls.md) rather than here — one copy, so the two cannot drift apart.
 
 The saved form's URL is `{projectUrl}/{formPath}` — this is the URL SAVE confirms and EMBED hands off.
 

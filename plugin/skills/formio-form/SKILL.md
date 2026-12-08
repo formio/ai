@@ -1,7 +1,7 @@
 ---
 name: formio-form
 description: >-
-  Embed and render Form.io forms in any web app with the `@formio/js` renderer — by URL or JSON, pre-filled, controlled from JavaScript — and own field behavior: conditionals, calculated values, JSON Logic validation, cascading selects. The default "embed a form" entry point. Use when the user asks to "embed a form", "render a form", "add this form to my page", "pre-fill a form", "show or hide a field based on another field", "calculate a field value", "add custom validation to a field", or add conditional wizard pages — field behavior in ANY framework's form stays here. Not for: Angular (see `formio-angular`) or React-named (see `formio-react`) embedding; building an app (see `formio-application`) or its data model (see `formio-resource-planner`); REST endpoints (see `formio-api`); the raw SDK (see `formio-sdk`); creating a new form (see `formio-form-builder`); agent-filled forms or chats (see `formio-uag`).
+  Embed and render Form.io forms in any web app with the `@formio/js` renderer — by URL or JSON, pre-filled, controlled from JavaScript — and own field behavior: conditionals, calculated values, JSON Logic validation, cascading selects. The default "embed a form" entry point. Use when the user asks to "embed a form", "render a form", "add this form to my page", "pre-fill a form", "show or hide a field based on another field", "calculate a field value", "add custom validation to a field", or add conditional wizard pages — field behavior in ANY framework's form stays here. Not for: Angular (see `formio-angular`) or React-named (see `formio-react`) embedding; building an app (see `formio-application`) or its data model (see `formio-resource-planner`); REST endpoints (see `formio-api`); the raw SDK (see `formio-sdk`); creating a new form (see `formio-form-builder`); agent-filled forms or chats (see `formio-extensions`).
 ---
 
 # Embedding Form.io Forms (Vanilla JS renderer)
@@ -82,14 +82,14 @@ This skill embeds forms that already exist. If the embed request reveals the for
 
 ## When the form should work with an agent
 
-Rendering a form for a person stays here. When the request is for the form to fill itself in from what the person describes, to be filled in through a chat, or to be used by an AI agent (Agent Input, `Formio.createChat`, the Universal Agent Gateway), hand off to `formio-uag`: it makes the form agent-ready and registers `@formio/uag-js` beside the `Formio.createForm` call this skill writes.
+Rendering a form for a person stays here. When the request is for the form to fill itself in from what the person describes, to be filled in through a chat, or to be used by an AI agent (Agent Input, `Formio.createChat`, the Universal Agent Gateway), hand off to `formio-extensions`: the UAG extension makes the form agent-ready and registers `@formio/uag-js` beside the `Formio.createForm` call this skill writes.
 
 ## URL terminology
 
 - `baseUrl` refers only to the **Base URL** — the deployment hosting the project.
 - `projectUrl` refers only to the **Project URL** — the project this work reads and writes, and the one value anyone supplies.
 
-Both are values `project_get` reports, not variables to read: nothing looks them up in the environment. Neither is composed from the other, and the shapes each one takes on each kind of deployment are in [`project-urls.md`](../formio-mcp-setup/references/project-urls.md) rather than here — one copy, so the two cannot drift apart.
+Both are values `project_get` reports, not variables to read: nothing looks them up in the environment. Neither is composed from the other, and the shapes each one takes on each kind of deployment are in `formio-mcp-setup`'s [`project-urls.md`](../formio-mcp-setup/references/project-urls.md) rather than here — one copy, so the two cannot drift apart.
 
 Form URLs passed to `Formio.createForm` live under the project URL: `{projectUrl}/{formPath}`. See [references/setup.md](./references/setup.md) for configuring both.
 

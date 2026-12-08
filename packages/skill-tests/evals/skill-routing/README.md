@@ -19,11 +19,14 @@ A run shows a fresh subagent the descriptions a client routes on and asks which 
 ```bash
 export N=1
 export ITERATION=iteration-$N
-python3 packages/skill-tests/evals/skill-routing/grade.py descriptions
+python3 packages/skill-tests/evals/skill-routing/grade.py descriptions --profile core
+python3 packages/skill-tests/evals/skill-routing/grade.py descriptions --profile core+uag
 ```
 
-1. **Snapshot** — the command above writes `.eval-artifacts/skill-routing/iteration-$N/descriptions.json` from the skills as they are on disk. Take the baseline snapshot on the base commit before editing any skill.
-2. **Route** — spawn `general-purpose` subagents (batches of about eight prompts each are fine). Give each the snapshot file and its prompts with their `context`, and these instructions: for each prompt independently, imagine it is the user's first message in a fresh session in the described workspace, with exactly these skills installed; name the one skill whose description would activate, or `none`; judge only from the descriptions; answer with a JSON object of `{id: skill}`. Do not show a subagent `expected_skill`, `also_accept`, or `must_not`.
-3. **Record** — merge the answers into `.eval-artifacts/skill-routing/iteration-$N/choices.json`.
-4. **Grade** — `python3 packages/skill-tests/evals/skill-routing/grade.py` writes `grading.json` and prints the pass rate and each failure.
-5. **Compare** — every prompt that passed on the base must pass on the change. Record both pass rates in the change's `design.md`.
+An **install profile** is what the user has installed: `core` lists the core library's top-level skills, and `core+<name>` adds one extension's (`core+uag` adds `formio-uag`). Run every step once per profile; `--profile` defaults to `core`. A prompt's `expected_skill`, `also_accept` and `must_not` hold in every profile unless its `profiles` object overrides them for one — a UAG prompt expects the catalog, `formio-extensions`, under `core` and `formio-uag` under `core+uag`.
+
+1. **Snapshot** — the commands above write `.eval-artifacts/skill-routing/iteration-$N/<profile>/descriptions.json` from the skills as they are on disk. Take the baseline snapshot on the base commit before editing any skill.
+2. **Route** — spawn `general-purpose` subagents (batches of about eight prompts each are fine). Give each one profile's snapshot file and its prompts with their `context`, and these instructions: for each prompt independently, imagine it is the user's first message in a fresh session in the described workspace, with exactly these skills installed; name the one skill whose description would activate, or `none`; judge only from the descriptions; answer with a JSON object of `{id: skill}`. Do not show a subagent `expected_skill`, `also_accept`, `must_not`, or `profiles`.
+3. **Record** — merge each profile's answers into `.eval-artifacts/skill-routing/iteration-$N/<profile>/choices.json`.
+4. **Grade** — `python3 packages/skill-tests/evals/skill-routing/grade.py --profile <profile>` writes that profile's `grading.json` and prints its pass rate and each failure.
+5. **Compare** — every prompt that passed on the base must pass on the change, in the profile that matches the base's listing. Record the pass rates in the change's `design.md`. A change that moves a skill from the core library into an extension compares the base against the profile that installs that skill, and grades `core` against the catalog.

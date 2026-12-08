@@ -154,7 +154,6 @@ Orchestration skills are special skills that serve as the **entry point** for mo
 | `formio-application` | Orchestration entry point for building or extending an application on the Form.io platform (see above). |
 | `formio-form-builder` | Orchestration entry point for building a single form — webform or wizard — end to end (see above). |
 | `formio-form` | Embeds and renders Form.io forms in any web application with the `@formio/js` renderer — pre-fill, conditional fields, calculated values, custom validation, and conditional wizard pages. |
-| `formio-uag` | Makes forms agent-ready with the Form.io Universal Agent Gateway (UAG) 2.0 — designs tasks and their `uag*` properties, deploys the UAG and its model engines, and wires applications to it: conversation forms over MCP, the chat widget, Agentic Formflow (the Agent API and `@formio/uag-js`), and agentic workflows with the "Agent: Run task" action. |
 | `formio-resource-planner` | Plans the resource structure, field configuration, and access/permission model from high-level requirements, then emits a ready-to-import `template.json`. |
 | `formio-schema` | Reference for Form.io JSON schema — the document shapes for projects, forms/resources, and submissions. Used when constructing, editing, or interpreting any Form.io JSON. |
 | `formio-actions` | Reference for configuring Form.io actions — the server-side behavior layer for email notifications, authentication, webhooks, role assignment, and form-to-form saves. |
@@ -164,6 +163,15 @@ Orchestration skills are special skills that serve as the **entry point** for mo
 | `formio-mcp-setup` | Connects the Form.io MCP server to whichever coding agent is running, and captures the project URL, when the skills were installed without it. |
 | `formio-angular` | Angular framework implementor. Turns an approved `template.json` plus a target project into a working Angular app using `@formio/angular`. Delegated to by `formio-application`. |
 | `formio-react` | React framework implementor. A router over three branches — greenfield build, add CRUD to an existing app, and embed a form — generating a resource kernel over React Router data routers with `@formio/react`. Delegated to by `formio-application`. |
+| `formio-extensions` | Catalog of the Form.io extensions installed separately from this library (below). When you ask for something an extension covers, it hands the request to that extension's skill if it is installed, and tells you how to install it if not. |
+
+### Extensions
+
+Some Form.io capabilities ship as an **extension**: a plugin of its own, installed beside this library, so a project that never uses one does not carry its skill. An extension uses this library's MCP server and core skills, so it needs the library installed too; the Claude Code plugin installs it for you. [`extensions/README.md`](./extensions/README.md) explains how extensions work, with diagrams of the plugin's structure and of how skills load on demand.
+
+| Extension | Skill | What it does | Install |
+| --- | --- | --- | --- |
+| [Universal Agent Gateway (UAG)](./extensions/uag/) | `formio-uag` | Makes forms agent-ready with the Form.io UAG 2.0 — designs tasks and their `uag*` properties, deploys the UAG and its model engines, and wires applications to it: conversation forms over MCP, the chat widget, Agentic Formflow (the Agent API and `@formio/uag-js`), and agentic workflows with the "Agent: Run task" action. | Claude Code: `/plugin install formio-ai-uag@formio`. Any skills-capable agent: `npx skills add formio/uag`. |
 
 > **Many skills installed?** Claude Code lists every installed skill's description within a budget of 1% of the model's context window (about 8,000 characters on a 200k-token model) and, over it, keeps only the names of the skills you use least, so it is less likely to choose them on its own. This library keeps its descriptions to about 9,000 characters combined, but every other skill and plugin you have installed shares that budget. If Form.io requests stop reaching the right skill, check the Skills row in `/context`, and raise the budget with the `skillListingBudgetFraction` setting (for example `0.02`) or the `SLASH_COMMAND_TOOL_CHAR_BUDGET` environment variable.
 
@@ -206,11 +214,11 @@ Embed an existing form or wizard within any HTML-based application using the `fo
 
 ### Make forms agent-ready
 
-Put AI agents in front of your forms with the [Form.io Universal Agent Gateway (UAG)](https://github.com/formio/uag) using the `formio-uag` skill. The agent tags and configures your forms for agents, designs their tasks, deploys the UAG and its model engines, and wires your application to it: conversation forms over MCP, a chat widget, forms that fill themselves in from a description, and agents that work on every submission. Each prompt below builds one of the [live demos](https://ai.form.io/examples) on the UAG's site, the UAG's own documentation is at [ai.form.io/developers](https://ai.form.io/developers), and [ai.form.io/developers/agentic-coding](https://ai.form.io/developers/agentic-coding) walks through building with this plugin.
+Put AI agents in front of your forms with the [Form.io Universal Agent Gateway (UAG)](https://github.com/formio/uag) using the `formio-uag` skill, from the [UAG extension](#extensions) (`/plugin install formio-ai-uag@formio`, or `npx skills add formio/uag`). The agent tags and configures your forms for agents, designs their tasks, deploys the UAG and its model engines, and wires your application to it: conversation forms over MCP, a chat widget, forms that fill themselves in from a description, and agents that work on every submission. Each prompt below builds one of the [live demos](https://ai.form.io/examples) on the UAG's site, the UAG's own documentation is at [ai.form.io/developers](https://ai.form.io/developers), and [ai.form.io/developers/agentic-coding](https://ai.form.io/developers/agentic-coding) walks through building with this plugin.
 
-- [A claim wizard that fills itself in](./examples/agents/claim-formflow.md) — Agent Input decides the wizard's pages and prefills them; the server re-decides before the save. [Live demo](https://ai.form.io/examples/formflow)
-- [Two agents that review every application](./examples/agents/admissions-workflow.md) — chained "Agent: Run task" actions with an agent role and owned fields. [Live demo](https://ai.form.io/examples/workflow)
-- [A chat that files service requests](./examples/agents/service-chat.md) — the chat widget on a public form, on Form.io Open Source with no license. [Live demo](https://ai.form.io/examples/conversation)
+- [A claim wizard that fills itself in](./extensions/uag/examples/claim-formflow.md) — Agent Input decides the wizard's pages and prefills them; the server re-decides before the save. [Live demo](https://ai.form.io/examples/formflow)
+- [Two agents that review every application](./extensions/uag/examples/admissions-workflow.md) — chained "Agent: Run task" actions with an agent role and owned fields. [Live demo](https://ai.form.io/examples/workflow)
+- [A chat that files service requests](./extensions/uag/examples/service-chat.md) — the chat widget on a public form, on Form.io Open Source with no license. [Live demo](https://ai.form.io/examples/conversation)
 
 ### Work the REST API via prompt
 

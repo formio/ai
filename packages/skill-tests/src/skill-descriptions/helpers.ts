@@ -1,11 +1,19 @@
 // Shared helpers for the skill-description and conformance suites.
 //
-// Two enumeration scopes, deliberately distinct:
-//   - topLevelSkills() — the routing surface. Trigger wording and collision
-//     guards only make sense between skills the agent chooses among.
-//   - allSkills() — every SKILL.md in the library, nested sub-skills included.
-//     Clients other than Claude Code discover skills by recursive scan, so the
-//     Agent Skills specification applies to all of them.
+// The library has more than one skills root: the core library at plugin/skills/
+// and one per extension at extensions/<name>/skills/. skillRoots() lists them,
+// core first.
+//
+// Enumeration scopes, deliberately distinct:
+//   - topLevelSkills() — the core routing surface. Trigger wording, collision
+//     guards and the combined listing budget only make sense between the skills
+//     a core install lists.
+//   - extensionSkills() / extensionTopLevelSkills() — what extensions add.
+//   - allSkills() / allSkillDocuments() — every SKILL.md and every markdown file
+//     under every root, nested sub-skills included. Clients other than Claude
+//     Code discover skills by recursive scan, so the Agent Skills specification
+//     applies to all of them, and every library-wide rule reaches extensions
+//     through these.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -13,12 +21,63 @@ import { fileURLToPath } from 'node:url';
 import { SkillUnderTest } from './conformance.js';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+export const CORE_SKILLS_ROOT = 'plugin/skills';
+const skillsRoot = join(repoRoot, CORE_SKILLS_ROOT);
+const extensionsRoot = join(repoRoot, 'extensions');
 
 export const DESCRIPTION_BUDGET = 1024;
 
+// Skills that call no tool and do no build-time work of their own: they only route
+// a request to another skill, which carries its own preflight and guardrails.
+export const ROUTING_ONLY_SKILLS: readonly string[] = ['formio-extensions'];
+
+// Skills that hold no preflight gate: formio-mcp-setup, the remedy, which runs
+// precisely when no tools exist, and the routing-only skills.
+export const UNGATED_SKILLS: readonly string[] = ['formio-mcp-setup', ...ROUTING_ONLY_SKILLS];
+
+export function isUngated(skillMdPath: string): boolean {
+  return UNGATED_SKILLS.some((skill) => skillMdPath.split(/[/\\]/).includes(skill));
+}
+
+function directoriesIn(dir: string): string[] {
+  if (!existsSync(dir)) {
+    return [];
+  }
+  return readdirSync(dir).filter((entry) => statSync(join(dir, entry)).isDirectory());
+}
+
+// Repository-relative, POSIX-separated: core first, then each extension's.
+export function skillRoots(): string[] {
+  const extensionRoots = directoriesIn(extensionsRoot)
+    .map((name) => `extensions/${name}/skills`)
+    .filter((root) => existsSync(join(repoRoot, root)));
+  return [CORE_SKILLS_ROOT, ...extensionRoots];
+}
+
 export function topLevelSkills(): string[] {
-  return readdirSync(skillsRoot).filter((entry) => statSync(join(skillsRoot, entry)).isDirectory());
+  return directoriesIn(skillsRoot);
+}
+
+export interface ExtensionSkill {
+  name: string;
+  root: string;
+}
+
+export function extensionTopLevelSkills(): ExtensionSkill[] {
+  return skillRoots()
+    .slice(1)
+    .flatMap((root) => directoriesIn(join(repoRoot, root)).map((name) => ({ name, root })));
+}
+
+// The directory of a top-level skill, core or extension, by its name.
+export function skillDirectoryOf(skill: string): string {
+  const root = skillRoots().find((candidate) =>
+    existsSync(join(repoRoot, candidate, skill, 'SKILL.md'))
+  );
+  if (!root) {
+    throw new Error(`no skill named ${skill} under ${skillRoots().join(', ')}`);
+  }
+  return join(repoRoot, root, skill);
 }
 
 function skillMdPathsUnder(dir: string): string[] {
@@ -95,8 +154,8 @@ function descriptionFrom(block: string, label: string): string {
   throw new Error(`${label} frontmatter has no description`);
 }
 
-export function allSkills(): SkillUnderTest[] {
-  return skillMdPathsUnder(skillsRoot).map((skillMdPath) => {
+function skillsUnder(root: string): SkillUnderTest[] {
+  return skillMdPathsUnder(join(repoRoot, root)).map((skillMdPath) => {
     const relativePath = toPosixPath(relative(repoRoot, skillMdPath));
     const markdown = readFileSync(skillMdPath, 'utf8');
     const block = frontmatterBlock(markdown, relativePath);
@@ -107,6 +166,14 @@ export function allSkills(): SkillUnderTest[] {
       description: descriptionFrom(block, relativePath),
     };
   });
+}
+
+export function allSkills(): SkillUnderTest[] {
+  return skillRoots().flatMap(skillsUnder);
+}
+
+export function extensionSkills(): SkillUnderTest[] {
+  return skillRoots().slice(1).flatMap(skillsUnder);
 }
 
 // Live instructions are not confined to SKILL.md — most of the orchestration
@@ -137,10 +204,12 @@ function markdownPathsUnder(dir: string): string[] {
 }
 
 export function allSkillDocuments(): SkillDocument[] {
-  return markdownPathsUnder(skillsRoot).map((docPath) => ({
-    path: toPosixPath(relative(repoRoot, docPath)),
-    body: readFileSync(docPath, 'utf8'),
-  }));
+  return skillRoots()
+    .flatMap((root) => markdownPathsUnder(join(repoRoot, root)))
+    .map((docPath) => ({
+      path: toPosixPath(relative(repoRoot, docPath)),
+      body: readFileSync(docPath, 'utf8'),
+    }));
 }
 
 export function liveSkillDocuments(): SkillDocument[] {
@@ -158,6 +227,6 @@ export function skillDocumentExists(path: string): boolean {
 
 export function descriptionOf(skill: string): string {
   const label = `${skill}/SKILL.md`;
-  const markdown = readFileSync(join(skillsRoot, skill, 'SKILL.md'), 'utf8');
+  const markdown = readFileSync(join(skillDirectoryOf(skill), 'SKILL.md'), 'utf8');
   return descriptionFrom(frontmatterBlock(markdown, label), label);
 }

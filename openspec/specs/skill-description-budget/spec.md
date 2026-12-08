@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the character budget every top-level skill description must fit, the rule that a description carries routing content only, and the structural test suite that enforces both library-wide.
+
 ## Requirements
+
 ### Requirement: Every top-level skill description fits the 1,024-character budget
 
 Every direct-child skill of the library — each `plugin/skills/*/SKILL.md` — SHALL have a frontmatter `description` whose whitespace-normalized length (whitespace runs collapsed to single spaces) is at most 1,024 characters. Rationale: the agent's skill listing truncates long descriptions (observed at ~1,535 characters), and the library's `Not for:` routing clauses sit last — the budget guarantees they are always visible. The same 1,024-character limit is the Agent Skills specification's hard maximum.
@@ -55,3 +57,11 @@ The suite's skill enumeration helper SHALL expose both scopes: the top-level set
 - **THEN** it includes `plugin/skills/formio-angular/formio-angular-resources/SKILL.md`
 - **AND** it includes every top-level `plugin/skills/*/SKILL.md`
 
+### Requirement: The top-level descriptions fit a combined budget
+
+The combined whitespace-normalized length of every top-level `plugin/skills/*/SKILL.md` `description` SHALL be at most `LIBRARY_LISTING_BUDGET` (9,600 characters). Rationale: Claude Code lists every installed skill's description within one budget of 1% of the context window (about 8,000 characters on a 200k-token model) and drops the least-used skills' descriptions beyond it.
+
+#### Scenario: A new skill grows the total past the budget
+
+- **WHEN** a skill is added or a description lengthened so the top-level total exceeds the budget
+- **THEN** the description-budget suite fails, naming the total and the budget

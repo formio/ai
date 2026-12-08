@@ -10,13 +10,12 @@
 // whole Form.io REST surface, so an agent with no tools and no prohibition will
 // hand-roll requests against a live deployment — worse than stopping.
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DESCRIPTION_BUDGET, allSkills } from './helpers.js';
+import { DESCRIPTION_BUDGET, allSkills, isUngated, repoRoot } from './helpers.js';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const skillsRoot = join(repoRoot, 'plugin/skills');
 const setupSkillDir = join(skillsRoot, 'formio-mcp-setup');
 const setupSkillMd = join(setupSkillDir, 'SKILL.md');
@@ -30,13 +29,7 @@ function body(path: string): string {
 }
 
 function skillMdPaths(): string[] {
-  const walk = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) return walk(full);
-      return entry.isFile() && entry.name === 'SKILL.md' ? [full] : [];
-    });
-  return walk(skillsRoot);
+  return allSkills().map((skill) => join(repoRoot, skill.path));
 }
 
 describe('formio-mcp-setup skill', () => {
@@ -202,7 +195,7 @@ describe('formio-mcp-setup skill', () => {
 describe('preflight contract', () => {
   it('is present in every other skill body', () => {
     const missing = skillMdPaths()
-      .filter((path) => path !== setupSkillMd)
+      .filter((path) => !isUngated(path))
       .filter((path) => {
         const text = body(path);
         return !(
@@ -217,7 +210,7 @@ describe('preflight contract', () => {
 
   it('forbids working around missing tools with raw HTTP', () => {
     const offenders = skillMdPaths()
-      .filter((path) => path !== setupSkillMd)
+      .filter((path) => !isUngated(path))
       .filter((path) => !/\bHTTP\b/i.test(body(path).split(/^## /m)[0] + body(path)));
 
     expect(offenders.map((path) => relative(repoRoot, path))).toEqual([]);
@@ -283,6 +276,11 @@ describe('preflight contract', () => {
   // When formio-uag joined the library every description was shortened, so the
   // library's combined listing stays near Claude Code's skill-listing budget; the
   // snapshot was re-taken from those, with the routing eval run before and after.
+  //
+  // Two entries moved when formio-uag left the core library for the UAG extension:
+  // formio-actions and formio-form hand UAG work to formio-extensions, the catalog
+  // that knows whether the extension is installed, instead of naming a skill that
+  // may not be. The routing eval ran before and after, in both install profiles.
   it('left every existing description byte-identical', () => {
     const before = JSON.parse(readFileSync(descriptionSnapshot, 'utf8')) as Record<string, string>;
     const now = Object.fromEntries(

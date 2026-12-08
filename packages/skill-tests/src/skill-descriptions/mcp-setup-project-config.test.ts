@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { allSkillDocuments, liveSkillDocuments, skillDocument } from './helpers.js';
+import { allSkillDocuments, isUngated, liveSkillDocuments, skillDocument } from './helpers.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
@@ -325,7 +325,7 @@ describe('the skills delegate project resolution to the server', () => {
     liveSkillDocuments().filter(
       (doc) =>
         doc.path.endsWith('/SKILL.md') &&
-        !doc.path.includes('formio-mcp-setup') &&
+        !isUngated(doc.path) &&
         !doc.path.includes('formio-resource-planner')
     );
 

@@ -1,0 +1,38 @@
+---
+name: formio-extensions
+description: >-
+  Catalog of Form.io capabilities installed separately from this library, as extensions: hands a request to the extension's skill when it is installed, and otherwise tells the user how to install it. Use when the user asks for: the Universal Agent Gateway (UAG) — AI agents that fill in, triage, score or decide forms, a form chat, prefill from a description, reading uploaded documents, MCP clients on forms, deploying the UAG. Not for: a plain form (see `formio-form-builder`); embedding a form with no agent (see `formio-form`); building an app (see `formio-application`); email, webhook or login actions (see `formio-actions`); connecting this library's MCP server (see `formio-mcp-setup`).
+---
+
+# Form.io extensions
+
+Some Form.io capabilities have a skill of their own that is installed separately from this library, as an **extension**, so that a project that never uses one does not carry it. This skill is how a request for one of them reaches it. It holds no knowledge of any extension's subject: it finds the row the request belongs to, hands the request to that extension's skill when it is installed, and tells the user how to install it when it is not.
+
+## The registry
+
+One row per published extension. The Skill column is the extension skill's name; an install column says how to add it in that client.
+
+| Extension | Skill | Covers | Skills CLI install | Claude Code install | Cursor install |
+| --- | --- | --- | --- | --- | --- |
+| Universal Agent Gateway (UAG) | `formio-uag` | Agentic forms with the Form.io UAG 2.0: agents that fill in, triage, score or decide forms; a chat on a form; forms that fill themselves in from a description; the AI Document component; MCP clients on forms; "Agent: Run task" workflows; deploying the UAG and its engines | `npx skills add formio/uag` | `/plugin install formio-ai-uag@formio`, from the `formio` marketplace (`/plugin marketplace add formio/ai`); installs the core plugin with it | Not yet live — use the Skills CLI route |
+
+## Match the request to a row
+
+Read the request against the Covers column and pick the one row it belongs to. A request can also carry work this library owns — a new form, an application, an action that is not an agent's — and that part stays with the core skill that owns it; only the part the row covers goes through the steps below.
+
+## When the extension is installed
+
+Check whether the row's skill is in your list of available skills, under its bare name or a client-namespaced one (for example `formio-ai-uag:formio-uag` for `formio-uag`). If it is, load that skill and follow it for the part of the request the row covers. Nothing further here applies.
+
+## When the extension is not installed
+
+1. Tell the user which extension covers the request and why it is a separate install: it is published apart from this library so projects that do not use it do not carry it.
+2. Give the row's install route for the client you are running in. For a client the table has no column for, or whose column is not yet live, give the Skills CLI route.
+3. Say that their client may need a reload or a new session before the new skill is listed, and that you will continue once it is.
+4. Wait for them. Do not run the install yourself: installing software is the user's decision, and some clients need a reload you cannot perform.
+
+While you wait, do not attempt the extension's subject from memory or general knowledge — no configuration, properties, deployment files or application code for that product. The extension exists because those details are easy to get wrong without it, and a plausible guess written into a form or a deployment is worse than a pause. Any part of the request a core skill owns may go ahead now, through that skill.
+
+## If the user declines
+
+Say plainly what you cannot do without the extension — the part of the request its row covers — and offer the parts a core skill owns. Do not substitute a general-knowledge version of the extension's work.

@@ -15,8 +15,17 @@
 // HTTP endpoint directly" reads as an invitation for the agent to pull
 // submission records into its own context.
 
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allSkillDocuments, skillDocument, topLevelSkills } from './helpers.js';
+import {
+  ROUTING_ONLY_SKILLS,
+  allSkillDocuments,
+  extensionTopLevelSkills,
+  repoRoot,
+  skillDirectoryOf,
+  skillDocument,
+  topLevelSkills,
+} from './helpers.js';
 
 const RUNTIME_REFERENCES = [
   'plugin/skills/formio-api/references/runtime-submissions.md',
@@ -26,8 +35,11 @@ const RUNTIME_REFERENCES = [
   'plugin/skills/formio-api/references/runtime-custom-users.md',
 ];
 
+// Every top-level skill, core and extension, that does build-time work.
 const skillBodies = () =>
-  topLevelSkills().map((skill) => skillDocument(`plugin/skills/${skill}/SKILL.md`));
+  [...topLevelSkills(), ...extensionTopLevelSkills().map(({ name }) => name)]
+    .filter((skill) => !ROUTING_ONLY_SKILLS.includes(skill))
+    .map((skill) => skillDocument(relative(repoRoot, join(skillDirectoryOf(skill), 'SKILL.md'))));
 
 describe('the preflight bans build-time HTTP without banning the app', () => {
   // "do not write code that does" swept up the application's own runtime calls.

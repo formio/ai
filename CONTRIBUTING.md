@@ -14,10 +14,11 @@ pnpm install
 
 ## Repository layout
 
-This is a pnpm + Turborepo monorepo shipping three things:
+This is a pnpm + Turborepo monorepo shipping these things:
 
 - `packages/mcp-server/` — the `@formio/mcp` Model Context Protocol server (`form_*`, `role_*`, `action_*`, `project_*` tools).
 - `plugin/` — the `@formio/ai` agent plugin, bundling the MCP server plus the skill library at `plugin/skills/`. Everything here ships to a consumer's own project, so maintainer tooling belongs outside it.
+- `extensions/` — extensions: Form.io capabilities whose skills install separately from the core library, one plugin each, published as `@formio/ai-<name>`. [`extensions/README.md`](./extensions/README.md) explains how they work and how to add one.
 - `packages/skill-tests/` — structural tests for the skill library, plus executable tests that run the `formio-sdk` skill's doc examples against the real `@formio/js`.
 
 ## Generated files
@@ -28,7 +29,7 @@ Some agent-facing files in this repository are generated rather than committed:
 
   They are excluded deliberately. The `skills` CLI discovers skills additively across a repository's agent directories, and its `-s` flag matches exact names rather than globs — so while those mirrors were committed, anyone running `npx skills add formio/ai` was offered this repository's OpenSpec and TDD workflow skills alongside the Form.io library, with no way to filter them out.
 
-- **`.claude/skills/formio-*`** — these are the exception: committed symlinks into `plugin/skills/`, which is how this repository's own sessions load the library. The `skills` CLI ignores them because it does not follow symlinks while discovering skills.
+- **`.claude/skills/formio-*`** — these are the exception: committed symlinks into `plugin/skills/` (and, for an extension's skill, into `extensions/<name>/skills/`), which is how this repository's own sessions load the library. The `skills` CLI ignores them because it does not follow symlinks while discovering skills.
 
 The OpenSpec **command** mirrors (`.claude/commands/opsx/`, `.cursor/commands/`, `.github/prompts/`) stay committed on purpose: they are what makes `/opsx:*` work on a fresh clone, and the `skills` CLI never looks at them — it discovers `SKILL.md` files only.
 
@@ -59,6 +60,7 @@ Skills live at `plugin/skills/<skill>/SKILL.md` (frontmatter `description` is th
 
 - Descriptions must fit a 1,024-character budget and end with a `Not for:` clause pointing at sibling skills — enforced by `packages/skill-tests/src/skill-descriptions/`.
 - Some skills have an eval harness at `packages/skill-tests/evals/<skill>/` (see each harness's `README.md` for the run loop). Use it to measure whether a skill change helped or regressed.
+- A capability most projects do not need, with a lot of guidance of its own (a Form.io product such as PDF or eSign+), belongs in an extension rather than the core library. See [`extensions/README.md`](./extensions/README.md#adding-an-extension).
 - To add a framework implementor (e.g. `formio-react`), add the skill directory and register it as a row in `plugin/skills/formio-application/FRAMEWORK.md` — no orchestrator changes needed. See "Adding a framework implementor" below.
 
 ### Adding a framework implementor
