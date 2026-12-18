@@ -1,45 +1,45 @@
 ## Purpose
 
 Defines the `formio-react` skill: the React framework implementor for the skill library — its directory layout, its React-only trigger surface, the branches it routes between, the phases each branch runs, the target stack it generates against, and the two nested sub-skills it delegates to — per-resource CRUD work, and single-form embedding.
+
 ## Requirements
+
 ### Requirement: Parent skill directory layout
 
 The skills library SHALL provide a parent skill `formio-react` at `plugins/formio-ai/skills/formio-react/` containing:
 
 - `SKILL.md` — the parent skill file with frontmatter `name: formio-react`
-- `SETUP.md` — sibling reference document (no frontmatter) covering workspace and project-URL resolution
-- `BOOTSTRAP.md` — sibling reference document (no frontmatter) covering Vite + React Router + TypeScript workspace bootstrap and dependency installation; loaded by the greenfield branch only
-- `EXISTING.md` — sibling reference document (no frontmatter) covering the existing-application branch: workspace inspection, the router check, and which prerequisites to backfill
-- `CONFIG.md` — sibling reference document (no frontmatter) covering `FormioProvider` wiring and the generated `src/config.ts`
-- `AUTH.md` — sibling reference document (no frontmatter) covering the generated login / register / logout routes, the root-loader current user, and `requireUser` loader protection
-- `formio-react-resources/SKILL.md` — the CRUD sub-skill file with frontmatter `name: formio-react-resources`
-- `formio-react-resources/references/` — that sub-skill's reference material
-- `formio-react-form/SKILL.md` — the embedding sub-skill file with frontmatter `name: formio-react-form`
-- `formio-react-form/references/` — that sub-skill's reference material
+- `SETUP.md` — workspace and project-URL resolution (no frontmatter)
+- `BOOTSTRAP.md` — Vite + React Router + TypeScript workspace bootstrap and dependency installation; loaded by the greenfield branch only (no frontmatter)
+- `EXISTING.md` — the existing-application branch: workspace inspection, the router check, and which prerequisites to backfill (no frontmatter)
+- `CONFIG.md` — `FormioProvider` wiring and the generated `src/config.ts` (no frontmatter)
+- `AUTH.md` — the generated login / register / logout routes, the root-loader current user, and `requireUser` loader protection (no frontmatter)
+- `resources/RESOURCES.md` and `resources/references/` — the resources branch
+- `embed/EMBED.md` and `embed/references/` — the embed branch
 
-Each sub-skill's directory name SHALL equal its declared `name`. The sibling documents MUST NOT contain skill frontmatter; they are loaded by the parent `SKILL.md` by path.
+No document other than `SKILL.md` SHALL carry skill frontmatter, and no `SKILL.md` SHALL exist below `formio-react/`, per the `skill-branch-documents` capability; every other document is loaded by path.
 
-No eval harness SHALL live under `plugins/formio-ai/skills/`; the resources harness lives at `packages/skill-tests/evals/formio-react-resources/` per the `shipped-surface-boundary` capability, and the embedding sub-skill has none.
+No eval harness SHALL live under `plugins/formio-ai/skills/`; the resources harness lives at `packages/skill-tests/evals/formio-react-resources/` per the `shipped-surface-boundary` capability, and the embed branch has none.
 
 A symlink `.claude/skills/formio-react` SHALL resolve to `../../plugins/formio-ai/skills/formio-react`.
 
 #### Scenario: Parent skill files exist
 
 - **WHEN** the repository is inspected after the change is applied
-- **THEN** `plugins/formio-ai/skills/formio-react/SKILL.md`, `SETUP.md`, `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, and `AUTH.md` all exist
-- **AND** `plugins/formio-ai/skills/formio-react/formio-react-resources/SKILL.md` and `plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md` exist
+- **THEN** `plugins/formio-ai/skills/formio-react/SKILL.md`, `SETUP.md`, `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, `AUTH.md`, `resources/RESOURCES.md` and `embed/EMBED.md` all exist
+- **AND** `formio-react-resources/` and `formio-react-form/` do not exist under it
 - **AND** no `evals/` directory exists anywhere under `plugins/formio-ai/skills/formio-react/`
 - **AND** `.claude/skills/formio-react` resolves to `plugins/formio-ai/skills/formio-react/`
 
 #### Scenario: Sibling documents carry no frontmatter
 
-- **WHEN** `SETUP.md`, `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, and `AUTH.md` are parsed
-- **THEN** none of them begins with a YAML frontmatter block
+- **WHEN** every markdown file under `formio-react/` other than `SKILL.md` is parsed
+- **THEN** none begins with a YAML frontmatter block
 
 #### Scenario: Both sub-skill directories match their declared names
 
-- **WHEN** each nested `SKILL.md`'s frontmatter is parsed
-- **THEN** its `name` equals the name of the directory containing it
+- **WHEN** every `SKILL.md` under `plugins/formio-ai/skills/formio-react/` is listed
+- **THEN** the only one is `formio-react/SKILL.md`, whose `name` is `formio-react`, the name of its directory
 
 ### Requirement: Parent skill description and trigger surface
 
@@ -198,23 +198,21 @@ The generated resources require React Router's data-router API. An existing appl
 
 ### Requirement: The embed branch dispatches to `formio-react-form`
 
-Rendering a single Form.io form inside a React page is served by the nested sub-skill `formio-react-form`, and `formio-react`'s dispatch table SHALL carry it as a live row:
+Rendering a single Form.io form inside a React page is served by the embed branch — formerly the nested sub-skill `formio-react-form`, now the branch document `embed/EMBED.md` — and `formio-react`'s dispatch table SHALL carry it as a live row:
 
 | Branch | Request shape | Chain |
 | --- | --- | --- |
-| Embed a form | Render one Form.io form inside a React page | `SETUP.md` (project URLs only, when needed) → `formio-react-form/SKILL.md` |
+| Embed a form | Render one Form.io form inside a React page | `SETUP.md` (project URLs only, when needed) → `embed/EMBED.md` |
 
-The embed branch SHALL NOT run `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, or `AUTH.md`, and SHALL NOT load `formio-react-resources`. Embedding one form is not an application build: it needs the project URLs and a provider, not a workspace, an auth surface, or a resource hierarchy. A request that turns out to want CRUD screens SHALL be re-dispatched to the appropriate CRUD branch rather than served from the embed branch.
+The embed branch SHALL NOT run `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, or `AUTH.md`, and SHALL NOT load `resources/RESOURCES.md`. Embedding one form is not an application build: it needs the project URLs and a provider, not a workspace, an auth surface, or a resource hierarchy. A request that turns out to want CRUD screens SHALL be re-dispatched to the appropriate CRUD branch rather than served from the embed branch.
 
 The CRUD branches SHALL NOT document standalone form embedding; that boundary holds in the other direction too, and embedding guidance lives in the embed branch alone.
-
-**Angular embedding remains reserved.** `formio-angular` disclaims embedding and points at `formio-form`, so an Angular user asking to embed a form receives Vanilla JS guidance rather than `@formio/angular`'s own component. `formio-react`'s dispatch table is not the place to fix that, but the gap SHALL be recorded where it is actionable — in `formio-form`'s host check, per the `formio-form-skill` capability — so closing it later is one sub-skill and one row, exactly as this change closed the React one.
 
 #### Scenario: Embed branch dispatches to the sub-skill
 
 - **WHEN** the embed branch is selected
-- **THEN** `formio-react` loads `plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md` by path
-- **AND** it does not load `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, `AUTH.md`, or the resources sub-skill
+- **THEN** `formio-react` loads `plugins/formio-ai/skills/formio-react/embed/EMBED.md` by path
+- **AND** it does not load `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, `AUTH.md`, or `resources/RESOURCES.md`
 
 #### Scenario: An embed request that wants CRUD is re-dispatched
 
@@ -341,9 +339,9 @@ The skill SHALL carry the library's standard preflight: when the Form.io tools a
 - **WHEN** the skill reaches a Form.io tool call and no such tool is callable
 - **THEN** it loads `formio-mcp-setup` and offers no other remedy
 
-### Requirement: Handoff contract with the resources sub-skill
+### Requirement: Handoff contract with the resources branch
 
-`formio-react` SHALL load `./formio-react-resources/SKILL.md` by path as the last step of BOTH CRUD branches, and SHALL NOT attempt to invoke it by frontmatter name. The handoff payload SHALL use the same field names `formio-angular` uses, so `formio-application` needs no per-framework adaptation:
+`formio-react` SHALL load `./resources/RESOURCES.md` by path as the last step of BOTH CRUD branches. The handoff payload SHALL use the same field names `formio-angular` uses, so `formio-application` needs no per-framework adaptation:
 
 - `workspacePath`
 - `templateMdPath` and `templateJsonPath`
@@ -353,17 +351,17 @@ The skill SHALL carry the library's standard preflight: when the Form.io tools a
 
 It SHALL additionally carry `branch` — `'greenfield'` or `'existing'` — plus, on the existing branch, what the inspection found: the app's design conventions, its authentication arrangement, and its current-user source.
 
-URLs are deliberately absent from the payload, as they are for Angular: the sub-skill resolves them with `project_get` and reconciles against the workspace's own generated config, which for React is `src/config.ts`. `FRAMEWORK.md` names `src/app/config.ts` for Angular; that line SHALL be generalized to name each framework's equivalent rather than assuming Angular's path. The sub-skill generates different code for an application whose auth and layout it must integrate with than for one whose auth and layout the greenfield chain just wrote, and it cannot tell the two apart from `workspacePath` alone.
+URLs are deliberately absent from the payload, as they are for Angular: the resources branch resolves them with `project_get` and reconciles against the workspace's own generated config, which for React is `src/config.ts`. `FRAMEWORK.md` SHALL name each framework's equivalent rather than assuming Angular's path. The branch generates different code for an application whose auth and layout it must integrate with than for one whose auth and layout the greenfield chain just wrote, and it cannot tell the two apart from `workspacePath` alone.
 
 #### Scenario: Sub-skill is loaded by path
 
 - **WHEN** either CRUD branch reaches its resources step
-- **THEN** the parent reads `plugins/formio-ai/skills/formio-react/formio-react-resources/SKILL.md` from disk
+- **THEN** the parent reads `plugins/formio-ai/skills/formio-react/resources/RESOURCES.md` from disk
 
 #### Scenario: Branch travels with the payload
 
 - **WHEN** the existing-application branch hands off
-- **THEN** the payload names the branch and the inspection findings the sub-skill must integrate with
+- **THEN** the payload names the branch and the inspection findings the resources branch must integrate with
 
 #### Scenario: Payload field names match the Angular contract
 
@@ -397,4 +395,3 @@ URLs are deliberately absent from the payload, as they are for Angular: the sub-
 
 - **WHEN** `BOOTSTRAP.md`, `EXISTING.md`, and `formio-react-form/references/environments.md` are read
 - **THEN** each version-dependent step names the `npm view` read it relies on rather than a hardcoded range
-

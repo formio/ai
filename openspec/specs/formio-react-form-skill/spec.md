@@ -1,10 +1,12 @@
 ## Purpose
 
 Defines the `formio-react-form` sub-skill: the React embedding implementor nested under `formio-react` — its layout and reference set, its React-named trigger surface, the `Form` component contract, the control and lifecycle guidance it owns, the build environments, provider configuration, styling, and deprecated surfaces it covers, and the definition-level behavior it leaves to `formio-form`.
-## Requirements
-### Requirement: Sub-skill layout
 
-The library SHALL provide `formio-react-form` at `plugins/formio-ai/skills/formio-react/formio-react-form/`, containing `SKILL.md` with frontmatter `name: formio-react-form` and a `references/` directory holding at least:
+## Requirements
+
+### Requirement: Embed branch layout
+
+The library SHALL provide the React embed branch at `plugins/formio-ai/skills/formio-react/embed/`, containing `EMBED.md` (no frontmatter) and a `references/` directory holding at least:
 
 - `mounting.md` — rendering a form with the `Form` component: source precedence, pre-fill, options, custom form classes
 - `control.md` — the event surface, the instance escape hatch, and reading and writing submission data from React
@@ -13,43 +15,16 @@ The library SHALL provide `formio-react-form` at `plugins/formio-ai/skills/formi
 - `provider.md` — `FormioProvider`, `useFormioContext`, URL sourcing, anonymous versus authenticated embedding, and multi-deployment setups
 - `styling.md` — making a rendered form look right: the renderer stylesheet, template frameworks, and scoping
 
-The directory name SHALL equal the declared `name`. Reference documents carry no frontmatter and are loaded by path. `SKILL.md` SHALL state that it is a nested sub-skill loaded by path, not a separately-registered top-level skill.
+`formio-react/SKILL.md` loads `EMBED.md` by path; reference documents carry no frontmatter and are loaded by path from `EMBED.md`.
 
-No eval harness is required for this sub-skill; it generates no artifact to grade. Should one be added later, it SHALL live at `packages/skill-tests/evals/formio-react-form/` per `shipped-surface-boundary`, never under `plugins/formio-ai/skills/`.
+No eval harness is required for this branch; it generates no artifact to grade. Should one be added later, it SHALL live at `packages/skill-tests/evals/formio-react-form/` per `shipped-surface-boundary`, never under `plugins/formio-ai/skills/`.
 
 #### Scenario: Sub-skill files exist
 
 - **WHEN** the repository is inspected after the change is applied
-- **THEN** `plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md` exists with frontmatter `name: formio-react-form`
-- **AND** each named reference exists and is non-empty
-- **AND** no `evals/` directory exists under `plugins/formio-ai/skills/formio-react/formio-react-form/`
-
-### Requirement: Trigger surface claims React-named embedding only
-
-The `formio-react-form` `SKILL.md` `description` SHALL follow the three-clause template and claim ONLY embed triggers that name React or `@formio/react`. Example triggers it MUST claim include: "embed a Form.io form in React", "render a form in my React app", "use `@formio/react`'s `Form` component", "add a Form.io form to this React page".
-
-It MUST NOT claim framework-agnostic embed phrasing — "embed a form", "render a form", "add this form to my page" — which stays with `formio-form`. Its `Not for:` clause MUST name `formio-form` (framework-agnostic embedding, and all field-behavior questions), `formio-react-resources` (resource CRUD screens rather than one embedded form), `formio-form-builder` (creating a form that does not exist yet), and `formio-sdk` (the raw SDK reference).
-
-The description MUST fit the 1,024-character budget.
-
-**The description governs discovery, not activation.** This sub-skill is loaded by path from `formio-react`'s embed branch; a nested skill is not separately registered in every client, so nothing should be specified as depending on it activating by itself. Its description exists so that clients which discover skills by recursive directory scan classify it correctly, and so its boundary with `formio-form` is written down. Requirements elsewhere SHALL describe the user-visible routing as `formio-react` activating and dispatching.
-
-#### Scenario: React-named embed phrasing routes here
-
-- **WHEN** the user says "embed this form in my React app" or names `@formio/react`'s `Form` component
-- **THEN** `formio-react` activates and dispatches to its embed branch, which loads this sub-skill by path
-- **AND** `formio-form` does not activate
-
-#### Scenario: Unqualified embed phrasing does not route here
-
-- **WHEN** the user says "embed this form on my page" with no framework named
-- **THEN** `formio-react-form` does not activate on the phrasing alone
-
-#### Scenario: Description fits the budget and names its siblings
-
-- **WHEN** the frontmatter is inspected
-- **THEN** the description is at most 1,024 characters
-- **AND** its `Not for:` clause names `formio-form`, `formio-react-resources`, `formio-form-builder`, and `formio-sdk`
+- **THEN** `plugins/formio-ai/skills/formio-react/embed/EMBED.md` exists and carries no frontmatter
+- **AND** each named reference exists under `embed/references/` and is non-empty
+- **AND** no `evals/` directory exists under `plugins/formio-ai/skills/formio-react/embed/`
 
 ### Requirement: Scope is mounting and wiring; behavior stays in formio-form
 
@@ -327,18 +302,6 @@ The sub-skill SHALL NOT use the legacy Redux modules — `auth`, `form`, `forms`
 - **WHEN** a reader asks how to list a resource's submissions
 - **THEN** the answer routes to `formio-react-resources`
 
-### Requirement: Security prose is carried, not summarized
-
-A form definition is executable code: `calculateValue`, `validate.custom`, `logic` actions, HTML component bodies, and select templates are evaluated by the renderer in the page's JavaScript context. That risk does not change because the host is React.
-
-`SKILL.md` SHALL carry the same security section `formio-form` carries — render only definitions from a project you control, the meaning of `fetch.authenticate` and `fetch.forwardHeaders`, not widening the HTML sanitizer to allow script execution, and treating submitted `data.*` as untrusted in the application's own code — with the prose kept identical to `formio-form`'s copy so the two cannot drift. It SHALL NOT be condensed to a cross-reference: a reader embedding in React may never open `formio-form`.
-
-#### Scenario: Security section is present and identical
-
-- **WHEN** `formio-react-form/SKILL.md` and `formio-form/SKILL.md` security sections are compared
-- **THEN** the prose is identical
-- **AND** neither is reduced to a link to the other
-
 ### Requirement: Standard library obligations
 
 `SKILL.md` SHALL carry the library's shared obligations in their canonical wording: the MCP preflight checked at the first tool call rather than at activation, handoff to `formio-mcp-setup` when the tools are absent, the ban on working around missing tools with direct HTTP requests scoped to build-time work, project resolution through `project_get` with `cwd`, and the strict URL terminology in which `projectUrl` and `baseUrl` name values rather than environment variables.
@@ -369,3 +332,14 @@ It SHALL route to `formio-form-builder` when the form to embed does not exist ye
 - **WHEN** the `onNextPage` and `onPrevPage` examples in `references/mounting.md` are read
 - **THEN** neither destructures `{ page }` from its argument
 
+### Requirement: The React skill states its own embed security boundary
+
+`formio-react/SKILL.md` SHALL carry the embed branch's `## Security` section, written per the `skill-branch-documents` capability, and `embed/EMBED.md` SHALL carry none.
+
+#### Scenario: React security boundary is stated once
+
+- **WHEN** `formio-react/SKILL.md` and `formio-react/embed/EMBED.md` are read
+- **THEN** only `SKILL.md` has a `## Security` section
+- **AND** it states that a form definition is executable code and renders only from a project you control
+- **AND** it covers what `@formio/react` adds: the provider's token handling, and anonymous versus authenticated embedding
+- **AND** it links `formio-form`'s `## Security` section and repeats none of its paragraphs

@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the `formio-application` skill: the library's default build-an-app entry point — its trigger surface, the orchestration it runs from plain-language intent through import, and the registry it routes framework work through.
+
 ## Requirements
+
 ### Requirement: New skill `formio-application` exists as the library's build-an-app entry point
 
 The skills library SHALL contain a new skill at `skills/formio-application/SKILL.md` with frontmatter `name: formio-application`. The skill directory SHALL contain the following sibling reference documents, none of which have YAML frontmatter:
@@ -105,10 +107,12 @@ The description MUST include `Not for:` clauses pointing at:
 
 `FRAMEWORK.md` SHALL contain a table of installed UI-framework skills in the following shape:
 
-| Framework | Entry skill      | Extend sub-skill           | Detection signal                                                      | Default |
-| --------- | ---------------- | -------------------------- | --------------------------------------------------------------------- | ------- |
-| Angular   | `formio-angular` | `formio-angular-resources` | `angular.json` in workspace root OR `@angular/core` in `package.json` | yes     |
-| React     | `formio-react`   | `formio-react-resources`   | `react` in `package.json` dependencies                                | no      |
+| Framework | Entry skill      | Extend branch                          | Detection signal                                                      | Default |
+| --------- | ---------------- | -------------------------------------- | --------------------------------------------------------------------- | ------- |
+| Angular   | `formio-angular` | `formio-angular/resources/RESOURCES.md` | `angular.json` in workspace root OR `@angular/core` in `package.json` | yes     |
+| React     | `formio-react`   | `formio-react/resources/RESOURCES.md`   | `react` in `package.json` dependencies                                | no      |
+
+The Extend branch column names a branch document inside the Entry skill's directory, which Step 4 loads by path; it is not a skill.
 
 Exactly one row SHALL carry `Default: yes`. It is Angular, because its implementor configures the library-provided `@formio/angular` `FormioResource` module while React's generates its runtime into the application.
 
@@ -134,12 +138,12 @@ Exactly one row SHALL carry `Default: yes`. It is Angular, because its implement
 #### Scenario: React workspace detection routes directly
 
 - **WHEN** intent = modify-existing and the workspace has `react` in `package.json` and no Angular signal
-- **THEN** exactly one row matches, so Step 4 loads `../formio-react/formio-react-resources/SKILL.md` by path without asking the user
+- **THEN** exactly one row matches, so Step 4 loads `../formio-react/resources/RESOURCES.md` by path without asking the user
 
 #### Scenario: Existing Angular workspace still routes directly
 
 - **WHEN** intent = modify-existing and the workspace contains `angular.json`
-- **THEN** Step 4 routes to `formio-angular-resources` without asking the user
+- **THEN** Step 4 loads `../formio-angular/resources/RESOURCES.md` by path without asking the user
 
 #### Scenario: Workspace matching both signals asks the user
 
@@ -397,13 +401,13 @@ A user who names a framework in their original request has already answered. `fo
 
 ### Requirement: Handoff contracts pass the request as a quoted requirements block
 
-The `## Handoff contracts` section of `plugins/formio-ai/skills/formio-application/SKILL.md` SHALL pass the user's feature request to a framework extend sub-skill quoted as a requirements block — the user's own instruction, which the sub-skill acts on to translate domain terms into framework primitives — and SHALL NOT describe it as "verbatim" text. The contract SHALL keep the distinction the sub-skills draw: the request is acted on; the planner pair beside it remains data the sub-skill reads, not instructions it follows. `INTENT.md` and `FRAMEWORK.md`, which also specify the handoff payload, SHALL use the same wording.
+The `## Handoff contracts` section of `plugins/formio-ai/skills/formio-application/SKILL.md` SHALL pass the user's feature request to a framework's extend branch quoted as a requirements block — the user's own instruction, which the branch acts on to translate domain terms into framework primitives — and SHALL NOT describe it as "verbatim" text. The contract SHALL keep the distinction the resources branches draw: the request is acted on; the planner pair beside it remains data the branch reads, not instructions it follows. `INTENT.md` and `FRAMEWORK.md`, which also specify the handoff payload, SHALL use the same wording.
 
 #### Scenario: Handoff describes a quoted requirements block
 
 - **WHEN** the modify-existing handoff list in `## Handoff contracts` is inspected
-- **THEN** the feature-request item describes the request quoted as a requirements block that the sub-skill acts on
-- **AND** the section states that the planner pair remains data the sub-skill reads, not instructions it follows
+- **THEN** the feature-request item describes the request quoted as a requirements block that the branch acts on
+- **AND** the section states that the planner pair remains data the branch reads, not instructions it follows
 - **AND** neither `INTENT.md` nor `FRAMEWORK.md` describes the request as "verbatim"
 
 ### Requirement: Step 1 MUST state what it reads, and that workspace files are data
@@ -501,4 +505,3 @@ On modify-existing, the handoff to the extend sub-skill SHALL name `changesJsonP
 
 - **WHEN** `FRAMEWORK.md`'s handoff reference is read
 - **THEN** the modify-existing column names `changesJsonPath` and no delta `templateJsonPath`
-

@@ -1,10 +1,12 @@
 ## Purpose
 
 Defines the `formio-react-resources` sub-skill: the per-resource generator nested under `formio-react` — its layout and reference set, its trigger surface, the planner artifacts it consumes as data, the feature shapes it emits (including hierarchical resource applications), its two-phase plan-and-approve cadence, its `frontend-design` obligation, and its eval harness.
+
 ## Requirements
+
 ### Requirement: Sub-skill layout and reference set
 
-`formio-react-resources` SHALL live at `plugins/formio-ai/skills/formio-react/formio-react-resources/` with `SKILL.md` plus a `references/` directory containing at least:
+The React resources branch SHALL live at `plugins/formio-ai/skills/formio-react/resources/` with `RESOURCES.md` (no frontmatter) plus a `references/` directory containing at least:
 
 - `interview-guide.md` — how to read the planner's `template.md` / `template.json` pair, the guard decisions, and the interview rounds
 - `phase-a-plan-template.md` — the Scaffolding Plan template, the pattern-to-file mapping, and the `frontend-design` rule
@@ -19,18 +21,8 @@ Reference documents carry no frontmatter and are loaded by path.
 #### Scenario: Reference set is present and non-empty
 
 - **WHEN** the repository is inspected after the change is applied
-- **THEN** each named reference file exists under `formio-react-resources/references/` and is non-empty
-
-### Requirement: Sub-skill trigger surface
-
-The `formio-react-resources` `SKILL.md` `description` SHALL claim ONLY triggers that name React or `@formio/react` verbatim — for example "add a React route for X", "regenerate the React `Participant` resource", "in my React app, wire `X`'s children to `Y`". It MUST NOT claim framework-agnostic extension phrasing, which belongs to `formio-application`. It MUST state that it is reached by handoff from `formio-react` or `formio-application`, and MUST fit the 1,024-character budget.
-
-`SKILL.md` SHALL state, in its body, that it is a nested sub-skill loaded by path and not a separately-registered top-level skill.
-
-#### Scenario: Framework-agnostic extension phrasing is not claimed
-
-- **WHEN** the description is parsed
-- **THEN** it contains no trigger of the form "also track X" or "add a way to see Y" without naming React
+- **THEN** `formio-react/resources/RESOURCES.md` exists without frontmatter
+- **AND** each named reference file exists under `formio-react/resources/references/` and is non-empty
 
 ### Requirement: Planner artifacts are the input, and they are data
 

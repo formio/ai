@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines how this repository packages and advertises the Form.io toolset as a plugin for Claude Code — the marketplace manifest, the plugin manifest and its MCP server declaration, the published npm tree, and the bundled skills library.
+
 ## Requirements
+
 ### Requirement: Marketplace manifest advertises the plugin
 
 The repository SHALL publish a plugin marketplace manifest at `.claude-plugin/marketplace.json` that lists the `formio-ai` plugin with a repository-relative `source` of `./plugins/formio-ai`, rather than the npm package `@formio/ai`.
@@ -18,7 +20,7 @@ Because a cloned repository contains only committed files, a manifest reachable 
 #### Scenario: Skills CLI discovers the library through the manifest
 
 - **WHEN** `npx skills add formio/ai --list` runs with no other flag
-- **THEN** the Form.io library is listed, with `formio-angular-resources` shipping inside the `formio-angular` directory that shadows it
+- **THEN** the Form.io library is listed, with the `formio-angular` and `formio-react` branch documents shipping inside their skills' directories rather than as skills of their own
 
 #### Scenario: Copilot CLI can add the same marketplace
 
@@ -261,4 +263,3 @@ Its `files[]` SHALL list only directories that exist in the built tree and are m
 
 - **WHEN** the file `icon` names is read
 - **THEN** it exists under `plugins/formio-ai/`, is a PNG, its width equals its height, each is between 512 and 2048 pixels, and it is smaller than 2 MB
-

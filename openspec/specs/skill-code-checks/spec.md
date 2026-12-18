@@ -5,9 +5,10 @@
 Defines the checks that keep skill text true to the code: examples against the installed `@formio/*` packages, and tool names, arguments, and enum values against the registered tool schemas.
 
 ## Requirements
+
 ### Requirement: Skill code examples match the installed packages
 
-`packages/skill-tests` SHALL check the fenced code examples in `formio-sdk`, `formio-form`, and `formio-react/formio-react-form`: every name an example imports from `@formio/js`, `@formio/js/utils`, `@formio/core`, or `@formio/react` SHALL be one that installed package exports, and every `formio-sdk` TypeScript example that is self-contained SHALL type-check against the installed `@formio/js` for wrong names (undeclared names, missing exports, unresolved modules, missing members of imported objects), and every `Formio.<member>` and `Utils.<member>` an example reads SHALL exist on the installed package's objects at run time. An example that is deliberately a fragment SHALL be marked so the check skips it.
+`packages/skill-tests` SHALL check the fenced code examples in `formio-sdk`, `formio-form`, and `formio-react`'s embed branch (`formio-react/embed/`): every name an example imports from `@formio/js`, `@formio/js/utils`, `@formio/core`, or `@formio/react` SHALL be one that installed package exports, and every `formio-sdk` TypeScript example that is self-contained SHALL type-check against the installed `@formio/js` for wrong names (undeclared names, missing exports, unresolved modules, missing members of imported objects), and every `Formio.<member>` and `Utils.<member>` an example reads SHALL exist on the installed package's objects at run time. An example that is deliberately a fragment SHALL be marked so the check skips it.
 
 #### Scenario: A non-existent export fails
 
@@ -32,4 +33,3 @@ A test SHALL read the tools the server registers, with their input schemas, and 
 
 - **WHEN** a skill writes `form_update` with `publish: true`
 - **THEN** the test fails naming the argument the schema does not take
-
