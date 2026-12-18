@@ -27,7 +27,7 @@ Before this requirement the same command discovered only the repository's intern
 
 - **WHEN** the `skills` path declared by `plugins/formio-ai/.cursor-plugin/plugin.json` is resolved from the plugin root
 - **THEN** every top-level skill in the library is an immediate child containing a `SKILL.md`
-- **AND** the nested `formio-angular-resources` sub-skill is reachable at `formio-angular/formio-angular-resources/SKILL.md`
+- **AND** the `formio-angular` and `formio-react` branch documents ship inside their skills' directories, at `resources/RESOURCES.md` and `embed/EMBED.md`, and none is offered as a skill
 
 #### Scenario: No skill is exposed through a symlink
 

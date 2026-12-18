@@ -2,7 +2,9 @@
 
 ## Purpose
 Defines the `formio-mcp-setup` skill and the preflight every other skill carries: how a skill detects that the Form.io tools are missing, how setup connects the server without knowing which client it runs in, how it gates and reports the reload, and how it offers project configuration as a skippable step.
+
 ## Requirements
+
 ### Requirement: Every skill checks for the MCP server before its first tool call
 
 Every `SKILL.md` in the library SHALL carry a preflight section in its **body** — not its frontmatter description, which is bound by the 1,024-character budget — instructing the agent to verify that the Form.io MCP tools are available before making its first Form.io tool call.
@@ -13,7 +15,7 @@ The preflight SHALL NOT carry a fallback message for the case where `formio-mcp-
 
 The raw-HTTP prohibition lives in a `##` section of its own beside the preflight, not inside it: it is not a precondition check but a standing rule for the rest of the session. Every gated `SKILL.md` SHALL carry it, and it is the load-bearing part of the pair. `formio-api` documents the entire REST surface, so an agent with no tools and no prohibition will hand-roll requests against a live deployment — a worse outcome than stopping.
 
-There are twelve `SKILL.md` files under `plugins/formio-ai/skills/`, because the nested `formio-angular/formio-angular-resources/SKILL.md` is one of them and the recursive walk in the conformance suite includes it. Eleven carry the preflight; `formio-mcp-setup/SKILL.md` is the handoff target and is exempt.
+Every branch document carries the same preflight as its parent's `SKILL.md`, because a caller can load one without its parent — `formio-application`'s extend path loads a framework skill's `resources/RESOURCES.md` directly — and the suites that enforce the preflight read every `SKILL.md` and every branch document. `formio-mcp-setup/SKILL.md` is the handoff target and is exempt.
 
 Every skill that calls Form.io tools SHALL carry a **second** probe, run after the tools are confirmed present and before the first call that reads from or writes to a deployment: call the `project_get` MCP tool with `cwd` set to the user's working directory.
 
@@ -323,4 +325,3 @@ The writing-tools sentence in every copy of the shared preflight SHALL name exac
 
 - **WHEN** `formio-mcp-setup/SKILL.md` and `llms-install.md` are searched for `>=0.9.0` and `0.9.0`
 - **THEN** no match is found
-
