@@ -13,7 +13,7 @@ The preflight SHALL NOT carry a fallback message for the case where `formio-mcp-
 
 The raw-HTTP prohibition lives in a `##` section of its own beside the preflight, not inside it: it is not a precondition check but a standing rule for the rest of the session. Every gated `SKILL.md` SHALL carry it, and it is the load-bearing part of the pair. `formio-api` documents the entire REST surface, so an agent with no tools and no prohibition will hand-roll requests against a live deployment — a worse outcome than stopping.
 
-There are twelve `SKILL.md` files under `plugin/skills/`, because the nested `formio-angular/formio-angular-resources/SKILL.md` is one of them and the recursive walk in the conformance suite includes it. Eleven carry the preflight; `formio-mcp-setup/SKILL.md` is the handoff target and is exempt.
+There are twelve `SKILL.md` files under `plugins/formio-ai/skills/`, because the nested `formio-angular/formio-angular-resources/SKILL.md` is one of them and the recursive walk in the conformance suite includes it. Eleven carry the preflight; `formio-mcp-setup/SKILL.md` is the handoff target and is exempt.
 
 Every skill that calls Form.io tools SHALL carry a **second** probe, run after the tools are confirmed present and before the first call that reads from or writes to a deployment: call the `project_get` MCP tool with `cwd` set to the user's working directory.
 
@@ -45,7 +45,7 @@ The probe requirement binds the **build-time** project mapping only. It SHALL NO
 
 #### Scenario: Every skill carries the preflight
 
-- **WHEN** every `SKILL.md` under `plugin/skills/` is inspected
+- **WHEN** every `SKILL.md` under `plugins/formio-ai/skills/` is inspected
 - **THEN** each body contains a preflight section naming `project_set` and the `formio-mcp-setup` skill
 
 #### Scenario: The HTTP workaround is forbidden, in a section of its own
@@ -56,7 +56,7 @@ The probe requirement binds the **build-time** project mapping only. It SHALL NO
 
 #### Scenario: Every tool-calling skill probes with the project_get tool
 
-- **WHEN** every `SKILL.md` under `plugin/skills/` except `formio-mcp-setup/SKILL.md` and `formio-resource-planner/SKILL.md` is inspected
+- **WHEN** every `SKILL.md` under `plugins/formio-ai/skills/` except `formio-mcp-setup/SKILL.md` and `formio-resource-planner/SKILL.md` is inspected
 - **THEN** each preflight instructs calling the `project_get` MCP tool with the user's working directory before the first deployment-touching call
 - **AND** none instructs shelling out to the `project get` CLI subcommand to do it
 - **AND** each instructs branching on the reported `status` and applying the remedy that report names
@@ -64,7 +64,7 @@ The probe requirement binds the **build-time** project mapping only. It SHALL NO
 
 #### Scenario: No skill restates the build-time URL guidance the server owns
 
-- **WHEN** every `SKILL.md` and sibling document under `plugin/skills/` is searched for build-time project-configuration guidance
+- **WHEN** every `SKILL.md` and sibling document under `plugins/formio-ai/skills/` is searched for build-time project-configuration guidance
 - **THEN** none enumerates the three valid URL shapes as guidance for configuring this session's project
 - **AND** none contains a Base-URL derivation table or a `project get` exit-code table
 - **AND** none contains URL validation rules such as scheme checks, trailing-slash stripping, or a project-equals-base sanity check
@@ -77,7 +77,7 @@ The probe requirement binds the **build-time** project mapping only. It SHALL NO
 
 #### Scenario: The planner keeps the tools preflight without the probe
 
-- **WHEN** `plugin/skills/formio-resource-planner/SKILL.md` is inspected
+- **WHEN** `plugins/formio-ai/skills/formio-resource-planner/SKILL.md` is inspected
 - **THEN** it carries the tool-availability check and the raw-HTTP prohibition
 - **AND** it does not call `project_get`
 
@@ -93,12 +93,12 @@ The probe requirement binds the **build-time** project mapping only. It SHALL NO
 
 #### Scenario: The setup skill exempts itself
 
-- **WHEN** `plugin/skills/formio-mcp-setup/SKILL.md` is inspected
+- **WHEN** `plugins/formio-ai/skills/formio-mcp-setup/SKILL.md` is inspected
 - **THEN** it does not direct the agent to load `formio-mcp-setup`, because it is that skill
 
 ### Requirement: A setup skill connects the server, configuring the client it runs in
 
-The library SHALL provide `plugin/skills/formio-mcp-setup/`, a spec-conformant skill whose description triggers on a missing Form.io MCP server, on requests to install or connect the Form.io MCP server, and on handoff from another skill's preflight.
+The library SHALL provide `plugins/formio-ai/skills/formio-mcp-setup/`, a spec-conformant skill whose description triggers on a missing Form.io MCP server, on requests to install or connect the Form.io MCP server, and on handoff from another skill's preflight.
 
 The skill SHALL document the configuration for every supported client, and SHALL write the one a given session needs:
 
@@ -274,7 +274,7 @@ When the step is skipped, the skill SHALL say that the first Form.io tool call w
 
 #### Scenario: The step does not restate the server's URL guidance
 
-- **WHEN** `plugin/skills/formio-mcp-setup/SKILL.md` is inspected
+- **WHEN** `plugins/formio-ai/skills/formio-mcp-setup/SKILL.md` is inspected
 - **THEN** it does not enumerate the three valid URL shapes
 - **AND** it does not point at another skill's document as the owner of that wording
 - **AND** it contains no link to a `DEPLOYMENT.md`
@@ -288,7 +288,7 @@ When the step is skipped, the skill SHALL say that the first Form.io tool call w
 
 ### Requirement: The URL-values paragraph agrees with project-urls.md
 
-Every copy of the "Where these two values come from" paragraph under `plugin/skills/` SHALL be identical, and SHALL state the derivation rule `references/project-urls.md` owns: the Base URL is derived from the Project URL wherever that is possible, and a Project URL is never built from a Base URL. No copy SHALL say both that the Base URL is derived from the Project URL and that neither URL is derived from the other.
+Every copy of the "Where these two values come from" paragraph under `plugins/formio-ai/skills/` SHALL be identical, and SHALL state the derivation rule `references/project-urls.md` owns: the Base URL is derived from the Project URL wherever that is possible, and a Project URL is never built from a Base URL. No copy SHALL say both that the Base URL is derived from the Project URL and that neither URL is derived from the other.
 
 #### Scenario: Copies are identical and consistent
 

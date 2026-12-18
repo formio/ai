@@ -5,7 +5,7 @@
 // are the wrong oracle for that.
 //
 // Mirrors every example in
-// `plugin/skills/formio-sdk/references/utils-evaluator.md` and asserts that
+// `plugins/formio-ai/skills/formio-sdk/references/utils-evaluator.md` and asserts that
 // the documented behavior matches what `@formio/js/utils` actually exposes at
 // runtime. Tests are deliberately one-shot — if `@formio/js` changes its
 // Utils surface, these tests reveal the drift so the reference doc can be

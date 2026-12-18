@@ -5,36 +5,36 @@ Defines how the plugin directory is packaged for any coding agent: an Agent Plug
 ## Requirements
 ### Requirement: The plugin directory carries an Agent Plugins 1.0.0 manifest
 
-`plugin/plugin.json` SHALL be a conformant Agent Plugins 1.0.0 manifest declaring `$schema` exactly `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`, `name` of `formio-ai`, and the optional metadata fields `version`, `description`, `author`, `homepage`, `repository`, `license`, and `keywords`. The `version` SHALL equal the `@formio/ai` package version at build time. No top-level field outside the specification's set SHALL be present except `extensions`.
+`plugins/formio-ai/plugin.json` SHALL be a conformant Agent Plugins 1.0.0 manifest declaring `$schema` exactly `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`, `name` of `formio-ai`, and the optional metadata fields `version`, `description`, `author`, `homepage`, `repository`, `license`, and `keywords`. The `version` SHALL equal the `@formio/ai` package version at build time. No top-level field outside the specification's set SHALL be present except `extensions`.
 
 #### Scenario: Manifest declares the specification schema
 
-- **WHEN** `plugin/plugin.json` is parsed
+- **WHEN** `plugins/formio-ai/plugin.json` is parsed
 - **THEN** its `$schema` is `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`
 - **AND** its `name` is `formio-ai`
 
 #### Scenario: Built manifest version tracks the package
 
 - **WHEN** `pnpm build:plugin` runs
-- **THEN** `dist/plugin/plugin.json` `version` equals the `version` in `plugin/package.json`
+- **THEN** `dist/plugin/plugin.json` `version` equals the `version` in `plugins/formio-ai/package.json`
 
 #### Scenario: No unknown top-level fields
 
-- **WHEN** `plugin/plugin.json` keys are compared against the specification set (`$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`)
+- **WHEN** `plugins/formio-ai/plugin.json` keys are compared against the specification set (`$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`)
 - **THEN** every key is in that set
 
 ### Requirement: MCP servers are declared in a spec-conformant mcp.json
 
-`plugin/mcp.json` SHALL declare `$schema` exactly `https://agent-plugins.org/schemas/1.0.0/mcp.schema.json` — the same specification version as `plugin.json` — and an `mcpServers` object with one entry named `formio-mcp` of `type` `stdio`. The entry SHALL launch the published server with `npx -y @formio/mcp@<MAJOR.MINOR.PATCH>` rather than a path into the plugin directory, because a client reading the Agent Plugins layout performs no dependency install from the plugin's lockfile, and SHALL pin the exact `version` in `packages/mcp-server/package.json` rather than launching the package unpinned or with a range — see the Claude manifest requirement for why an unpinned launch chooses the agent's server at run time and why a shipped manifest takes neither a floor nor a ceiling. Its `env` SHALL NOT reference any placeholder other than `${PLUGIN_ROOT}` or `${PLUGIN_DATA}`, which are the only expansions the specification defines.
+`plugins/formio-ai/mcp.json` SHALL declare `$schema` exactly `https://agent-plugins.org/schemas/1.0.0/mcp.schema.json` — the same specification version as `plugin.json` — and an `mcpServers` object with one entry named `formio-mcp` of `type` `stdio`. The entry SHALL launch the published server with `npx -y @formio/mcp@<MAJOR.MINOR.PATCH>` rather than a path into the plugin directory, because a client reading the Agent Plugins layout performs no dependency install from the plugin's lockfile, and SHALL pin the exact `version` in `packages/mcp-server/package.json` rather than launching the package unpinned or with a range — see the Claude manifest requirement for why an unpinned launch chooses the agent's server at run time and why a shipped manifest takes neither a floor nor a ceiling. Its `env` SHALL NOT reference any placeholder other than `${PLUGIN_ROOT}` or `${PLUGIN_DATA}`, which are the only expansions the specification defines.
 
 #### Scenario: Schema versions agree between the two manifests
 
-- **WHEN** `plugin/plugin.json` and `plugin/mcp.json` are both parsed
+- **WHEN** `plugins/formio-ai/plugin.json` and `plugins/formio-ai/mcp.json` are both parsed
 - **THEN** the specification version in each `$schema` is the same
 
 #### Scenario: Server launches from npm
 
-- **WHEN** `plugin/mcp.json` is parsed
+- **WHEN** `plugins/formio-ai/mcp.json` is parsed
 - **THEN** `mcpServers["formio-mcp"].type` is `stdio`
 - **AND** its `command` is `npx` with args containing `-y` and `@formio/mcp@<version>` for the `version` in `packages/mcp-server/package.json`, never the bare `@formio/mcp`
 
@@ -45,7 +45,7 @@ Defines how the plugin directory is packaged for any coding agent: an Agent Plug
 
 #### Scenario: The declared package is this repository's server
 
-- **WHEN** the npm package named in `plugin/mcp.json` args is compared with the `name` in `packages/mcp-server/package.json`
+- **WHEN** the npm package named in `plugins/formio-ai/mcp.json` args is compared with the `name` in `packages/mcp-server/package.json`
 - **THEN** they are the same package
 
 #### Scenario: That server starts and lists tools
@@ -56,7 +56,7 @@ Defines how the plugin directory is packaged for any coding agent: an Agent Plug
 
 ### Requirement: A Cursor plugin manifest prompts for nothing at install time
 
-`plugin/.cursor-plugin/plugin.json` SHALL declare `name`, `description`, `version`, `author`, `repository`, `license`, `logo`, a `skills` path of `skills`, and an `mcpServers` entry equivalent to `mcp.json`'s.
+`plugins/formio-ai/.cursor-plugin/plugin.json` SHALL declare `name`, `description`, `version`, `author`, `repository`, `license`, `logo`, a `skills` path of `skills`, and an `mcpServers` entry equivalent to `mcp.json`'s.
 
 It SHALL declare no `variables` schema and SHALL pass no `env` block to the server: the manifest prompts for nothing at install time. Every `${VAR}` placeholder used in the manifest SHALL still be declared in `variables` — an invariant Cursor enforces at submission, and one that now holds over two empty sets, so adding a placeholder without declaring it remains a failure.
 
@@ -66,12 +66,12 @@ Nothing is required at install time, and an install that configures nothing is a
 
 #### Scenario: Variables and placeholders match exactly
 
-- **WHEN** the set of `${VAR}` placeholders in `plugin/.cursor-plugin/plugin.json` is compared with the keys of its `variables.properties`, treating an absent `variables` as an empty set
+- **WHEN** the set of `${VAR}` placeholders in `plugins/formio-ai/.cursor-plugin/plugin.json` is compared with the keys of its `variables.properties`, treating an absent `variables` as an empty set
 - **THEN** the two sets are equal
 
 #### Scenario: The manifest prompts for nothing
 
-- **WHEN** `plugin/.cursor-plugin/plugin.json` is parsed
+- **WHEN** `plugins/formio-ai/.cursor-plugin/plugin.json` is parsed
 - **THEN** it declares no `variables` schema
 - **AND** its `mcpServers.formio-mcp` entry has no `env` block
 - **AND** no `${VAR}` placeholder appears anywhere in the manifest
@@ -106,14 +106,14 @@ The plugin directory SHALL carry all three manifests side by side — `plugin.js
 
 ### Requirement: A local plugin build launches the vendored server
 
-`pnpm build:plugin:local` SHALL build the plugin and write `dist/plugin-local`, a copy of the built plugin whose every manifest that declares the `formio-mcp` server — `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and `mcp.json` — launches the vendored `server/stdio.js` by absolute path with `node`, adding `--use-system-ca` when the running Node accepts it, and SHALL install that server's dependencies there from the plugin's lockfile, because Claude Code skips its dependency install for a plugin loaded in place with `--plugin-dir`. The published `dist/plugin` and the `plugin/` sources SHALL be unchanged by it.
+`pnpm build:plugin:local` SHALL build the plugin and write `dist/plugin-local`, a copy of the built plugin whose every manifest that declares the `formio-mcp` server — `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and `mcp.json` — launches the vendored `server/stdio.js` by absolute path with `node`, adding `--use-system-ca` when the running Node accepts it, and SHALL install that server's dependencies there from the plugin's lockfile, because Claude Code skips its dependency install for a plugin loaded in place with `--plugin-dir`. The published `dist/plugin` and the `plugins/formio-ai/` sources SHALL be unchanged by it.
 
 #### Scenario: Local manifests launch the vendored server
 
 - **WHEN** `pnpm build:plugin:local` has run
 - **THEN** every `formio-mcp` entry in `dist/plugin-local`'s manifests runs `node` with the absolute path of `dist/plugin-local/server/stdio.js`
 - **AND** `dist/plugin-local/node_modules` holds the packages `package-lock.json` pins
-- **AND** no manifest under `dist/plugin` or `plugin/` changed
+- **AND** no manifest under `dist/plugin` or `plugins/formio-ai/` changed
 
 #### Scenario: The local server serves the current tool surface
 

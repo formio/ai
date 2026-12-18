@@ -11,10 +11,10 @@ import { describe, expect, it } from 'vitest';
 import { DESCRIPTION_BUDGET, descriptionOf } from '../skill-descriptions/helpers.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const parentMd = join(repoRoot, 'plugin/skills/formio-react/SKILL.md');
-const subSkillDir = join(repoRoot, 'plugin/skills/formio-react/formio-react-form');
+const parentMd = join(repoRoot, 'plugins/formio-ai/skills/formio-react/SKILL.md');
+const subSkillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-react/formio-react-form');
 const subSkillMd = join(subSkillDir, 'SKILL.md');
-const formSkillMd = join(repoRoot, 'plugin/skills/formio-form/SKILL.md');
+const formSkillMd = join(repoRoot, 'plugins/formio-ai/skills/formio-form/SKILL.md');
 
 const REFERENCES = [
   'mounting.md',
@@ -224,7 +224,7 @@ describe('formio-react-form custom components', () => {
   });
 
   it('never mentions ReactComponent anywhere in the React skill tree', () => {
-    const tree = join(repoRoot, 'plugin/skills/formio-react');
+    const tree = join(repoRoot, 'plugins/formio-ai/skills/formio-react');
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]
@@ -319,7 +319,7 @@ describe('formio-react-resources — submit latch', () => {
     readFileSync(
       join(
         dirname(fileURLToPath(import.meta.url)),
-        '../../../../plugin/skills/formio-react/formio-react-resources/references/resource-patterns.md'
+        '../../../../plugins/formio-ai/skills/formio-react/formio-react-resources/references/resource-patterns.md'
       ),
       'utf8'
     );

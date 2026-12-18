@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const pluginRoot = join(repoRoot, 'plugin');
+const pluginRoot = join(repoRoot, 'plugins/formio-ai');
 
 function filesUnder(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -25,7 +25,7 @@ function filesUnder(dir: string): string[] {
 // release time, so it is not one anyone could keep clean by editing it. Same
 // carve-out in spirit as the per-client manifest directories below: the question
 // is never whether a string appears, it is whether the file is live instruction.
-const HISTORICAL_RECORD = ['plugin/CHANGELOG.md'];
+const HISTORICAL_RECORD = ['plugins/formio-ai/CHANGELOG.md'];
 
 // Every shipped file whose content is a live instruction or manifest, as
 // repo-relative paths.
@@ -37,11 +37,11 @@ function shippedInstructionFiles(): string[] {
 }
 
 describe('the shipped tree carries no hook', () => {
-  it('plugin/hooks/ does not exist', () => {
+  it('plugins/formio-ai/hooks/ does not exist', () => {
     expect(existsSync(join(pluginRoot, 'hooks'))).toBe(false);
   });
 
-  it('nothing under plugin/ references the hook', () => {
+  it('nothing under plugins/formio-ai/ references the hook', () => {
     const offenders = shippedInstructionFiles().filter((file) =>
       readFileSync(join(repoRoot, file), 'utf8').includes('verify-project-url')
     );
@@ -68,9 +68,9 @@ describe('the shipped tree carries no hook', () => {
 
 describe('no manifest declares a hooks component', () => {
   const MANIFESTS = [
-    'plugin/plugin.json',
-    'plugin/.claude-plugin/plugin.json',
-    'plugin/.cursor-plugin/plugin.json',
+    'plugins/formio-ai/plugin.json',
+    'plugins/formio-ai/.claude-plugin/plugin.json',
+    'plugins/formio-ai/.cursor-plugin/plugin.json',
   ];
 
   it.each(MANIFESTS)('%s declares no hooks', (relative) => {

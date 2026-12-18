@@ -9,14 +9,14 @@ Every instruction a skill gives the running agent SHALL be executable by any Age
 
 "Live instruction" means prose the agent follows while serving a user. It excludes: the per-client configuration table that `formio-mcp-setup` owns (whose entire subject is client-specific paths), the per-client reload list in that same skill, eval runbooks under any `evals/` directory (which document how a benchmark was reproduced), and this repository's own OpenSpec artifacts.
 
-The repository SHALL contain a test suite that enforces this over every `SKILL.md` and reference document under `plugin/skills/`, excluding the paths named above. It SHALL fail naming the offending file, the matched string, and the rule. It SHALL run as part of `pnpm test`.
+The repository SHALL contain a test suite that enforces this over every `SKILL.md` and reference document under `plugins/formio-ai/skills/`, excluding the paths named above. It SHALL fail naming the offending file, the matched string, and the rule. It SHALL run as part of `pnpm test`.
 
 The enforced denylist SHALL include, at minimum: the `mcp__plugin_` prefix, the `frontend-design:frontend-design` namespaced skill name, `/reload-plugins`, `/mcp`, and the phrases "restart Claude Code" and "Claude Code plugin".
 
 #### Scenario: Suite runs under pnpm test
 
 - **WHEN** `pnpm test` runs
-- **THEN** the agent-neutral prose suite executes over every `SKILL.md` and reference document under `plugin/skills/`
+- **THEN** the agent-neutral prose suite executes over every `SKILL.md` and reference document under `plugins/formio-ai/skills/`
 - **AND** all assertions pass against the current library
 
 #### Scenario: A reintroduced plugin namespace fails
@@ -32,14 +32,14 @@ The enforced denylist SHALL include, at minimum: the `mcp__plugin_` prefix, the 
 #### Scenario: The setup skill's client table is exempt
 
 - **WHEN** the suite enumerates documents to check
-- **THEN** `plugin/skills/formio-mcp-setup/SKILL.md` is exempt, because its subject is per-client configuration paths and reload steps
+- **THEN** `plugins/formio-ai/skills/formio-mcp-setup/SKILL.md` is exempt, because its subject is per-client configuration paths and reload steps
 - **AND** the exemption is declared in the suite by path, not inferred
 
 #### Scenario: Eval runbooks are exempt
 
 - **WHEN** the suite enumerates documents to check
 - **THEN** files under any `evals/` directory are exempt
-- **AND** `plugin/skills/formio-resource-planner/evals/README.md` and `plugin/skills/formio-angular/formio-angular-resources/evals/README.md` are among the exempt paths
+- **AND** `plugins/formio-ai/skills/formio-resource-planner/evals/README.md` and `plugins/formio-ai/skills/formio-angular/formio-angular-resources/evals/README.md` are among the exempt paths
 
 #### Scenario: A parenthetical example passes
 
@@ -95,7 +95,7 @@ Detection SHALL match the skill rather than one client's naming: a live document
 
 The install path SHALL be portable. A live document MAY name where the skill ships and SHALL leave the mechanism to whatever route the running client uses to add skills. It SHALL NOT instruct a client-specific plugin-install command, a client-specific plugin browser, or a client-specific reload command.
 
-The guarantee that survives unchanged: a skill SHALL NEVER silently emit plain or unstyled UI. When `frontend-design` is unavailable and the user proceeds anyway, the skill SHALL apply the Bootstrap 5 brief that ships in `plugin/skills/formio-angular/BOOTSTRAP.md` Step 7d inline, SHALL disclose that on each UI approval gate, and SHALL hand the decision downstream so a framework skill makes the same disclosure.
+The guarantee that survives unchanged: a skill SHALL NEVER silently emit plain or unstyled UI. When `frontend-design` is unavailable and the user proceeds anyway, the skill SHALL apply the Bootstrap 5 brief that ships in `plugins/formio-ai/skills/formio-angular/BOOTSTRAP.md` Step 7d inline, SHALL disclose that on each UI approval gate, and SHALL hand the decision downstream so a framework skill makes the same disclosure.
 
 This requirement generalizes: neutralizing a dependency means removing the parts only one client can execute, never the identity of a portable thing.
 
@@ -131,7 +131,7 @@ Where a skill runs the `skills` CLI to install a third-party skill, the `-a` / a
 
 #### Scenario: Angular skills install for the running client
 
-- **WHEN** `plugin/skills/formio-angular/BOOTSTRAP.md` instructs installing the Angular skills with the `skills` CLI
+- **WHEN** `plugins/formio-ai/skills/formio-angular/BOOTSTRAP.md` instructs installing the Angular skills with the `skills` CLI
 - **THEN** the agent argument comes from the detected client
 - **AND** the documented default targets `.agents/skills/`
 

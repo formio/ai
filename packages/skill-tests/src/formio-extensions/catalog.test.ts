@@ -14,7 +14,7 @@ import {
   repoRoot,
 } from '../skill-descriptions/helpers.js';
 
-const skillMdPath = join(repoRoot, 'plugin/skills/formio-extensions/SKILL.md');
+const skillMdPath = join(repoRoot, 'plugins/formio-ai/skills/formio-extensions/SKILL.md');
 const read = (): string => readFileSync(skillMdPath, 'utf8');
 
 const COLUMNS = [

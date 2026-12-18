@@ -15,7 +15,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
-const PLUGIN_SRC = path.join(REPO_ROOT, 'plugin');
+const PLUGIN_SRC = path.join(REPO_ROOT, 'plugins/formio-ai');
 const AGENT_PLUGIN_MANIFEST = path.join(PLUGIN_SRC, 'plugin.json');
 const MCP_MANIFEST = path.join(PLUGIN_SRC, 'mcp.json');
 const CURSOR_MANIFEST = path.join(PLUGIN_SRC, '.cursor-plugin/plugin.json');
@@ -71,7 +71,7 @@ function mcpServers(): Record<string, McpServer> {
   return readJson(MCP_MANIFEST).mcpServers as Record<string, McpServer>;
 }
 
-describe('plugin/plugin.json — Agent Plugins manifest', () => {
+describe('plugins/formio-ai/plugin.json — Agent Plugins manifest', () => {
   it('exists', () => {
     expect(fs.existsSync(AGENT_PLUGIN_MANIFEST)).toBe(true);
   });
@@ -108,7 +108,7 @@ describe('plugin/plugin.json — Agent Plugins manifest', () => {
   });
 });
 
-describe('plugin/mcp.json — Agent Plugins MCP declaration', () => {
+describe('plugins/formio-ai/mcp.json — Agent Plugins MCP declaration', () => {
   it('exists', () => {
     expect(fs.existsSync(MCP_MANIFEST)).toBe(true);
   });
@@ -161,7 +161,7 @@ describe('plugin/mcp.json — Agent Plugins MCP declaration', () => {
   });
 });
 
-describe('plugin/.cursor-plugin/plugin.json — Cursor manifest', () => {
+describe('plugins/formio-ai/.cursor-plugin/plugin.json — Cursor manifest', () => {
   it('exists', () => {
     expect(fs.existsSync(CURSOR_MANIFEST)).toBe(true);
   });
@@ -265,14 +265,14 @@ describe('the Claude manifest and the marketplace source', () => {
     };
     const entry = marketplace.plugins.find((plugin) => plugin.name === 'formio-ai');
 
-    expect(entry?.source).toBe('./plugin');
+    expect(entry?.source).toBe('./plugins/formio-ai');
   });
 
   // A pinned `npx` fixes the package but not its dependencies, which resolve at
   // install time — a fresh install of 1.0.0 resolved 29 of its 98 packages to
   // versions no test had run against. Claude Code installs a plugin's dependencies
   // from the package.json and lockfile at its root, so the Claude manifest runs
-  // the server committed under plugin/server/ against the tree pnpm-lock.yaml
+  // the server committed under plugins/formio-ai/server/ against the tree pnpm-lock.yaml
   // records (see `pnpm sync:plugin-server`).
   it('launches the committed server with node and prompts for nothing', () => {
     const manifest = readJson(CLAUDE_MANIFEST) as {
@@ -316,7 +316,7 @@ describe('the Claude manifest and the marketplace source', () => {
   // floor goes stale at the next minor and a ceiling freezes an installed plugin
   // on an old server; a scanner also reads either range as resolving whatever the
   // registry serves. The cost is a window: `.claude-plugin/marketplace.json`
-  // installs from `./plugin`, so between the Version Packages PR landing on main
+  // installs from `./plugins/formio-ai`, so between the Version Packages PR landing on main
   // and npm accepting the publish, a fresh install names a version npm does not
   // have yet and `npx` fails with E404. That window is one Release run — the same
   // push that lands the pin triggers the publish, and every step in release.yml is
@@ -371,9 +371,13 @@ describe('the Claude manifest and the marketplace source', () => {
           [...part.matchAll(/\$\{(?:CLAUDE_)?PLUGIN_ROOT\}\/(\S+)/g)].map((match) => match[1])
         );
         for (const rel of paths) {
-          const ignored = spawnSync('git', ['check-ignore', '-q', path.join('plugin', rel)], {
-            cwd: REPO_ROOT,
-          });
+          const ignored = spawnSync(
+            'git',
+            ['check-ignore', '-q', path.join('plugins/formio-ai', rel)],
+            {
+              cwd: REPO_ROOT,
+            }
+          );
           expect(
             fs.existsSync(path.join(PLUGIN_SRC, rel)),
             `${path.basename(manifest)} → ${name}`
@@ -393,12 +397,12 @@ describe('the Claude manifest and the marketplace source', () => {
     expect(names[0]).toBe('formio-ai');
   });
 
-  // `source: "./plugin"` means a marketplace install reads these manifests
+  // `source: "./plugins/formio-ai"` means a marketplace install reads these manifests
   // straight out of the repository tree, where the build's dist/ stamping never
   // ran. An unversioned manifest there is what a client displays and keys
   // updates on, so the version has to be committed — `pnpm sync:versions` (and
-  // `changeset:version`, which calls it) writes it from plugin/package.json.
-  it('carries a version agreeing with plugin/package.json in every source manifest', () => {
+  // `changeset:version`, which calls it) writes it from plugins/formio-ai/package.json.
+  it('carries a version agreeing with plugins/formio-ai/package.json in every source manifest', () => {
     for (const manifest of [AGENT_PLUGIN_MANIFEST, CURSOR_MANIFEST, CLAUDE_MANIFEST]) {
       expect(readJson(manifest).version, path.basename(manifest)).toBe(pluginVersion());
     }

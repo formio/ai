@@ -41,7 +41,7 @@
   ],
   "publishConfig": {
     "access": "public",
-    "directory": "../dist/plugin"
+    "directory": "../../dist/plugin"
   },
   "scripts": {
     "prepublishOnly": "pnpm -w build:plugin && pnpm -w test:plugin"

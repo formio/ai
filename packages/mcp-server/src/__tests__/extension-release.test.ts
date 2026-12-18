@@ -17,7 +17,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
-const EXTENSION_SRC = path.join(REPO_ROOT, 'extensions/uag');
+const EXTENSION_SRC = path.join(REPO_ROOT, 'plugins/formio-ai-uag');
 const DIST_EXTENSION = path.join(REPO_ROOT, 'dist/extensions/uag');
 const MARKETPLACE = path.join(REPO_ROOT, '.claude-plugin/marketplace.json');
 const EXTENSION_PACKAGE = '@formio/ai-uag';
@@ -104,6 +104,12 @@ describe('pnpm build:extension uag', () => {
 });
 
 describe('the extension build refuses a broken source', () => {
+  it('fails on an unknown extension, naming the directory it looked for', () => {
+    const { output, status } = run(['-s', 'build:extension', 'nope']);
+    expect(status).not.toBe(0);
+    expect(output).toContain('plugins/formio-ai-nope/');
+  }, 30_000);
+
   it('fails on a missing manifest, naming it', () => {
     const copy = scratchExtension();
     try {
@@ -202,7 +208,7 @@ describe('the core marketplace lists the extension as its own plugin', () => {
       plugins
         .filter((entry) => typeof entry.source === 'string')
         .map((entry) => [entry.name, entry.source])
-    ).toEqual([['formio-ai', './plugin']]);
+    ).toEqual([['formio-ai', './plugins/formio-ai']]);
   });
 
   it('lists formio-ai-uag from npm, pinned to the extension version, depending on core', () => {
@@ -317,7 +323,7 @@ describe('release coverage for an extension', () => {
     return dir;
   }
 
-  const changed = 'extensions/uag/skills/formio-uag/SKILL.md';
+  const changed = 'plugins/formio-ai-uag/skills/formio-uag/SKILL.md';
 
   it('requires an @formio/ai-uag changeset, and not an @formio/ai one', () => {
     const dir = changesetDir({});
@@ -352,7 +358,9 @@ describe('release coverage for an extension', () => {
   it('ignores the extension changelog', () => {
     const dir = changesetDir({});
     try {
-      expect(run(['check:releases', '--changed=extensions/uag/CHANGELOG.md', dir]).status).toBe(0);
+      expect(
+        run(['check:releases', '--changed=plugins/formio-ai-uag/CHANGELOG.md', dir]).status
+      ).toBe(0);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

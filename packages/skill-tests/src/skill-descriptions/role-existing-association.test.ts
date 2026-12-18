@@ -31,8 +31,8 @@ describe("the Role Assignment action's `existing` association", () => {
   });
 
   it.each([
-    'plugin/skills/formio-actions/references/action-types.md',
-    'plugin/skills/formio-resource-planner/references/template-json.md',
+    'plugins/formio-ai/skills/formio-actions/references/action-types.md',
+    'plugins/formio-ai/skills/formio-resource-planner/references/template-json.md',
   ])('%s recommends an explicit role and administrator-only create access', (path) => {
     const { body } = skillDocument(path);
     const guidance = paragraphs(body)

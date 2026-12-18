@@ -5,11 +5,11 @@
 // package.json and package-lock.json. This script writes all three from this
 // commit:
 //
-// - plugin/server/ — the server's `tsc` output, one readable module per source
+// - plugins/formio-ai/server/ — the server's `tsc` output, one readable module per source
 //   file, without tests, source maps, or declarations;
-// - the `dependencies` block of plugin/package.json — the server's runtime
+// - the `dependencies` block of plugins/formio-ai/package.json — the server's runtime
 //   dependencies at the exact versions pnpm resolved;
-// - plugin/package-lock.json — the full runtime closure read from pnpm-lock.yaml,
+// - plugins/formio-ai/package-lock.json — the full runtime closure read from pnpm-lock.yaml,
 //   each package with its registry URL and integrity hash.
 //
 // The closure is read, not re-resolved: a registry resolution picks whatever
@@ -70,11 +70,11 @@ interface ClosurePackage {
 type LockEntry = Record<string, unknown>;
 
 export interface PluginServerFiles {
-  /** plugin/package.json as a sync writes it. */
+  /** plugins/formio-ai/package.json as a sync writes it. */
   packageJson: string;
-  /** plugin/package-lock.json as a sync writes it. */
+  /** plugins/formio-ai/package-lock.json as a sync writes it. */
   lockfile: string;
-  /** plugin/server/ relative path → contents. */
+  /** plugins/formio-ai/server/ relative path → contents. */
   server: Map<string, string>;
 }
 
@@ -292,7 +292,7 @@ export function driftedFiles(pluginDir: string, files: PluginServerFiles): strin
   ].sort();
 }
 
-/** Writes plugin/server/, the dependency block, and the lockfile. */
+/** Writes plugins/formio-ai/server/, the dependency block, and the lockfile. */
 export function writePluginServer(pluginDir: string, files: PluginServerFiles): void {
   const serverDir = path.join(pluginDir, 'server');
   fs.rmSync(serverDir, { recursive: true, force: true });
@@ -343,7 +343,7 @@ function parseArgs(argv: string[]) {
     check: argv.includes('--check'),
     lockPath: valueOf('--lock') ?? path.join(REPO_ROOT, 'pnpm-lock.yaml'),
     serverDir: valueOf('--server') ?? path.join(REPO_ROOT, 'packages/mcp-server'),
-    pluginDir: valueOf('--plugin') ?? path.join(REPO_ROOT, 'plugin'),
+    pluginDir: valueOf('--plugin') ?? path.join(REPO_ROOT, 'plugins/formio-ai'),
     compiledDir: valueOf('--compiled'),
   };
 }

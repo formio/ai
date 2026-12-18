@@ -3,7 +3,7 @@
   "agentGuidance": false,
   "globalDependencies": [
     ".gitignore",
-    "plugin/**",
+    "plugins/**",
     "scripts/**",
     "openspec/**",
     ".claude-plugin/marketplace.json",

@@ -4,23 +4,23 @@ Defines the `formio-form-builder` skill: the library's build-a-form orchestrator
 ## Requirements
 ### Requirement: New skill `formio-form-builder` exists as the library's build-a-form orchestrator
 
-The skills library SHALL contain a new orchestrator skill at `plugin/skills/formio-form-builder/SKILL.md` with frontmatter `name: formio-form-builder`. The skill directory SHALL follow the `formio-application` orchestrator layout — root-level uppercase step docs, NOT a `references/` directory — containing exactly the following step docs, none of which begin with a YAML frontmatter block:
+The skills library SHALL contain a new orchestrator skill at `plugins/formio-ai/skills/formio-form-builder/SKILL.md` with frontmatter `name: formio-form-builder`. The skill directory SHALL follow the `formio-application` orchestrator layout — root-level uppercase step docs, NOT a `references/` directory — containing exactly the following step docs, none of which begin with a YAML frontmatter block:
 
 - `FORM_TYPES.md` — the form-type reference (webform vs wizard vs PDF form)
 - `INTENT.md` — the batched intent interview script
 - `SAVE.md` — the `form_create` invocation and error handling
 - `EMBED.md` — the conditional embed handoff contract
 
-A symlink `.claude/skills/formio-form-builder` SHALL exist and resolve to `plugin/skills/formio-form-builder/`.
+A symlink `.claude/skills/formio-form-builder` SHALL exist and resolve to `plugins/formio-ai/skills/formio-form-builder/`.
 
 #### Scenario: formio-form-builder directory layout
 
 - **WHEN** the repository is inspected
-- **THEN** `plugin/skills/formio-form-builder/SKILL.md` exists with frontmatter `name: formio-form-builder` and a non-empty `description`
+- **THEN** `plugins/formio-ai/skills/formio-form-builder/SKILL.md` exists with frontmatter `name: formio-form-builder` and a non-empty `description`
 - **AND** `FORM_TYPES.md`, `INTENT.md`, `SAVE.md`, and `EMBED.md` exist in the skill directory and are non-empty
 - **AND** no step doc's first line is `---`
 - **AND** the skill directory contains no `references/` directory
-- **AND** `.claude/skills/formio-form-builder` resolves to `plugin/skills/formio-form-builder/`
+- **AND** `.claude/skills/formio-form-builder` resolves to `plugins/formio-ai/skills/formio-form-builder/`
 
 ### Requirement: formio-form-builder description uses the three-clause template and states the form-vs-resource boundary
 
@@ -140,11 +140,11 @@ The SCHEMA step SHALL delegate component selection and authoring of the complete
 
 ### Requirement: SKILL.md includes an MCP Tool Preference section
 
-`plugin/skills/formio-form-builder/SKILL.md` SHALL include a `## MCP Tool Preference` section instructing Claude to prefer the MCP server's first-party tools — `form_create` and `form_get` — over ad-hoc HTTP requests, and stating that authentication uses the browser-based portal-login flow that captures a JWT attached as `x-jwt-token` on every request (never PKCE or API keys).
+`plugins/formio-ai/skills/formio-form-builder/SKILL.md` SHALL include a `## MCP Tool Preference` section instructing Claude to prefer the MCP server's first-party tools — `form_create` and `form_get` — over ad-hoc HTTP requests, and stating that authentication uses the browser-based portal-login flow that captures a JWT attached as `x-jwt-token` on every request (never PKCE or API keys).
 
 #### Scenario: MCP Tool Preference present
 
-- **WHEN** `plugin/skills/formio-form-builder/SKILL.md` is inspected
+- **WHEN** `plugins/formio-ai/skills/formio-form-builder/SKILL.md` is inspected
 - **THEN** it contains a `## MCP Tool Preference` heading
 - **AND** the section names `form_create` and `form_get`, and no `authenticate` tool
 - **AND** it contains the canonical portal-login JWT auth guidance (`x-jwt-token`, no PKCE, no API keys)

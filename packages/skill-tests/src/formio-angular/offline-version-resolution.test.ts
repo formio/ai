@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const bootstrap = () =>
-  readFileSync(join(repoRoot, 'plugin/skills/formio-angular/BOOTSTRAP.md'), 'utf8');
+  readFileSync(join(repoRoot, 'plugins/formio-ai/skills/formio-angular/BOOTSTRAP.md'), 'utf8');
 
 // The section runs from the registry-unreachable heading to the list of stashed
 // results that follows it.

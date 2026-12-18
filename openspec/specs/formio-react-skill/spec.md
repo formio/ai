@@ -4,7 +4,7 @@ Defines the `formio-react` skill: the React framework implementor for the skill 
 ## Requirements
 ### Requirement: Parent skill directory layout
 
-The skills library SHALL provide a parent skill `formio-react` at `plugin/skills/formio-react/` containing:
+The skills library SHALL provide a parent skill `formio-react` at `plugins/formio-ai/skills/formio-react/` containing:
 
 - `SKILL.md` — the parent skill file with frontmatter `name: formio-react`
 - `SETUP.md` — sibling reference document (no frontmatter) covering workspace and project-URL resolution
@@ -19,17 +19,17 @@ The skills library SHALL provide a parent skill `formio-react` at `plugin/skills
 
 Each sub-skill's directory name SHALL equal its declared `name`. The sibling documents MUST NOT contain skill frontmatter; they are loaded by the parent `SKILL.md` by path.
 
-No eval harness SHALL live under `plugin/skills/`; the resources harness lives at `packages/skill-tests/evals/formio-react-resources/` per the `shipped-surface-boundary` capability, and the embedding sub-skill has none.
+No eval harness SHALL live under `plugins/formio-ai/skills/`; the resources harness lives at `packages/skill-tests/evals/formio-react-resources/` per the `shipped-surface-boundary` capability, and the embedding sub-skill has none.
 
-A symlink `.claude/skills/formio-react` SHALL resolve to `../../plugin/skills/formio-react`.
+A symlink `.claude/skills/formio-react` SHALL resolve to `../../plugins/formio-ai/skills/formio-react`.
 
 #### Scenario: Parent skill files exist
 
 - **WHEN** the repository is inspected after the change is applied
-- **THEN** `plugin/skills/formio-react/SKILL.md`, `SETUP.md`, `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, and `AUTH.md` all exist
-- **AND** `plugin/skills/formio-react/formio-react-resources/SKILL.md` and `plugin/skills/formio-react/formio-react-form/SKILL.md` exist
-- **AND** no `evals/` directory exists anywhere under `plugin/skills/formio-react/`
-- **AND** `.claude/skills/formio-react` resolves to `plugin/skills/formio-react/`
+- **THEN** `plugins/formio-ai/skills/formio-react/SKILL.md`, `SETUP.md`, `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, and `AUTH.md` all exist
+- **AND** `plugins/formio-ai/skills/formio-react/formio-react-resources/SKILL.md` and `plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md` exist
+- **AND** no `evals/` directory exists anywhere under `plugins/formio-ai/skills/formio-react/`
+- **AND** `.claude/skills/formio-react` resolves to `plugins/formio-ai/skills/formio-react/`
 
 #### Scenario: Sibling documents carry no frontmatter
 
@@ -56,7 +56,7 @@ The description MUST fit the library-wide 1,024-character budget enforced by `sk
 
 #### Scenario: Description claims React-explicit triggers only
 
-- **WHEN** `plugin/skills/formio-react/SKILL.md` frontmatter is parsed
+- **WHEN** `plugins/formio-ai/skills/formio-react/SKILL.md` frontmatter is parsed
 - **THEN** its `description` contains React-naming triggers for all three branches
 - **AND** it contains no generic build-an-app phrasing, no bare domain archetypes, and no unqualified embed phrasing
 
@@ -213,7 +213,7 @@ The CRUD branches SHALL NOT document standalone form embedding; that boundary ho
 #### Scenario: Embed branch dispatches to the sub-skill
 
 - **WHEN** the embed branch is selected
-- **THEN** `formio-react` loads `plugin/skills/formio-react/formio-react-form/SKILL.md` by path
+- **THEN** `formio-react` loads `plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md` by path
 - **AND** it does not load `BOOTSTRAP.md`, `EXISTING.md`, `CONFIG.md`, `AUTH.md`, or the resources sub-skill
 
 #### Scenario: An embed request that wants CRUD is re-dispatched
@@ -281,7 +281,7 @@ Next.js App Router is out of scope for this capability. `SKILL.md` SHALL say so 
 
 Both values SHALL come from the `project_get` MCP tool called with `cwd` set to the workspace root when the Form.io tools are callable, and from the user when they are not. Neither value SHALL be hardcoded from an example host, composed by appending a project name to a deployment URL, or carried over from another project or session.
 
-`CONFIG.md` SHALL NOT restate the URL-resolution rules the MCP server owns; it links to `plugin/skills/formio-mcp-setup/references/project-urls.md`.
+`CONFIG.md` SHALL NOT restate the URL-resolution rules the MCP server owns; it links to `plugins/formio-ai/skills/formio-mcp-setup/references/project-urls.md`.
 
 #### Scenario: URLs come from project_get
 
@@ -358,7 +358,7 @@ URLs are deliberately absent from the payload, as they are for Angular: the sub-
 #### Scenario: Sub-skill is loaded by path
 
 - **WHEN** either CRUD branch reaches its resources step
-- **THEN** the parent reads `plugin/skills/formio-react/formio-react-resources/SKILL.md` from disk
+- **THEN** the parent reads `plugins/formio-ai/skills/formio-react/formio-react-resources/SKILL.md` from disk
 
 #### Scenario: Branch travels with the payload
 

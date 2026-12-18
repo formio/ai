@@ -1,6 +1,6 @@
 // @ts-nocheck — loosely typed runtime instances; see rendering.test.ts.
 // Behavior tests for
-// plugin/skills/formio-form/references/calculated-values.md — a JSON Logic
+// plugins/formio-ai/skills/formio-form/references/calculated-values.md — a JSON Logic
 // `calculateValue` deriving a total from quantity × price.
 
 import { describe, expect, it, vi } from 'vitest';

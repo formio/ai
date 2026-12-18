@@ -36,7 +36,7 @@ function read(path: string): string {
 // the one place outside the setup skill that names the core install route. Only
 // that exact paragraph is exempt, and only in an extension.
 function withoutCoreCheck(path: string, text: string): string {
-  return relative(repoRoot, path).startsWith('extensions/')
+  return relative(repoRoot, path).startsWith('plugins/formio-ai-')
     ? text.split(CORE_CHECK_PARAGRAPH).join('')
     : text;
 }

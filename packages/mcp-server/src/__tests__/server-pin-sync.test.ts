@@ -154,7 +154,7 @@ describe('what sync:pins leaves alone', () => {
 
 // The GitHub release notes are a fourth set of install instructions, published
 // on every release and read by anyone who lands on the tag. They are not under
-// plugin/skills, not in FIXED_TARGETS, and not markdown — so `sync:pins` never
+// plugins/formio-ai/skills, not in FIXED_TARGETS, and not markdown — so `sync:pins` never
 // sees them, and an unpinned launch there would ship the floating package this
 // pin exists to remove with nothing to flag it. The workflow interpolates the
 // version it just released instead, so there is no literal to restamp.

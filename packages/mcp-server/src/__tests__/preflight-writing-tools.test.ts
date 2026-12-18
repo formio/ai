@@ -14,7 +14,7 @@ import { registerAllTools } from '../tools/index.js';
 import { connectTools, TEST_CONFIG } from './test-helpers.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 const WRITES_SENTENCE = /Before the first call that WRITES \(([^)]*)\)/;
 
 function skillFiles(dir: string): string[] {

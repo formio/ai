@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { DESCRIPTION_BUDGET, descriptionOf } from '../skill-descriptions/helpers.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const parentDir = join(repoRoot, 'plugin/skills/formio-react');
+const parentDir = join(repoRoot, 'plugins/formio-ai/skills/formio-react');
 const subSkillDir = join(parentDir, 'formio-react-resources');
 const subSkillMd = join(subSkillDir, 'SKILL.md');
 const referencesDir = join(subSkillDir, 'references');

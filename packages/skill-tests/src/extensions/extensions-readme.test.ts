@@ -1,4 +1,4 @@
-// extensions/README.md is the one page that explains what an extension is, how
+// plugins/README.md is the one page that explains what an extension is, how
 // the core library reaches one, and how one is built and released. It has to
 // keep up with the directory it describes: every extension is listed there, with
 // its package and its install command, the moment it exists.
@@ -6,20 +6,24 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { repoRoot } from '../skill-descriptions/helpers.js';
+import {
+  EXTENSION_DIRECTORY_PREFIX,
+  extensionDirectories,
+  pluginsRoot,
+} from '../skill-descriptions/helpers.js';
 
-const extensionsRoot = join(repoRoot, 'extensions');
-const readmePath = join(extensionsRoot, 'README.md');
+const readmePath = join(pluginsRoot, 'README.md');
 const readme = () => readFileSync(readmePath, 'utf8');
 
+// Short names (`uag`), the name every install command uses.
 function extensions(): string[] {
-  return readdirSync(extensionsRoot).filter((name) =>
-    statSync(join(extensionsRoot, name)).isDirectory()
-  );
+  return extensionDirectories().map((dir) => dir.slice(EXTENSION_DIRECTORY_PREFIX.length));
 }
 
 function packageName(name: string): string {
-  const pkg = JSON.parse(readFileSync(join(extensionsRoot, name, 'package.json'), 'utf8')) as {
+  const pkg = JSON.parse(
+    readFileSync(join(pluginsRoot, `${EXTENSION_DIRECTORY_PREFIX}${name}`, 'package.json'), 'utf8')
+  ) as {
     name: string;
   };
   return pkg.name;
@@ -33,14 +37,14 @@ function section(text: string, heading: string): string {
   return next === -1 ? rest : rest.slice(0, next);
 }
 
-describe('extensions/README.md', () => {
+describe('plugins/README.md', () => {
   it('exists', () => {
     expect(existsSync(readmePath)).toBe(true);
   });
 
   it.each(extensions())('lists %s with its package, README and install command', (name) => {
     const available = section(readme(), '## Available extensions');
-    expect(available).toContain(`](./${name}/)`);
+    expect(available).toContain(`](./${EXTENSION_DIRECTORY_PREFIX}${name}/)`);
     expect(available).toContain(packageName(name));
     expect(available).toContain(`npx skills add formio/${name}`);
     expect(available).toContain(`/plugin install formio-ai-${name}@formio`);

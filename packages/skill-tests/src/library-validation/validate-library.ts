@@ -329,7 +329,7 @@ function markdownUnder(dir: string): TerminologyDocument[] {
   });
 }
 
-// `libraryDir` is a skills root — `plugin/skills` in this repository, or a
+// `libraryDir` is a skills root — `plugins/formio-ai/skills` in this repository, or a
 // consumer's own copy of it.
 export function validateLibrary(libraryDir: string): LibraryIssue[] {
   const issues: LibraryIssue[] = [];

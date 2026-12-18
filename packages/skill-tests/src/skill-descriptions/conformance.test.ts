@@ -19,7 +19,7 @@ import {
 
 function synthetic(overrides: Partial<SkillUnderTest> = {}): SkillUnderTest {
   return {
-    path: 'plugin/skills/example/SKILL.md',
+    path: 'plugins/formio-ai/skills/example/SKILL.md',
     directoryName: 'example',
     frontmatter: { name: 'example', description: 'What it does. Use when asked.' },
     description: 'What it does. Use when asked.',
@@ -32,14 +32,16 @@ describe('skill enumeration', () => {
     const paths = allSkills().map((skill) => skill.path);
 
     for (const skill of topLevelSkills()) {
-      expect(paths).toContain(`plugin/skills/${skill}/SKILL.md`);
+      expect(paths).toContain(`plugins/formio-ai/skills/${skill}/SKILL.md`);
     }
   });
 
   it('finds the nested Angular resources sub-skill', () => {
     const paths = allSkills().map((skill) => skill.path);
 
-    expect(paths).toContain('plugin/skills/formio-angular/formio-angular-resources/SKILL.md');
+    expect(paths).toContain(
+      'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md'
+    );
   });
 
   // The suite runs on whatever machine a contributor has. A POSIX-only split
@@ -47,20 +49,22 @@ describe('skill enumeration', () => {
   // enumerated paths are backslash-separated — a red suite that says nothing
   // about the library.
   it('takes the directory name from either path separator', () => {
-    expect(directoryNameOf('plugin/skills/formio-api/SKILL.md')).toBe('formio-api');
-    expect(directoryNameOf('C:\\repo\\plugin\\skills\\formio-api\\SKILL.md')).toBe('formio-api');
+    expect(directoryNameOf('plugins/formio-ai/skills/formio-api/SKILL.md')).toBe('formio-api');
+    expect(directoryNameOf('C:\\repo\\plugins\\formio-ai\\skills\\formio-api\\SKILL.md')).toBe(
+      'formio-api'
+    );
   });
 
   // The reported path is compared against POSIX literals — the exemption list,
-  // and every `startsWith('plugin/skills/…')` filter in these suites — so a
+  // and every `startsWith('plugins/formio-ai/skills/…')` filter in these suites — so a
   // platform-separated path is not merely cosmetic: on Windows it makes those
   // comparisons miss, and a rule runs over a document written to be exempt.
   it('reports document paths POSIX-separated on every platform', () => {
-    expect(toPosixPath('plugin\\skills\\formio-mcp-setup\\SKILL.md')).toBe(
-      'plugin/skills/formio-mcp-setup/SKILL.md'
+    expect(toPosixPath('plugins\\formio-ai\\skills\\formio-mcp-setup\\SKILL.md')).toBe(
+      'plugins/formio-ai/skills/formio-mcp-setup/SKILL.md'
     );
-    expect(toPosixPath('plugin/skills/formio-mcp-setup/SKILL.md')).toBe(
-      'plugin/skills/formio-mcp-setup/SKILL.md'
+    expect(toPosixPath('plugins/formio-ai/skills/formio-mcp-setup/SKILL.md')).toBe(
+      'plugins/formio-ai/skills/formio-mcp-setup/SKILL.md'
     );
     expect(allSkillDocuments().every((doc) => !doc.path.includes('\\'))).toBe(true);
   });

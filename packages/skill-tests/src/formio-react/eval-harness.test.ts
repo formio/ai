@@ -11,12 +11,14 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const harness = join(repoRoot, 'packages/skill-tests/evals/formio-react-resources');
 
 describe('formio-react-resources eval harness', () => {
-  it('lives outside plugin/ with the standard three files', () => {
+  it('lives outside plugins/formio-ai/ with the standard three files', () => {
     for (const file of ['evals.json', 'grade.py', 'README.md']) {
       expect(existsSync(join(harness, file)), `${file} must exist`).toBe(true);
     }
     expect(
-      existsSync(join(repoRoot, 'plugin/skills/formio-react/formio-react-resources/evals'))
+      existsSync(
+        join(repoRoot, 'plugins/formio-ai/skills/formio-react/formio-react-resources/evals')
+      )
     ).toBe(false);
   });
 

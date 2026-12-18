@@ -17,9 +17,20 @@ pnpm install
 This is a pnpm + Turborepo monorepo shipping these things:
 
 - `packages/mcp-server/` — the `@formio/mcp` Model Context Protocol server (`form_*`, `role_*`, `action_*`, `project_*` tools).
-- `plugin/` — the `@formio/ai` agent plugin, bundling the MCP server plus the skill library at `plugin/skills/`. Everything here ships to a consumer's own project, so maintainer tooling belongs outside it.
-- `extensions/` — extensions: Form.io capabilities whose skills install separately from the core library, one plugin each, published as `@formio/ai-<name>`. [`extensions/README.md`](./extensions/README.md) explains how they work and how to add one.
+- `plugins/` — one directory per plugin this repository ships, named for the plugin it holds:
+  - `plugins/formio-ai/` — the `@formio/ai` agent plugin, bundling the MCP server plus the skill library at `plugins/formio-ai/skills/`.
+  - `plugins/formio-ai-<name>/` — an extension: a Form.io capability whose skills install separately from the core library, published as `@formio/ai-<name>`. [`plugins/README.md`](./plugins/README.md) explains how extensions work and how to add one.
+
+  Everything under a plugin directory ships to a consumer's own project, so maintainer tooling belongs outside it.
 - `packages/skill-tests/` — structural tests for the skill library, plus executable tests that run the `formio-sdk` skill's doc examples against the real `@formio/js`.
+
+Each plugin carries one manifest per client, and each client that installs from a marketplace reads its index at the repository root:
+
+| Client | Manifest in each plugin | Marketplace index at the root |
+| --- | --- | --- |
+| Claude Code | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json` — the core plugin by path, each extension from npm |
+| Cursor | `.cursor-plugin/plugin.json` | `.cursor-plugin/marketplace.json` — every plugin by path |
+| Agent Plugins (vendor-neutral) | `plugin.json`, plus `mcp.json` in the core plugin | none |
 
 ## Generated files
 
@@ -29,7 +40,7 @@ Some agent-facing files in this repository are generated rather than committed:
 
   They are excluded deliberately. The `skills` CLI discovers skills additively across a repository's agent directories, and its `-s` flag matches exact names rather than globs — so while those mirrors were committed, anyone running `npx skills add formio/ai` was offered this repository's OpenSpec and TDD workflow skills alongside the Form.io library, with no way to filter them out.
 
-- **`.claude/skills/formio-*`** — these are the exception: committed symlinks into `plugin/skills/` (and, for an extension's skill, into `extensions/<name>/skills/`), which is how this repository's own sessions load the library. The `skills` CLI ignores them because it does not follow symlinks while discovering skills.
+- **`.claude/skills/formio-*`** — these are the exception: committed symlinks into `plugins/formio-ai/skills/` (and, for an extension's skill, into `plugins/formio-ai-<name>/skills/`), which is how this repository's own sessions load the library. The `skills` CLI ignores them because it does not follow symlinks while discovering skills.
 
 The OpenSpec **command** mirrors (`.claude/commands/opsx/`, `.cursor/commands/`, `.github/prompts/`) stay committed on purpose: they are what makes `/opsx:*` work on a fresh clone, and the `skills` CLI never looks at them — it discovers `SKILL.md` files only.
 
@@ -56,19 +67,19 @@ TDD is the expected workflow: write a failing test first, then the minimum imple
 
 ## Working on skills
 
-Skills live at `plugin/skills/<skill>/SKILL.md` (frontmatter `description` is the routing surface; the body is the playbook). Conventions:
+Skills live at `plugins/formio-ai/skills/<skill>/SKILL.md` (frontmatter `description` is the routing surface; the body is the playbook). Conventions:
 
 - Descriptions must fit a 1,024-character budget and end with a `Not for:` clause pointing at sibling skills — enforced by `packages/skill-tests/src/skill-descriptions/`.
 - Some skills have an eval harness at `packages/skill-tests/evals/<skill>/` (see each harness's `README.md` for the run loop). Use it to measure whether a skill change helped or regressed.
-- A capability most projects do not need, with a lot of guidance of its own (a Form.io product such as PDF or eSign+), belongs in an extension rather than the core library. See [`extensions/README.md`](./extensions/README.md#adding-an-extension).
-- To add a framework implementor (e.g. `formio-react`), add the skill directory and register it as a row in `plugin/skills/formio-application/FRAMEWORK.md` — no orchestrator changes needed. See "Adding a framework implementor" below.
+- A capability most projects do not need, with a lot of guidance of its own (a Form.io product such as PDF or eSign+), belongs in an extension rather than the core library. See [`plugins/README.md`](./plugins/README.md#adding-an-extension).
+- To add a framework implementor (e.g. `formio-react`), add the skill directory and register it as a row in `plugins/formio-ai/skills/formio-application/FRAMEWORK.md` — no orchestrator changes needed. See "Adding a framework implementor" below.
 
 ### Adding a framework implementor
 
 `FRAMEWORK.md` ships to every installation, so the steps for adding a framework live here rather than there. For a new framework skill (here, Vue):
 
-1. Author the skill at `plugin/skills/formio-vue/` — its `SKILL.md`, sub-skills, and sibling documents — independent of the registry.
-2. In the same change, add one row to the registry in `plugin/skills/formio-application/FRAMEWORK.md`, with all five cells. The `Default` cell is `no`: exactly one row carries `Default: yes`, and changing which one is a separate decision from adding a framework. Write the detection signal to test only for the new framework's own presence.
+1. Author the skill at `plugins/formio-ai/skills/formio-vue/` — its `SKILL.md`, sub-skills, and sibling documents — independent of the registry.
+2. In the same change, add one row to the registry in `plugins/formio-ai/skills/formio-application/FRAMEWORK.md`, with all five cells. The `Default` cell is `no`: exactly one row carries `Default: yes`, and changing which one is a separate decision from adding a framework. Write the detection signal to test only for the new framework's own presence.
 
    ```
    | Vue | formio-vue | formio-vue-resources — nested at formio-vue/formio-vue-resources/SKILL.md | `vue` listed in `package.json` dependencies | no |
@@ -89,7 +100,7 @@ pnpm build:plugin:local   # dist/plugin-local/: the same plugin, every client la
 
 To try this commit's skills and server together in a real session, build the local copy and load it from any folder outside this repository: `claude --plugin-dir <repo>/dist/plugin-local`. Its manifests all launch `dist/plugin-local/server/stdio.js` — the server compiled from this commit, with Node's `--use-system-ca` where supported — and the script installs that server's locked dependencies there, because Claude Code skips its dependency install for a plugin loaded in place. Disable an installed `formio-ai` plugin for that session, or you load the skills and the `formio-mcp` server twice. `dist/plugin` itself is unchanged and is still what `pnpm test:plugin` verifies.
 
-`examples/` ships copy-paste prompts for exercising the skills library end to end (see `examples/README.md`); the `.claude/skills/` symlinks at the repo root load the live `plugin/skills/` sources, so a fresh Claude Code session here tests uncommitted skill changes directly.
+`examples/` ships copy-paste prompts for exercising the skills library end to end (see `examples/README.md`); the `.claude/skills/` symlinks at the repo root load the live `plugins/formio-ai/skills/` sources, so a fresh Claude Code session here tests uncommitted skill changes directly.
 
 ## Testing the tools against a real deployment
 
@@ -117,9 +128,9 @@ Pick the bump level and describe the change. On merge to `main`, the release wor
 Four steps run inside `pnpm changeset:version` — which is what the release workflow invokes to build the Version Packages PR — so that PR carries their output and merging it is the only action needed:
 
 1. `pnpm changeset:follow` adds a patch changeset for `@formio/ai` when the pending release bumps `@formio/mcp` without it. The pins below live in files that ship inside the plugin, so a server-only release would otherwise change plugin content that never republishes, leaving the published plugin launching the previous server. The coupling is one-directional: a plugin-only release leaves the server alone.
-2. `pnpm sync:versions` writes `plugin/package.json`'s version into the three client manifests.
+2. `pnpm sync:versions` writes `plugins/formio-ai/package.json`'s version into the three client manifests.
 3. `pnpm sync:pins` writes `packages/mcp-server/package.json`'s version — already bumped by `changeset version` at this point, so it is the version about to publish — into every `npx` launch of the server (the Cursor and Agent Plugins manifests, the install docs, and every skill that prints the command) and into `packages/mcp-server/src/version.ts`, the version the server reports.
-4. `pnpm sync:plugin-server` writes the server the Claude Code manifest runs: `plugin/server/` (the server's `tsc` output, compiled without source maps or declarations), the server's runtime dependencies into `plugin/package.json` at the exact versions `pnpm-lock.yaml` resolves, and `plugin/package-lock.json` — the full runtime closure read from `pnpm-lock.yaml`, each package with its registry URL and integrity hash, so the tree Claude Code installs is the one CI tested. It runs offline. Run it yourself after changing the server or its dependencies: `pnpm test` runs `pnpm sync:plugin-server --check`, and `pnpm build:plugin` refuses a drifted copy.
+4. `pnpm sync:plugin-server` writes the server the Claude Code manifest runs: `plugins/formio-ai/server/` (the server's `tsc` output, compiled without source maps or declarations), the server's runtime dependencies into `plugins/formio-ai/package.json` at the exact versions `pnpm-lock.yaml` resolves, and `plugins/formio-ai/package-lock.json` — the full runtime closure read from `pnpm-lock.yaml`, each package with its registry URL and integrity hash, so the tree Claude Code installs is the one CI tested. It runs offline. Run it yourself after changing the server or its dependencies: `pnpm test` runs `pnpm sync:plugin-server --check`, and `pnpm build:plugin` refuses a drifted copy.
 
 Launches are pinned (`npx -y @formio/mcp@<version>`) rather than floating so an install runs the server the release was tested against instead of whatever the registry serves at that moment. Never hand-edit a pin or hand-write the follow-on changeset; the release PR is where both appear. `pnpm sync:pins --check` shows drift without writing, and `plugin-manifests.test.ts`, `plugin-follows-server.test.ts`, and `mcp-setup-project-config.test.ts` fail when either is stale.
 

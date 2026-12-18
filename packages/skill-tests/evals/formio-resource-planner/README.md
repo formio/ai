@@ -38,7 +38,7 @@ done
 
 From a client that can spawn subagents — these benchmarks were run under Claude Code, and `skill-creator` handles the orchestration for you if it is installed. Fall back to this manual flow otherwise:
 
-- **With-skill run** for each eval: spawn a `general-purpose` subagent, have it read `plugin/skills/formio-resource-planner/SKILL.md`, hand it the eval prompt from `evals.json`, and write Phase B outputs (`template.md` and `template.json`) to `$OUT/<eval>/with_skill/outputs/`.
+- **With-skill run** for each eval: spawn a `general-purpose` subagent, have it read `plugins/formio-ai/skills/formio-resource-planner/SKILL.md`, hand it the eval prompt from `evals.json`, and write Phase B outputs (`template.md` and `template.json`) to `$OUT/<eval>/with_skill/outputs/`.
 - **Baseline run** for each eval: same prompt, instruct the subagent **not** to consult `.claude/skills/`. Writes to `without_skill/outputs/` (also expected to produce `template.md` + `template.json`; baselines that skip one or the other will fail the presence assertions).
 
 All eight run in parallel. Each completion notification carries `total_tokens` and `duration_ms`; save those as `timing.json` in each run dir:
@@ -96,10 +96,10 @@ When a graded iteration produces better canonical outputs (clearer `template.md`
 ```bash
 # After iteration N has graded cleanly:
 cp $OUT/eval-0-task-manager-classic/with_skill/outputs/{template.md,template.json} \
-   plugin/skills/formio-resource-planner/references/examples/task-manager/
+   plugins/formio-ai/skills/formio-resource-planner/references/examples/task-manager/
 
 cp $OUT/eval-3-complex-crm-transitive/with_skill/outputs/{template.md,template.json} \
-   plugin/skills/formio-resource-planner/references/examples/complex-crm-transitive/
+   plugins/formio-ai/skills/formio-resource-planner/references/examples/complex-crm-transitive/
 ```
 
 Only refresh when the new outputs are strictly better (compare in the viewer's "previous iteration" view). These examples are load-bearing — SKILL.md points at them directly, so a regression here degrades every future run of the skill.

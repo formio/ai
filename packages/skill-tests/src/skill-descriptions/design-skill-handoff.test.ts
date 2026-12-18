@@ -10,8 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { liveSkillDocuments, skillDocument } from './helpers.js';
 
-const FRAMEWORK_MD = 'plugin/skills/formio-application/FRAMEWORK.md';
-const BOOTSTRAP_MD = 'plugin/skills/formio-angular/BOOTSTRAP.md';
+const FRAMEWORK_MD = 'plugins/formio-ai/skills/formio-application/FRAMEWORK.md';
+const BOOTSTRAP_MD = 'plugins/formio-ai/skills/formio-angular/BOOTSTRAP.md';
 
 describe('no client-specific install machinery', () => {
   const FORBIDDEN = ['claude plugin install', 'claude-plugins-official', '/reload-plugins'];
@@ -42,14 +42,16 @@ describe('the frontend-design handoff contract', () => {
     const paths = contractDocuments().map((doc) => doc.path);
 
     expect(paths).toContain(FRAMEWORK_MD);
-    expect(paths).toContain('plugin/skills/formio-application/SKILL.md');
-    expect(paths.some((path) => path.startsWith('plugin/skills/formio-angular/'))).toBe(true);
+    expect(paths).toContain('plugins/formio-ai/skills/formio-application/SKILL.md');
+    expect(paths.some((path) => path.startsWith('plugins/formio-ai/skills/formio-angular/'))).toBe(
+      true
+    );
   });
 
   it.each([
     FRAMEWORK_MD,
-    'plugin/skills/formio-application/SKILL.md',
-    'plugin/skills/formio-angular/formio-angular-resources/SKILL.md',
+    'plugins/formio-ai/skills/formio-application/SKILL.md',
+    'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md',
   ])('%s enumerates both values', (path) => {
     const { body } = skillDocument(path);
 

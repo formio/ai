@@ -18,7 +18,7 @@ import { dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { allSkillDocuments, allSkills, repoRoot, skillRoots } from './helpers.js';
 
-const pluginDir = join(repoRoot, 'plugin');
+const pluginDir = join(repoRoot, 'plugins/formio-ai');
 
 // The marketplace entry declares this path; the CLI reads skill paths from it.
 const MARKETPLACE = join(repoRoot, '.claude-plugin/marketplace.json');
@@ -35,16 +35,20 @@ function skillMdPaths(): string[] {
 }
 
 // An installed skill lives wherever the client puts it, not under this
-// repository's plugin/skills/ or extensions/. A path that names either prefix
+// repository's plugins/formio-ai*/ directories, or the plugin/ and extensions/ they
+// replaced. A path that names any of those prefixes
 // resolves only inside the repository, so a file the agent is told to load would
 // not be there.
 describe('no skill names a repository path', () => {
-  it.each(['plugin/skills/', 'extensions/'])('no skill markdown contains %s', (prefix) => {
-    const offenders = markdownFiles()
-      .filter((path) => readFileSync(path, 'utf8').includes(prefix))
-      .map((path) => relative(repoRoot, path));
-    expect(offenders).toEqual([]);
-  });
+  it.each(['plugins/formio-ai', 'plugin/skills/', 'extensions/'])(
+    'no skill markdown contains %s',
+    (prefix) => {
+      const offenders = markdownFiles()
+        .filter((path) => readFileSync(path, 'utf8').includes(prefix))
+        .map((path) => relative(repoRoot, path));
+      expect(offenders).toEqual([]);
+    }
+  );
 });
 
 describe('no skill hides behind a symlink', () => {
@@ -79,17 +83,17 @@ describe('no skill depends on a client-specific directory', () => {
 });
 
 describe('the marketplace-declared path exposes the whole library', () => {
-  it('declares ./plugin as the plugin source', () => {
+  it('declares ./plugins/formio-ai as the plugin source', () => {
     const marketplace = JSON.parse(readFileSync(MARKETPLACE, 'utf8')) as {
       plugins: Array<{ name: string; source: unknown }>;
     };
     const entry = marketplace.plugins.find((plugin) => plugin.name === 'formio-ai');
 
-    expect(entry?.source).toBe('./plugin');
+    expect(entry?.source).toBe('./plugins/formio-ai');
   });
 
   it('resolves every top-level skill from that path', () => {
-    const declared = join(repoRoot, '.', 'plugin');
+    const declared = join(repoRoot, '.', 'plugins/formio-ai');
     const skills = readdirSync(join(declared, 'skills'), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .filter((entry) => existsSync(join(declared, 'skills', entry.name, 'SKILL.md')))

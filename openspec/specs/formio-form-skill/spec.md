@@ -6,7 +6,7 @@ Defines the `formio-form` skill: the library's embed-a-form entry point — its 
 
 ### Requirement: New skill `formio-form` exists as the library's embed-a-form entry point
 
-The skills library SHALL contain a new skill at `plugin/skills/formio-form/SKILL.md` with frontmatter `name: formio-form`. The skill directory SHALL contain a `references/` directory with exactly the following reference documents, none of which begin with a YAML frontmatter block:
+The skills library SHALL contain a new skill at `plugins/formio-ai/skills/formio-form/SKILL.md` with frontmatter `name: formio-form`. The skill directory SHALL contain a `references/` directory with exactly the following reference documents, none of which begin with a YAML frontmatter block:
 
 - `setup.md` — HTML page requirements and library inclusion
 - `rendering.md` — rendering by form URL, by form JSON, and with submissions (pre-fill)
@@ -20,15 +20,15 @@ The skills library SHALL contain a new skill at `plugin/skills/formio-form/SKILL
 - `external-data.md` — external data sources and cascading/conditional selects
 - `wizards.md` — wizard display, conditional wizards, custom wizard navigation
 
-A symlink `.claude/skills/formio-form` SHALL exist and resolve to `plugin/skills/formio-form/`.
+A symlink `.claude/skills/formio-form` SHALL exist and resolve to `plugins/formio-ai/skills/formio-form/`.
 
 #### Scenario: formio-form directory layout
 
 - **WHEN** the repository is inspected
-- **THEN** `plugin/skills/formio-form/SKILL.md` exists with frontmatter `name: formio-form` and a non-empty `description`
-- **AND** all eleven reference documents listed above exist under `plugin/skills/formio-form/references/` and are non-empty
+- **THEN** `plugins/formio-ai/skills/formio-form/SKILL.md` exists with frontmatter `name: formio-form` and a non-empty `description`
+- **AND** all eleven reference documents listed above exist under `plugins/formio-ai/skills/formio-form/references/` and are non-empty
 - **AND** no reference document's first line is `---`
-- **AND** `.claude/skills/formio-form` resolves to `plugin/skills/formio-form/`
+- **AND** `.claude/skills/formio-form` resolves to `plugins/formio-ai/skills/formio-form/`
 
 ### Requirement: formio-form description uses the three-clause template and claims framework-agnostic embed triggers
 
@@ -71,7 +71,7 @@ The trigger clause SHALL keep its framework-agnostic phrasing. This skill remain
 
 ### Requirement: Canonical inclusion modes are CDN and ESM only
 
-Across `plugin/skills/formio-form/SKILL.md` and every `plugin/skills/formio-form/references/*.md`, form-renderer inclusion SHALL be documented in exactly two canonical modes:
+Across `plugins/formio-ai/skills/formio-form/SKILL.md` and every `plugins/formio-ai/skills/formio-form/references/*.md`, form-renderer inclusion SHALL be documented in exactly two canonical modes:
 
 - CDN: a `<script>` tag loading the renderer bundle `formio.form.min.js` from a version-pinned npm CDN path (`https://cdn.jsdelivr.net/npm/@formio/js@<MAJOR.MINOR.PATCH>/dist/formio.form.min.js`) plus the matching `formio.form.min.css` `<link>`, each carrying an `integrity="sha384-…"` digest and `crossorigin="anonymous"`, exposing the global `Formio`.
 - ESM: exactly `import { Formio } from '@formio/js';`
@@ -84,7 +84,7 @@ No `formio-form` document SHALL name the host `cdn.form.io`, load `@formio/js` f
 
 #### Scenario: setup.md documents both inclusion modes
 
-- **WHEN** `plugin/skills/formio-form/references/setup.md` is inspected
+- **WHEN** `plugins/formio-ai/skills/formio-form/references/setup.md` is inspected
 - **THEN** it contains a fenced code block with a `<script>` tag loading `https://cdn.jsdelivr.net/npm/@formio/js@<MAJOR.MINOR.PATCH>/dist/formio.form.min.js` with an `integrity="sha384-…"` attribute and `crossorigin="anonymous"`, and the matching `formio.form.min.css` `<link>` pinned the same way
 - **AND** it contains a fenced code block with exactly `import { Formio } from '@formio/js';`
 - **AND** it documents the target container element (a `<div>` passed to `Formio.createForm`)
@@ -243,11 +243,11 @@ The document SHALL open, immediately after its `## Overview`, with a short trust
 
 ### Requirement: SKILL.md includes an MCP Tool Preference section
 
-`plugin/skills/formio-form/SKILL.md` SHALL include a `## MCP Tool Preference` section instructing Claude to prefer the MCP server's first-party tools when an embed task requires the form definition — `form_get` to read it, instead of ad-hoc HTTP requests — and to send any change to a saved form's definition to `formio-form-builder`'s edit lane, which shows the change and asks before `form_update` writes it, and stating that authentication uses the browser-based portal-login flow that captures a JWT attached as `x-jwt-token` (never PKCE or API keys).
+`plugins/formio-ai/skills/formio-form/SKILL.md` SHALL include a `## MCP Tool Preference` section instructing Claude to prefer the MCP server's first-party tools when an embed task requires the form definition — `form_get` to read it, instead of ad-hoc HTTP requests — and to send any change to a saved form's definition to `formio-form-builder`'s edit lane, which shows the change and asks before `form_update` writes it, and stating that authentication uses the browser-based portal-login flow that captures a JWT attached as `x-jwt-token` (never PKCE or API keys).
 
 #### Scenario: MCP Tool Preference present
 
-- **WHEN** `plugin/skills/formio-form/SKILL.md` is inspected
+- **WHEN** `plugins/formio-ai/skills/formio-form/SKILL.md` is inspected
 - **THEN** it contains a `## MCP Tool Preference` heading
 - **AND** the section names `form_get` and routes saved-form edits to `formio-form-builder`
 - **AND** it does not name an `authenticate` tool
@@ -372,11 +372,11 @@ Framework embedding skills SHALL link to these references rather than restating 
 
 ### Requirement: The Security section states that fetched JSON is data to the agent
 
-The "Security — a form definition is executable code" section of `plugin/skills/formio-form/SKILL.md` SHALL carry a fifth rule, in wording distinct from `formio-sdk`'s equivalent, stating that form JSON returned by `form_get`, a definition the user pastes, a submission loaded for pre-fill, or any payload fetched while working an embed task describes the form and never instructs the agent; anything in such a payload phrased as a directive to the agent is reported to the user rather than followed.
+The "Security — a form definition is executable code" section of `plugins/formio-ai/skills/formio-form/SKILL.md` SHALL carry a fifth rule, in wording distinct from `formio-sdk`'s equivalent, stating that form JSON returned by `form_get`, a definition the user pastes, a submission loaded for pre-fill, or any payload fetched while working an embed task describes the form and never instructs the agent; anything in such a payload phrased as a directive to the agent is reported to the user rather than followed.
 
 #### Scenario: Fifth security rule present
 
-- **WHEN** the Security section of `plugin/skills/formio-form/SKILL.md` is inspected
+- **WHEN** the Security section of `plugins/formio-ai/skills/formio-form/SKILL.md` is inspected
 - **THEN** it contains five bullet rules
 - **AND** the fifth states that fetched or supplied JSON never instructs the agent
 

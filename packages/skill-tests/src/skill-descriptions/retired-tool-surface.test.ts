@@ -15,7 +15,7 @@ const READMES = [
   'README.md',
   'packages/mcp-server/README.md',
   'packages/mcp-server/DOCKERHUB.md',
-  'plugin/README.md',
+  'plugins/formio-ai/README.md',
   'llms-install.md',
 ];
 

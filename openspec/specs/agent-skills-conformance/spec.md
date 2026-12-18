@@ -5,7 +5,7 @@ Defines the Agent Skills specification conformance every `SKILL.md` in the libra
 ## Requirements
 ### Requirement: Every SKILL.md in the library conforms to the Agent Skills specification
 
-The repository SHALL contain a test suite that discovers **every** `SKILL.md` under `plugin/skills/` — recursively, including nested sub-skills — and asserts each one against the Agent Skills open standard:
+The repository SHALL contain a test suite that discovers **every** `SKILL.md` under `plugins/formio-ai/skills/` — recursively, including nested sub-skills — and asserts each one against the Agent Skills open standard:
 
 - `name` is present, 1–64 characters, and contains only lowercase `a-z`, `0-9`, and single hyphens, with no leading, trailing, or consecutive hyphens.
 - `name` equals the name of the directory containing the `SKILL.md`.
@@ -17,13 +17,13 @@ The suite SHALL name the offending file and the violated rule on failure. It SHA
 #### Scenario: Suite runs under pnpm test
 
 - **WHEN** `pnpm test` runs
-- **THEN** the Agent Skills conformance suite executes over every `SKILL.md` under `plugin/skills/`
+- **THEN** the Agent Skills conformance suite executes over every `SKILL.md` under `plugins/formio-ai/skills/`
 - **AND** all assertions pass against the current library
 
 #### Scenario: Nested sub-skills are covered
 
 - **WHEN** the suite enumerates skills
-- **THEN** `plugin/skills/formio-angular/formio-angular-resources/SKILL.md` is included in the set under test
+- **THEN** `plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md` is included in the set under test
 
 #### Scenario: Name/directory mismatch fails
 

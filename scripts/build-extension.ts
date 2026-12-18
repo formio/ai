@@ -100,7 +100,7 @@ export function buildExtension(options: BuildExtensionOptions): string {
     marketplacePath: options.marketplacePath ?? CORE_MARKETPLACE,
   };
   if (!fs.existsSync(path.join(resolved.sourceDir, 'package.json'))) {
-    throw new Error(`No extension at ${path.relative(REPO_ROOT, resolved.sourceDir)}`);
+    throw new Error(`No extension at ${path.relative(REPO_ROOT, resolved.sourceDir)}/`);
   }
   assertExtensionSource(resolved);
 

@@ -45,7 +45,7 @@ done
 
 From a client that can spawn subagents — these benchmarks were run under Claude Code, and this is what `skill-creator` does on your behalf:
 
-- **With-skill run** for each of the three evals: spawn a `general-purpose` subagent, tell it to read `plugin/skills/formio-angular/formio-angular-resources/SKILL.md`, hand it the eval prompt from `evals.json`, instruct it to write output files under `$OUT/eval-N-<name>/with_skill/outputs/workspace/` and the Phase A plan as `outputs/phase-a-plan.md`. Override any `/tmp/*` paths in the prompt — they're literal in `evals.json` so humans can read them, but your run re-targets them to the iteration directory.
+- **With-skill run** for each of the three evals: spawn a `general-purpose` subagent, tell it to read `plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md`, hand it the eval prompt from `evals.json`, instruct it to write output files under `$OUT/eval-N-<name>/with_skill/outputs/workspace/` and the Phase A plan as `outputs/phase-a-plan.md`. Override any `/tmp/*` paths in the prompt — they're literal in `evals.json` so humans can read them, but your run re-targets them to the iteration directory.
 - **Baseline run** for each eval: same prompt but tell the subagent **not** to consult `.claude/skills/`. Targets `without_skill/outputs/workspace/`.
 
 All six run in parallel. Each completion notification carries `total_tokens` and `duration_ms`; save those to `$OUT/<eval>/<config>/timing.json` as the runs finish:

@@ -10,10 +10,10 @@ import { describe, expect, it } from 'vitest';
 import { allSkills } from './helpers.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skills = join(repoRoot, 'plugin/skills');
+const skills = join(repoRoot, 'plugins/formio-ai/skills');
 const read = (path: string): string => readFileSync(join(skills, path), 'utf8');
 const description = (path: string): string => {
-  const skill = allSkills().find((entry) => entry.path === `plugin/skills/${path}`);
+  const skill = allSkills().find((entry) => entry.path === `plugins/formio-ai/skills/${path}`);
   if (!skill) throw new Error(`no skill at ${path}`);
   return skill.description;
 };

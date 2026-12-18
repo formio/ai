@@ -25,7 +25,7 @@ The `formio-actions` `SKILL.md` frontmatter `description` SHALL keep its trigger
 
 ### Requirement: formio-actions documents no Reset Password action
 
-`plugin/skills/formio-actions/SKILL.md` and `references/action-types.md` SHALL NOT document the Reset Password action — no `resetpass` row, settings table, JSON example, or `{{ resetlink }}` variable. `SKILL.md` SHALL state that password reset is built from the Email action's `[[token(...)]]` macro and Self Access, linking to `formio-auth`'s `references/email-auth.md` → "Password reset".
+`plugins/formio-ai/skills/formio-actions/SKILL.md` and `references/action-types.md` SHALL NOT document the Reset Password action — no `resetpass` row, settings table, JSON example, or `{{ resetlink }}` variable. `SKILL.md` SHALL state that password reset is built from the Email action's `[[token(...)]]` macro and Self Access, linking to `formio-auth`'s `references/email-auth.md` → "Password reset".
 
 #### Scenario: No resetpass documentation
 

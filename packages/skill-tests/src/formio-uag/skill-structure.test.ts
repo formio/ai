@@ -1,5 +1,5 @@
 // Structural tests for the `formio-uag` skill, which ships in the UAG extension
-// (extensions/uag/skills/formio-uag/), not the core library.
+// (plugins/formio-ai-uag/skills/formio-uag/), not the core library.
 // These assert the authoring contract from the `formio-uag-skill` spec: the
 // reference layout, the three-clause description, the facts an agent must not
 // get wrong when it makes forms agent-ready (every custom property the UAG
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { skillsRoot } from '../source-facts/skill-text.js';
 import { descriptionOf, repoRoot } from '../skill-descriptions/helpers.js';
 
-const skillDir = join(repoRoot, 'extensions/uag/skills/formio-uag');
+const skillDir = join(repoRoot, 'plugins/formio-ai-uag/skills/formio-uag');
 const skillMdPath = join(skillDir, 'SKILL.md');
 const referencesDir = join(skillDir, 'references');
 

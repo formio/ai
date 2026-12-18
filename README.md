@@ -167,11 +167,11 @@ Orchestration skills are special skills that serve as the **entry point** for mo
 
 ### Extensions
 
-Some Form.io capabilities ship as an **extension**: a plugin of its own, installed beside this library, so a project that never uses one does not carry its skill. An extension uses this library's MCP server and core skills, so it needs the library installed too; the Claude Code plugin installs it for you. [`extensions/README.md`](./extensions/README.md) explains how extensions work, with diagrams of the plugin's structure and of how skills load on demand.
+Some Form.io capabilities ship as an **extension**: a plugin of its own, installed beside this library, so a project that never uses one does not carry its skill. An extension uses this library's MCP server and core skills, so it needs the library installed too; the Claude Code plugin installs it for you. [`plugins/README.md`](./plugins/README.md) explains how extensions work, with diagrams of the plugin's structure and of how skills load on demand.
 
 | Extension | Skill | What it does | Install |
 | --- | --- | --- | --- |
-| [Universal Agent Gateway (UAG)](./extensions/uag/) | `formio-uag` | Makes forms agent-ready with the Form.io UAG 2.0 — designs tasks and their `uag*` properties, deploys the UAG and its model engines, and wires applications to it: conversation forms over MCP, the chat widget, Agentic Formflow (the Agent API and `@formio/uag-js`), and agentic workflows with the "Agent: Run task" action. | Claude Code: `/plugin install formio-ai-uag@formio`. Any skills-capable agent: `npx skills add formio/uag`. |
+| [Universal Agent Gateway (UAG)](./plugins/formio-ai-uag/) | `formio-uag` | Makes forms agent-ready with the Form.io UAG 2.0 — designs tasks and their `uag*` properties, deploys the UAG and its model engines, and wires applications to it: conversation forms over MCP, the chat widget, Agentic Formflow (the Agent API and `@formio/uag-js`), and agentic workflows with the "Agent: Run task" action. | Claude Code: `/plugin install formio-ai-uag@formio`. Any skills-capable agent: `npx skills add formio/uag`. |
 
 > **Many skills installed?** Claude Code lists every installed skill's description within a budget of 1% of the model's context window (about 8,000 characters on a 200k-token model) and, over it, keeps only the names of the skills you use least, so it is less likely to choose them on its own. This library keeps its descriptions under 7,200 characters combined, which leaves room in that listing for an extension or two, but every other skill and plugin you have installed shares the same budget. If Form.io requests stop reaching the right skill, check the Skills row in `/context`, and raise the budget with the `skillListingBudgetFraction` setting (for example `0.02`) or the `SLASH_COMMAND_TOOL_CHAR_BUDGET` environment variable.
 
@@ -216,9 +216,9 @@ Embed an existing form or wizard within any HTML-based application using the `fo
 
 Put AI agents in front of your forms with the [Form.io Universal Agent Gateway (UAG)](https://github.com/formio/uag) using the `formio-uag` skill, from the [UAG extension](#extensions) (`/plugin install formio-ai-uag@formio`, or `npx skills add formio/uag`). The agent tags and configures your forms for agents, designs their tasks, deploys the UAG and its model engines, and wires your application to it: conversation forms over MCP, a chat widget, forms that fill themselves in from a description, and agents that work on every submission. Each prompt below builds one of the [live demos](https://ai.form.io/examples) on the UAG's site, the UAG's own documentation is at [ai.form.io/developers](https://ai.form.io/developers), and [ai.form.io/developers/agentic-coding](https://ai.form.io/developers/agentic-coding) walks through building with this plugin.
 
-- [A claim wizard that fills itself in](./extensions/uag/examples/claim-formflow.md) — Agent Input decides the wizard's pages and prefills them; the server re-decides before the save. [Live demo](https://ai.form.io/examples/formflow)
-- [Two agents that review every application](./extensions/uag/examples/admissions-workflow.md) — chained "Agent: Run task" actions with an agent role and owned fields. [Live demo](https://ai.form.io/examples/workflow)
-- [A chat that files service requests](./extensions/uag/examples/service-chat.md) — the chat widget on a public form, on Form.io Open Source with no license. [Live demo](https://ai.form.io/examples/conversation)
+- [A claim wizard that fills itself in](./plugins/formio-ai-uag/examples/claim-formflow.md) — Agent Input decides the wizard's pages and prefills them; the server re-decides before the save. [Live demo](https://ai.form.io/examples/formflow)
+- [Two agents that review every application](./plugins/formio-ai-uag/examples/admissions-workflow.md) — chained "Agent: Run task" actions with an agent role and owned fields. [Live demo](https://ai.form.io/examples/workflow)
+- [A chat that files service requests](./plugins/formio-ai-uag/examples/service-chat.md) — the chat widget on a public form, on Form.io Open Source with no license. [Live demo](https://ai.form.io/examples/conversation)
 
 ### Work the REST API via prompt
 
@@ -387,7 +387,7 @@ The probe runs lazily — only when the local auth page is actually served.
 
 ## Contributing
 
-This is a pnpm + Turborepo monorepo: the `@formio/mcp` MCP server (`packages/mcp-server/`), the `@formio/ai` agent plugin (`plugin/`, bundling the server + skill library), and the skill test suite (`packages/skill-tests/`). Setup, conventions, skill-authoring guidelines, and the release flow are in [CONTRIBUTING.md](./CONTRIBUTING.md). How the skills and the MCP server fit together at runtime is in [PROCESS.md](./PROCESS.md). Security reports: [SECURITY.md](./SECURITY.md).
+This is a pnpm + Turborepo monorepo: the `@formio/mcp` MCP server (`packages/mcp-server/`), the `@formio/ai` agent plugin (`plugins/formio-ai/`, bundling the server + skill library), and the skill test suite (`packages/skill-tests/`). Setup, conventions, skill-authoring guidelines, and the release flow are in [CONTRIBUTING.md](./CONTRIBUTING.md). How the skills and the MCP server fit together at runtime is in [PROCESS.md](./PROCESS.md). Security reports: [SECURITY.md](./SECURITY.md).
 
 ## License
 

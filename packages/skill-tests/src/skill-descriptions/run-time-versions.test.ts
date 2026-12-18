@@ -9,7 +9,10 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const skills = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../plugin/skills');
+const skills = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../../../plugins/formio-ai/skills'
+);
 const read = (path: string): string => readFileSync(join(skills, path), 'utf8');
 
 function markdownUnder(dir: string): string[] {

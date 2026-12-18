@@ -1,8 +1,10 @@
 // What the release tooling knows about extensions, in one place.
 //
-// An extension is a directory under extensions/ holding a package.json: the
-// npm package `@formio/ai-<name>`, published from its built tree, and the plugin
-// `formio-ai-<name>` declared by three client manifests. The core marketplace
+// An extension is a directory plugins/formio-ai-<name>/ holding a package.json:
+// the npm package `@formio/ai-<name>`, published from its built tree, and the
+// plugin `formio-ai-<name>` declared by three client manifests. `<name>` — the
+// short name `pnpm build:extension` and `pnpm sync:extension` take — is the
+// directory name without its `formio-ai-` prefix. The core marketplace
 // lists it with an `npm` source pinned to that package's version, and the
 // package's `formioExtension.installRepository` names the public repository its
 // published tree is synced to.
@@ -13,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 export const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
-export const EXTENSIONS_ROOT = path.join(REPO_ROOT, 'extensions');
+export const PLUGINS_ROOT = path.join(REPO_ROOT, 'plugins');
+const EXTENSION_DIRECTORY_PREFIX = 'formio-ai-';
 export const CORE_MARKETPLACE = path.join(REPO_ROOT, '.claude-plugin/marketplace.json');
 
 /** The three client manifests, relative to a plugin directory. */
@@ -33,17 +36,22 @@ export function readJson<T = Record<string, unknown>>(file: string): T {
   return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
 }
 
-/** Every extension directory name, sorted. */
-export function extensionNames(root: string = EXTENSIONS_ROOT): string[] {
+/** Every extension's short name (`uag`), sorted. */
+export function extensionNames(root: string = PLUGINS_ROOT): string[] {
   if (!fs.existsSync(root)) return [];
   return fs
     .readdirSync(root)
-    .filter((name) => fs.existsSync(path.join(root, name, 'package.json')))
+    .filter(
+      (dir) =>
+        dir.startsWith(EXTENSION_DIRECTORY_PREFIX) &&
+        fs.existsSync(path.join(root, dir, 'package.json'))
+    )
+    .map((dir) => dir.slice(EXTENSION_DIRECTORY_PREFIX.length))
     .sort();
 }
 
 export function extensionDir(name: string): string {
-  return path.join(EXTENSIONS_ROOT, name);
+  return path.join(PLUGINS_ROOT, `${EXTENSION_DIRECTORY_PREFIX}${name}`);
 }
 
 export function extensionPackage(sourceDir: string): ExtensionPackage {

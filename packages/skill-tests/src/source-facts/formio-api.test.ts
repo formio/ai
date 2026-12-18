@@ -164,7 +164,10 @@ describe('the revision tools as they behave', () => {
   });
 
   it('form-builder makes no schema-validation claim for form_create', () => {
-    const save = readFileSync(join(repoRoot, 'plugin/skills/formio-form-builder/SAVE.md'), 'utf8');
+    const save = readFileSync(
+      join(repoRoot, 'plugins/formio-ai/skills/formio-form-builder/SAVE.md'),
+      'utf8'
+    );
 
     expect(save).not.toMatch(/validates against the `formio-schema` conventions/);
     expect(save).toMatch(/checks only the top-level shape/);
@@ -191,7 +194,10 @@ describe('hand-sent setup requests on runtime pages', () => {
 
 describe('form_create shape check', () => {
   it('SAVE.md names every field the tool checks', () => {
-    const save = readFileSync(join(repoRoot, 'plugin/skills/formio-form-builder/SAVE.md'), 'utf8');
+    const save = readFileSync(
+      join(repoRoot, 'plugins/formio-ai/skills/formio-form-builder/SAVE.md'),
+      'utf8'
+    );
     expect(save).toMatch(/`tags`/);
   });
 });

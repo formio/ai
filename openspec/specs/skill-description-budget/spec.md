@@ -6,13 +6,13 @@ Defines the character budget every top-level skill description must fit, the rul
 
 ### Requirement: Every top-level skill description fits the 1,024-character budget
 
-Every direct-child skill of the library — each `plugin/skills/*/SKILL.md` — SHALL have a frontmatter `description` whose whitespace-normalized length (whitespace runs collapsed to single spaces) is at most 1,024 characters. Rationale: the agent's skill listing truncates long descriptions (observed at ~1,535 characters), and the library's `Not for:` routing clauses sit last — the budget guarantees they are always visible. The same 1,024-character limit is the Agent Skills specification's hard maximum.
+Every direct-child skill of the library — each `plugins/formio-ai/skills/*/SKILL.md` — SHALL have a frontmatter `description` whose whitespace-normalized length (whitespace runs collapsed to single spaces) is at most 1,024 characters. Rationale: the agent's skill listing truncates long descriptions (observed at ~1,535 characters), and the library's `Not for:` routing clauses sit last — the budget guarantees they are always visible. The same 1,024-character limit is the Agent Skills specification's hard maximum.
 
-Nested sub-skill files (e.g., `plugin/skills/formio-angular/formio-angular-resources/SKILL.md`) are no longer exempt from the limit; they are covered by the library-wide `agent-skills-conformance` suite, which applies the same 1,024-character rule to every `SKILL.md` recursively. Non-Claude clients discover nested skills by recursive directory scan, so an over-budget nested description is a specification violation there rather than a harmless file loaded by path.
+Nested sub-skill files (e.g., `plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md`) are no longer exempt from the limit; they are covered by the library-wide `agent-skills-conformance` suite, which applies the same 1,024-character rule to every `SKILL.md` recursively. Non-Claude clients discover nested skills by recursive directory scan, so an over-budget nested description is a specification violation there rather than a harmless file loaded by path.
 
 #### Scenario: All bundled descriptions under budget
 
-- **WHEN** every `plugin/skills/*/SKILL.md` frontmatter is parsed
+- **WHEN** every `plugins/formio-ai/skills/*/SKILL.md` frontmatter is parsed
 - **THEN** each `description`, whitespace-normalized, is ≤ 1,024 characters
 
 #### Scenario: A new skill over budget fails the suite
@@ -22,7 +22,7 @@ Nested sub-skill files (e.g., `plugin/skills/formio-angular/formio-angular-resou
 
 #### Scenario: Nested sub-skill descriptions are also bounded
 
-- **WHEN** `plugin/skills/formio-angular/formio-angular-resources/SKILL.md` is parsed
+- **WHEN** `plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md` is parsed
 - **THEN** its `description`, whitespace-normalized, is ≤ 1,024 characters
 
 ### Requirement: Descriptions carry routing content only — no body content
@@ -31,7 +31,7 @@ Each top-level skill description SHALL consist of: a capability statement (one t
 
 #### Scenario: Not for clause present on every skill
 
-- **WHEN** every `plugin/skills/*/SKILL.md` frontmatter is parsed
+- **WHEN** every `plugins/formio-ai/skills/*/SKILL.md` frontmatter is parsed
 - **THEN** each `description` contains the substring `Not for`
 
 #### Scenario: No flow narration in descriptions
@@ -41,7 +41,7 @@ Each top-level skill description SHALL consist of: a capability statement (one t
 
 ### Requirement: A structural test suite enforces the budget library-wide
 
-The repository SHALL contain a test suite under `packages/skill-tests/src/skill-descriptions/` that scans every top-level `plugin/skills/*/SKILL.md`, asserts the budget and the `Not for:` presence, and locks the resolved trigger collisions in place (collision guards for the planner/application, form/form-builder, schema bare-noun, and actions/auth boundaries, each asserting backtick-delimited names where the two names could be confused — `formio-form` vs `formio-form-builder` in particular).
+The repository SHALL contain a test suite under `packages/skill-tests/src/skill-descriptions/` that scans every top-level `plugins/formio-ai/skills/*/SKILL.md`, asserts the budget and the `Not for:` presence, and locks the resolved trigger collisions in place (collision guards for the planner/application, form/form-builder, schema bare-noun, and actions/auth boundaries, each asserting backtick-delimited names where the two names could be confused — `formio-form` vs `formio-form-builder` in particular).
 
 The suite's skill enumeration helper SHALL expose both scopes: the top-level set used by the routing and collision assertions, and a recursive set covering every `SKILL.md` in the library, used by the budget assertion and by the `agent-skills-conformance` suite. Neither scope SHALL be derived by listing directories that happen to be one level deep only.
 
@@ -54,12 +54,12 @@ The suite's skill enumeration helper SHALL expose both scopes: the top-level set
 #### Scenario: Recursive enumeration finds nested skills
 
 - **WHEN** the enumeration helper's recursive scope is evaluated
-- **THEN** it includes `plugin/skills/formio-angular/formio-angular-resources/SKILL.md`
-- **AND** it includes every top-level `plugin/skills/*/SKILL.md`
+- **THEN** it includes `plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md`
+- **AND** it includes every top-level `plugins/formio-ai/skills/*/SKILL.md`
 
 ### Requirement: The top-level descriptions fit a combined budget
 
-The combined whitespace-normalized length of every top-level `plugin/skills/*/SKILL.md` `description` SHALL be at most `LIBRARY_LISTING_BUDGET` (7,200 characters). Rationale: Claude Code lists every installed skill's description within one budget of 1% of the context window (about 8,000 characters on a 200k-token model) and drops the least-used skills' descriptions beyond it; at 7,200 the core install leaves room in that budget for skill names and some other installed skills, where 9,600 exceeded it on its own.
+The combined whitespace-normalized length of every top-level `plugins/formio-ai/skills/*/SKILL.md` `description` SHALL be at most `LIBRARY_LISTING_BUDGET` (7,200 characters). Rationale: Claude Code lists every installed skill's description within one budget of 1% of the context window (about 8,000 characters on a 200k-token model) and drops the least-used skills' descriptions beyond it; at 7,200 the core install leaves room in that budget for skill names and some other installed skills, where 9,600 exceeded it on its own.
 
 #### Scenario: A new skill grows the total past the budget
 
@@ -68,7 +68,7 @@ The combined whitespace-normalized length of every top-level `plugin/skills/*/SK
 
 ### Requirement: Extension descriptions meet the per-skill rules
 
-Every `SKILL.md` under `extensions/*/skills/` SHALL meet the same per-skill description rules as a core skill: at most 1,024 characters whitespace-normalized, a `Not for:` clause, and no shell command, URL or numbered phase narration. Extension descriptions SHALL NOT count toward `LIBRARY_LISTING_BUDGET`, which measures the core install.
+Every `SKILL.md` under `plugins/formio-ai-*/skills/` SHALL meet the same per-skill description rules as a core skill: at most 1,024 characters whitespace-normalized, a `Not for:` clause, and no shell command, URL or numbered phase narration. Extension descriptions SHALL NOT count toward `LIBRARY_LISTING_BUDGET`, which measures the core install.
 
 #### Scenario: An over-budget extension description
 
@@ -78,7 +78,7 @@ Every `SKILL.md` under `extensions/*/skills/` SHALL meet the same per-skill desc
 #### Scenario: Core total excludes extensions
 
 - **WHEN** the combined budget is computed
-- **THEN** it sums only `plugin/skills/*/SKILL.md` descriptions
+- **THEN** it sums only `plugins/formio-ai/skills/*/SKILL.md` descriptions
 
 ### Requirement: The catalog pays for each extension it routes
 

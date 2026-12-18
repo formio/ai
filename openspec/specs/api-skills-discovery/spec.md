@@ -6,11 +6,11 @@ Defines the router skill as the single discovery surface for the Form.io API lib
 
 ### Requirement: Router skill is the sole discovery surface
 
-Claude Code's skill loader SHALL discover exactly one Form.io API skill: `plugin/skills/formio-api/SKILL.md`. Reference files under `plugin/skills/formio-api/references/` are NOT standalone skills — they have no frontmatter and are not independently activatable. They are read from the router skill's body via Markdown links.
+Claude Code's skill loader SHALL discover exactly one Form.io API skill: `plugins/formio-ai/skills/formio-api/SKILL.md`. Reference files under `plugins/formio-ai/skills/formio-api/references/` are NOT standalone skills — they have no frontmatter and are not independently activatable. They are read from the router skill's body via Markdown links.
 
 #### Scenario: Router skill is loaded on plugin startup
 
-- **WHEN** the plugin's skill loader scans `plugin/skills/`
+- **WHEN** the plugin's skill loader scans `plugins/formio-ai/skills/`
 - **THEN** it SHALL register a single Form.io API skill whose `name` is `formio-api`
 - **AND** it SHALL NOT register any skill for the files under `formio-api/references/`
 
@@ -20,7 +20,7 @@ The router `SKILL.md` body SHALL contain a Markdown link to every file listed in
 
 #### Scenario: Router links to all required references
 
-- **WHEN** `plugin/skills/formio-api/SKILL.md` is parsed
+- **WHEN** `plugins/formio-ai/skills/formio-api/SKILL.md` is parsed
 - **THEN** for every group in `REQUIRED_REFERENCE_GROUPS`, the body SHALL contain a link matching `](./references/<group>.md)` or `](references/<group>.md)`
 
 #### Scenario: Broken router link fails validation

@@ -161,7 +161,7 @@ describe('a change to published content has a release', () => {
     const dir = changesetDir({ 'a.md': serverPatch });
 
     try {
-      const { stdout, status } = coverage(['plugin/skills/formio-api/SKILL.md'], dir);
+      const { stdout, status } = coverage(['plugins/formio-ai/skills/formio-api/SKILL.md'], dir);
 
       expect(status).not.toBe(0);
       expect(stdout).toContain(PLUGIN_PACKAGE);
@@ -175,7 +175,7 @@ describe('a change to published content has a release', () => {
 
     try {
       const { status } = coverage(
-        ['packages/mcp-server/src/auth.ts', 'plugin/skills/formio-api/SKILL.md'],
+        ['packages/mcp-server/src/auth.ts', 'plugins/formio-ai/skills/formio-api/SKILL.md'],
         dir
       );
 
@@ -194,7 +194,7 @@ describe('a change to published content has a release', () => {
       const { status } = coverage(
         [
           'packages/mcp-server/src/__tests__/plugin-manifests.test.ts',
-          'plugin/CHANGELOG.md',
+          'plugins/formio-ai/CHANGELOG.md',
           'packages/skill-tests/src/skill-descriptions/helpers.ts',
         ],
         dir
@@ -274,9 +274,9 @@ describe('a change to published content has a release', () => {
         const { stdout, status } = coverage(
           [
             'packages/mcp-server/package.json',
-            'plugin/package.json',
-            'plugin/mcp.json',
-            'plugin/skills/formio-api/SKILL.md',
+            'plugins/formio-ai/package.json',
+            'plugins/formio-ai/mcp.json',
+            'plugins/formio-ai/skills/formio-api/SKILL.md',
           ],
           dir,
           `--head=${head}`
@@ -297,7 +297,7 @@ describe('a change to published content has a release', () => {
     const dir = changesetDir({});
 
     try {
-      const { status } = coverage(['plugin/mcp.json'], dir, '--head=fix/a-thing');
+      const { status } = coverage(['plugins/formio-ai/mcp.json'], dir, '--head=fix/a-thing');
 
       expect(status).not.toBe(0);
     } finally {

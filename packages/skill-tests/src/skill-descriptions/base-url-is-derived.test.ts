@@ -20,7 +20,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 // Every document that tells somebody what to put in an environment block.
 const INSTALL_DOCS = [
   'README.md',
-  'plugin/README.md',
+  'plugins/formio-ai/README.md',
   'packages/mcp-server/README.md',
   'llms-install.md',
 ];
@@ -88,7 +88,7 @@ describe('what an install document says a missing project means', () => {
 // one shape that distinguishes them was never stated on the path that needs it.
 describe('the canonical derivation rule', () => {
   const canonical = () =>
-    skillDocument('plugin/skills/formio-mcp-setup/references/project-urls.md');
+    skillDocument('plugins/formio-ai/skills/formio-mcp-setup/references/project-urls.md');
 
   it('states the parent-path rule, and names the origin only to rule it out', () => {
     const { body } = canonical();

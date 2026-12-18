@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { PACKAGE_ROOT } from './compile.js';
 import { type Example, extractExamples } from './extract.js';
 
-export const SKILLS_ROOT = join(PACKAGE_ROOT, '..', '..', 'plugin', 'skills');
+export const SKILLS_ROOT = join(PACKAGE_ROOT, '..', '..', 'plugins', 'formio-ai', 'skills');
 
 export const CHECKED_SKILLS = ['formio-sdk', 'formio-form', 'formio-react/formio-react-form'];
 

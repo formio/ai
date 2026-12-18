@@ -18,7 +18,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { UNGATED_SKILLS, allSkillDocuments, allSkills, repoRoot } from './helpers.js';
 
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
 // The handoff target carries no probe (it IS the fallback), and the planner calls
 // no MCP tool by design — it writes template.md / template.json locally and says
@@ -380,7 +380,7 @@ describe('the FormioAppConfig aliases are documented and gated', () => {
 
   const formioAppConfigDocs = () =>
     allMarkdown().filter((path) => {
-      const rel = relative(join(repoRoot, 'plugin/skills'), path);
+      const rel = relative(join(repoRoot, 'plugins/formio-ai/skills'), path);
       if (UNRELATED_APP_URL.includes(rel)) return false;
       return /appUrl|apiUrl/.test(read(path));
     });

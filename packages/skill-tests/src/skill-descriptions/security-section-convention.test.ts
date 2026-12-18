@@ -14,11 +14,11 @@ import { describe, expect, it } from 'vitest';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 const SKILLS_WITH_AN_EXECUTION_SURFACE = [
-  'plugin/skills/formio-sdk/SKILL.md',
-  'plugin/skills/formio-form/SKILL.md',
-  'plugin/skills/formio-react/formio-react-form/SKILL.md',
-  'plugin/skills/formio-angular/formio-angular-form/SKILL.md',
-  'extensions/uag/skills/formio-uag/SKILL.md',
+  'plugins/formio-ai/skills/formio-sdk/SKILL.md',
+  'plugins/formio-ai/skills/formio-form/SKILL.md',
+  'plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md',
+  'plugins/formio-ai/skills/formio-angular/formio-angular-form/SKILL.md',
+  'plugins/formio-ai-uag/skills/formio-uag/SKILL.md',
 ];
 
 describe('the Security-section convention', () => {

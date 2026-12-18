@@ -28,7 +28,7 @@ The core library covers what nearly every Form.io project needs: applications, f
 
 | Extension | Skill | Package | What it covers | Install |
 | --- | --- | --- | --- | --- |
-| [Universal Agent Gateway (UAG)](./uag/) | `formio-uag` | `@formio/ai-uag` | Agentic forms with the Form.io UAG 2.0: agent-ready forms, tasks and `uag*` properties, the chat widget, Agentic Formflow, "Agent: Run task" workflows, MCP clients on forms, and deploying the UAG and its engines | `npx skills add formio/uag`, or in Claude Code `/plugin install formio-ai-uag@formio` |
+| [Universal Agent Gateway (UAG)](./formio-ai-uag/) | `formio-uag` | `@formio/ai-uag` | Agentic forms with the Form.io UAG 2.0: agent-ready forms, tasks and `uag*` properties, the chat widget, Agentic Formflow, "Agent: Run task" workflows, MCP clients on forms, and deploying the UAG and its engines | `npx skills add formio/uag`, or in Claude Code `/plugin install formio-ai-uag@formio` |
 
 Planned: PDF, eSign+ and the Enterprise Form Builder.
 
@@ -173,7 +173,7 @@ Tests in `packages/skill-tests/src/` enforce each of these rules (paths below ar
 ## Inside an extension
 
 ```
-extensions/uag/
+plugins/formio-ai-uag/
 ├── package.json            npm @formio/ai-uag — version, files, publishConfig, installRepository
 ├── .claude-plugin/
 │   └── plugin.json         Claude Code manifest — name formio-ai-uag
@@ -198,7 +198,7 @@ Each extension is a workspace package, versioned by Changesets independently of 
 
 ```mermaid
 flowchart LR
-    Src["extensions/uag/<br/>in formio/ai"] --> CS["Changeset for<br/>@formio/ai-uag<br/><i>check:releases requires it</i>"]
+    Src["plugins/formio-ai-uag/<br/>in formio/ai"] --> CS["Changeset for<br/>@formio/ai-uag<br/><i>check:releases requires it</i>"]
     CS --> VP["Version Packages PR<br/>bumps package.json ·<br/><i>sync:versions</i> stamps the<br/>manifests and the marketplace pin"]
     VP --> Pub["Release workflow<br/><i>build:extension uag</i> →<br/>npm @formio/ai-uag"]
     Pub --> MP["<b>formio</b> marketplace<br/>npm source, pinned ·<br/>dependencies: formio-ai<br/><i>/plugin install formio-ai-uag@formio</i>"]
@@ -212,7 +212,7 @@ flowchart LR
 | --- | --- |
 | `pnpm build:extension <name>` | Builds `dist/extensions/<name>/`, the tree npm publishes. Fails on a missing manifest, a manifest version that disagrees with `package.json`, an `mcpServers` key, or a marketplace pin that has drifted. |
 | `pnpm sync:versions` | Writes each extension's version into its three manifests and into its pinned entry in `.claude-plugin/marketplace.json`. `--check` only reports. |
-| `pnpm check:releases` | Fails a pull request that changes `extensions/<name>/` without a changeset for `@formio/ai-<name>`. |
+| `pnpm check:releases` | Fails a pull request that changes `plugins/formio-ai-<name>/` without a changeset for `@formio/ai-<name>`. |
 | `pnpm sync:extension <name>` | Opens or updates the pull request on the install repository. `--checkout=<dir>` applies the files to a local directory instead, with no clone, commit or token. Without `EXTENSION_SYNC_TOKEN` it logs a warning and exits successfully. |
 
 Two install routes serve each extension, and the Skills CLI must never offer an extension from the core repository:
@@ -222,9 +222,9 @@ Two install routes serve each extension, and the Skills CLI must never offer an 
 
 ## Adding an extension
 
-1. **Create `extensions/<name>/`** with the layout above. In `package.json`, set the name `@formio/ai-<name>`, version `0.0.0`, the `files` list, `publishConfig.directory` `../../dist/extensions/<name>`, `prepublishOnly` `pnpm -w build:extension <name>`, and `formioExtension.installRepository` set to the public repository the Skills CLI installs from. Name all three manifests `formio-ai-<name>`. Then run `pnpm install`, which picks up the new workspace package.
+1. **Create `plugins/formio-ai-<name>/`** with the layout above. In `package.json`, set the name `@formio/ai-<name>`, version `0.0.0`, the `files` list, `publishConfig.directory` `../../dist/extensions/<name>`, `prepublishOnly` `pnpm -w build:extension <name>`, and `formioExtension.installRepository` set to the public repository the Skills CLI installs from. Name all three manifests `formio-ai-<name>`. Then run `pnpm install`, which picks up the new workspace package.
 2. **Write the skill** under `skills/`, with a three-clause description and the core-check paragraph directly before its preflight. If it documents an execution surface, add a `## Security` section written for that surface. Add a dev symlink at `.claude/skills/<skill>` so the skill is live in this repository.
-3. **Register it in the catalog.** Add a registry row to `plugin/skills/formio-extensions/SKILL.md`, and add one trigger group of at most 200 characters to its description. Then run the routing eval (`packages/skill-tests/evals/skill-routing/`) before and after the change, in the `core` profile and in the new `core+<name>` profile, which comes from the directory. Add prompts that expect the catalog under `core` and the extension's skill under `core+<name>`.
+3. **Register it in the catalog.** Add a registry row to `plugins/formio-ai/skills/formio-extensions/SKILL.md`, and add one trigger group of at most 200 characters to its description. Then run the routing eval (`packages/skill-tests/evals/skill-routing/`) before and after the change, in the `core` profile and in the new `core+<name>` profile, which comes from the directory. Add prompts that expect the catalog under `core` and the extension's skill under `core+<name>`.
 4. **List it in the `formio` marketplace.** Add a `formio-ai-<name>` entry with an `npm` source and `"dependencies": ["formio-ai"]`, then run `pnpm sync:versions` to write its pin.
 5. **Document it.** Add a row to [Available extensions](#available-extensions) here and to the Extensions table in the [root README](../README.md#extensions), and add a changeset for the first release.
 6. **Prepare the install repository.** Grant the `EXTENSION_SYNC_TOKEN` account contents and pull-request write access to it. Check that it holds no agent-skill directories the Skills CLI would also offer. A new npm package name may need its first publish done by hand before npm will let you configure a trusted publisher for it.

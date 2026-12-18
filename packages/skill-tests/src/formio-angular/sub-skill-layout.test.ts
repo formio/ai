@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const parentDir = join(repoRoot, 'plugin/skills/formio-angular');
+const parentDir = join(repoRoot, 'plugins/formio-ai/skills/formio-angular');
 const subSkillDir = join(parentDir, 'formio-angular-resources');
 const subSkillMd = join(subSkillDir, 'SKILL.md');
 const DESCRIPTION_BUDGET = 1024;
@@ -61,7 +61,7 @@ describe('formio-angular-resources directory layout', () => {
     expect(existsSync(join(subSkillDir, 'references')), 'references/ is missing').toBe(true);
   });
 
-  // The harness lives at packages/skill-tests/evals/formio-angular-resources/ instead: plugin/ is
+  // The harness lives at packages/skill-tests/evals/formio-angular-resources/ instead: plugins/formio-ai/ is
   // copied into a consumer's project, and a grader has no meaning there.
   // Location and contents are asserted by shipped-surface/eval-harness-location.
   it('ships no eval harness inside the skill', () => {
@@ -118,7 +118,7 @@ describe('formio-angular-resources description', () => {
 });
 
 describe('links to the sub-skill', () => {
-  const LIVE_DOCS = ['CLAUDE.md', 'README.md', 'plugin/README.md'];
+  const LIVE_DOCS = ['CLAUDE.md', 'README.md', 'plugins/formio-ai/README.md'];
 
   function markdownFilesUnder(dir: string): string[] {
     return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -132,7 +132,7 @@ describe('links to the sub-skill', () => {
 
   it('no live skill file or top-level doc points at formio-angular/resources/', () => {
     const files = [
-      ...markdownFilesUnder(join(repoRoot, 'plugin/skills')),
+      ...markdownFilesUnder(join(repoRoot, 'plugins/formio-ai/skills')),
       ...LIVE_DOCS.map((doc) => join(repoRoot, doc)),
     ];
 

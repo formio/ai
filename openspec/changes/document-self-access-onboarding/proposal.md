@@ -31,6 +31,6 @@ None.
 
 ## Impact
 
-- Skill prose under `plugin/skills/` for the three skills above.
+- Skill prose under `plugins/formio-ai/skills/` for the three skills above.
 - One new test file, `packages/skill-tests/src/source-facts/self-access.test.ts`, including a library-wide guard that no document asks for an `owner` value or generates code to send one.
 - No MCP server code changes.

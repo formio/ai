@@ -6,7 +6,7 @@ Measures which skill a request reaches. Run it before and after any change to a 
 
 | File | Purpose |
 | --- | --- |
-| `evals.json` | Trigger prompts. Each has an `id`, the `prompt`, an optional `context` describing the workspace, the `expected_skill` (a top-level skill under `plugin/skills/`, or `none`), optional `also_accept`, and optional `must_not`. |
+| `evals.json` | Trigger prompts. Each has an `id`, the `prompt`, an optional `context` describing the workspace, the `expected_skill` (a top-level skill under `plugins/formio-ai/skills/`, or `none`), optional `also_accept`, and optional `must_not`. |
 | `grade.py` | `descriptions` snapshots every registered skill's live description; the default subcommand grades the recorded choices. |
 | `README.md` | This file. |
 

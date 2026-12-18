@@ -7,17 +7,17 @@ TBD - created by archiving change separate-uag-extension. Update Purpose after a
 
 ### Requirement: Each extension is a self-contained plugin directory
 
-Every extension SHALL live at `extensions/<name>/` in this repository, where `<name>` is a short kebab-case product name (`uag`). The directory SHALL contain a `package.json` naming the npm package `@formio/ai-<name>`, a `.claude-plugin/plugin.json`, a `.cursor-plugin/plugin.json` with a `skills` path of `skills`, an Agent Plugins 1.0.0 `plugin.json`, a `README.md`, a `CHANGELOG.md`, a `skills/` directory whose immediate children are the extension's skills, and optionally an `examples/` directory of example prompts for that extension. The plugin `name` in all three manifests SHALL be `formio-ai-<name>`.
+Every extension SHALL live at `plugins/formio-ai-<name>/` in this repository, where `<name>` is a short kebab-case product name (`uag`). The directory SHALL contain a `package.json` naming the npm package `@formio/ai-<name>`, a `.claude-plugin/plugin.json`, a `.cursor-plugin/plugin.json` with a `skills` path of `skills`, an Agent Plugins 1.0.0 `plugin.json`, a `README.md`, a `CHANGELOG.md`, a `skills/` directory whose immediate children are the extension's skills, and optionally an `examples/` directory of example prompts for that extension. The plugin `name` in all three manifests SHALL be `formio-ai-<name>`.
 
 #### Scenario: The UAG extension layout
 
-- **WHEN** `extensions/uag/` is inspected
+- **WHEN** `plugins/formio-ai-uag/` is inspected
 - **THEN** it contains `package.json` with `name` `@formio/ai-uag`, the three manifests each naming `formio-ai-uag`, `README.md`, `CHANGELOG.md`, `skills/formio-uag/SKILL.md`, and `examples/` holding the UAG example prompts
 - **AND** the repository root's `examples/agents/` no longer holds them
 
 #### Scenario: Top-level entries are an allowlist
 
-- **WHEN** the immediate children of any `extensions/<name>/` are enumerated
+- **WHEN** the immediate children of any `plugins/formio-ai-<name>/` are enumerated
 - **THEN** every one is in the shipped-surface allowlist for extensions
 - **AND** no `evals` directory, `grade.py` or `evals.json` exists anywhere beneath it
 
@@ -27,9 +27,9 @@ No extension manifest SHALL declare an `mcpServers` entry, and no extension SHAL
 
 #### Scenario: No server in any extension manifest
 
-- **WHEN** every manifest under `extensions/*/` is parsed
+- **WHEN** every manifest under `plugins/formio-ai-*/` is parsed
 - **THEN** none has an `mcpServers` key
-- **AND** no `extensions/*/mcp.json` exists
+- **AND** no `plugins/formio-ai-*/mcp.json` exists
 
 ### Requirement: An extension checks for the core library before anything else it needs from it
 
@@ -55,22 +55,22 @@ The core-check paragraph SHALL be identical in every extension skill, enforced b
 
 ### Requirement: Extensions name core skills, never link to them
 
-Markdown under `extensions/*/skills/` SHALL refer to a core skill by its backticked name (`formio-form-builder`) and SHALL NOT contain a relative link that leaves the extension's own `skills/` directory. A plugin install puts the extension and the core library in separate directories, so a link such as `../formio-api/SKILL.md` resolves in this repository and in a skills-CLI install but not in a plugin install.
+Markdown under `plugins/formio-ai-*/skills/` SHALL refer to a core skill by its backticked name (`formio-form-builder`) and SHALL NOT contain a relative link that leaves the extension's own `skills/` directory. A plugin install puts the extension and the core library in separate directories, so a link such as `../formio-api/SKILL.md` resolves in this repository and in a skills-CLI install but not in a plugin install.
 
 #### Scenario: No link escapes the extension
 
-- **WHEN** every relative markdown link under `extensions/*/skills/` is resolved from its file
+- **WHEN** every relative markdown link under `plugins/formio-ai-*/skills/` is resolved from its file
 - **THEN** each target is inside the same extension's `skills/` directory and exists
 
 ### Requirement: Core skills name no extension skill
 
-No markdown under `plugin/skills/` other than `plugin/skills/formio-extensions/` SHALL contain the name of any skill shipped by an extension. Core skills hand an extension's domain to `formio-extensions`, which knows whether the extension is installed. A core skill that names an extension's skill sends the agent to a skill that may not exist.
+No markdown under `plugins/formio-ai/skills/` other than `plugins/formio-ai/skills/formio-extensions/` SHALL contain the name of any skill shipped by an extension. Core skills hand an extension's domain to `formio-extensions`, which knows whether the extension is installed. A core skill that names an extension's skill sends the agent to a skill that may not exist.
 
 Every contract an extension depends on SHALL be stated generically on the core side: `formio-form-builder`'s edit lane accepts a prepared change from another skill without naming which one, and `formio-application` and `formio-resource-planner` name no extension and no extension-specific action.
 
 #### Scenario: A core skill names an extension skill
 
-- **WHEN** any markdown under `plugin/skills/`, outside `formio-extensions/`, contains `formio-uag`
+- **WHEN** any markdown under `plugins/formio-ai/skills/`, outside `formio-extensions/`, contains `formio-uag`
 - **THEN** the core-names-no-extension suite fails, naming the file
 
 #### Scenario: The orchestrator stays unaware
@@ -80,7 +80,7 @@ Every contract an extension depends on SHALL be stated generically on the core s
 
 ### Requirement: Library-wide validation covers every extension
 
-The skill-test helpers SHALL expose an extensions scope enumerating every `extensions/*/skills/**/SKILL.md` and every markdown file beneath them. Every suite that validates the library as a whole — per-skill description budget and `Not for:` clause, Agent Skills conformance, URL terminology, Security-section convention, shared-prose identity and similarity, cross-reference integrity, agent-neutral prose, portable questions, build-time versus run-time rules, retired tool surface, and the MCP server's skill tool-reference scan — SHALL run over core and extension skills alike. The combined core listing budget SHALL remain measured over core skills only.
+The skill-test helpers SHALL expose an extensions scope enumerating every `plugins/formio-ai-*/skills/**/SKILL.md` and every markdown file beneath them. Every suite that validates the library as a whole — per-skill description budget and `Not for:` clause, Agent Skills conformance, URL terminology, Security-section convention, shared-prose identity and similarity, cross-reference integrity, agent-neutral prose, portable questions, build-time versus run-time rules, retired tool surface, and the MCP server's skill tool-reference scan — SHALL run over core and extension skills alike. The combined core listing budget SHALL remain measured over core skills only.
 
 #### Scenario: A rule broken in an extension fails the suite
 
@@ -90,7 +90,7 @@ The skill-test helpers SHALL expose an extensions scope enumerating every `exten
 #### Scenario: Enumeration finds extension skills
 
 - **WHEN** the extensions scope is evaluated
-- **THEN** it includes `extensions/uag/skills/formio-uag/SKILL.md`
+- **THEN** it includes `plugins/formio-ai-uag/skills/formio-uag/SKILL.md`
 - **AND** the core top-level scope does not
 
 ### Requirement: Core orchestrators send an extension's part of a request to the catalog

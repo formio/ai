@@ -1,6 +1,6 @@
 // @ts-nocheck — see utils-evaluator.test.ts for rationale.
 // Mirrors every example in
-// `plugin/skills/formio-sdk/references/utils-conditions.md`.
+// `plugins/formio-ai/skills/formio-sdk/references/utils-conditions.md`.
 
 import { describe, expect, it } from 'vitest';
 import { Utils } from '@formio/js/utils';

@@ -16,17 +16,16 @@ import { connectTools, TEST_CONFIG } from './test-helpers.js';
 import { referenceProblems, type ToolSchemas } from './skill-tool-references.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const extensionsRoot = join(repoRoot, 'extensions');
+const pluginsRoot = join(repoRoot, 'plugins');
 
 // The core library's skills and every extension's: an extension's skills call the
 // same server's tools.
 function skillsRoots(): string[] {
-  const extensionRoots = existsSync(extensionsRoot)
-    ? readdirSync(extensionsRoot)
-        .map((name) => join(extensionsRoot, name, 'skills'))
-        .filter((root) => existsSync(root))
-    : [];
-  return [join(repoRoot, 'plugin', 'skills'), ...extensionRoots];
+  const extensionRoots = readdirSync(pluginsRoot)
+    .filter((dir) => dir.startsWith('formio-ai-'))
+    .map((dir) => join(pluginsRoot, dir, 'skills'))
+    .filter((root) => existsSync(root));
+  return [join(pluginsRoot, 'formio-ai', 'skills'), ...extensionRoots];
 }
 
 function markdownFiles(dir: string): string[] {

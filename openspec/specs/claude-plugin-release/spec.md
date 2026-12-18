@@ -59,7 +59,7 @@ The `plugin-changeset` job SHALL declare `permissions: { contents: write, pull-r
 
 ### Requirement: Release publishes the multi-client plugin tree
 
-The release workflow SHALL publish `dist/plugin/` — including `plugin.json`, `mcp.json`, and `.cursor-plugin/plugin.json` alongside the existing `.claude-plugin/` manifest and `skills/` tree — as the `@formio/ai` npm package. `plugin/package.json` `files` SHALL list every manifest so none is omitted from the tarball.
+The release workflow SHALL publish `dist/plugin/` — including `plugin.json`, `mcp.json`, and `.cursor-plugin/plugin.json` alongside the existing `.claude-plugin/` manifest and `skills/` tree — as the `@formio/ai` npm package. `plugins/formio-ai/package.json` `files` SHALL list every manifest so none is omitted from the tarball.
 
 A manifest present in the repository but absent from the published package installs cleanly from git and breaks from npm, which is the failure mode this requirement exists to prevent.
 
@@ -70,7 +70,7 @@ A manifest present in the repository but absent from the published package insta
 
 #### Scenario: Files list covers the new manifests
 
-- **WHEN** `plugin/package.json` `files` is inspected
+- **WHEN** `plugins/formio-ai/package.json` `files` is inspected
 - **THEN** it includes entries covering `plugin.json`, `mcp.json`, and `.cursor-plugin`
 
 ### Requirement: Review-gated submissions are never automated

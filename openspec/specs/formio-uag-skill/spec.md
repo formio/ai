@@ -7,17 +7,17 @@ TBD - created by archiving change add-formio-uag-skill. Update Purpose after arc
 
 ### Requirement: formio-uag skill exists with a router and ten references
 
-The UAG extension SHALL contain `extensions/uag/skills/formio-uag/SKILL.md` with frontmatter `name: formio-uag`, and a `references/` directory holding exactly `patterns-and-licensing.md`, `tasks.md`, `form-properties.md`, `workflows.md`, `agent-api.md`, `uag-js.md`, `chat-widget.md`, `mcp-clients.md`, `ai-document.md`, `deployment.md` and `troubleshooting.md`, none with frontmatter, each linked from `SKILL.md`. No `plugin/skills/formio-uag/` SHALL exist. The description SHALL follow the three-clause template, and its `Not for:` clause SHALL name `formio-form-builder`, `formio-form`, `formio-application`, `formio-actions`, `formio-auth` and `formio-mcp-setup`. Every mention of a core skill SHALL be its backticked name, never a relative link.
+The UAG extension SHALL contain `plugins/formio-ai-uag/skills/formio-uag/SKILL.md` with frontmatter `name: formio-uag`, and a `references/` directory holding exactly `patterns-and-licensing.md`, `tasks.md`, `form-properties.md`, `workflows.md`, `agent-api.md`, `uag-js.md`, `chat-widget.md`, `mcp-clients.md`, `ai-document.md`, `deployment.md` and `troubleshooting.md`, none with frontmatter, each linked from `SKILL.md`. No `plugins/formio-ai/skills/formio-uag/` SHALL exist. The description SHALL follow the three-clause template, and its `Not for:` clause SHALL name `formio-form-builder`, `formio-form`, `formio-application`, `formio-actions`, `formio-auth` and `formio-mcp-setup`. Every mention of a core skill SHALL be its backticked name, never a relative link.
 
 #### Scenario: Layout
 
 - **WHEN** the skill directory is inspected
 - **THEN** `SKILL.md` and the eleven references exist, are non-empty, carry no frontmatter, and every reference is linked from `SKILL.md`
-- **AND** `plugin/skills/formio-uag/` does not exist
+- **AND** `plugins/formio-ai/skills/formio-uag/` does not exist
 
 #### Scenario: Core skills by name
 
-- **WHEN** every markdown file under `extensions/uag/skills/formio-uag/` is searched for a link into `../formio-`
+- **WHEN** every markdown file under `plugins/formio-ai-uag/skills/formio-uag/` is searched for a link into `../formio-`
 - **THEN** none is found
 
 ### Requirement: formio-uag documents every property the UAG reads

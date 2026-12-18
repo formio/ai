@@ -2,7 +2,7 @@
 // not be installed, so a core skill that names its skill can send the agent to a
 // skill that does not exist. Core skills hand an extension's subject to
 // `formio-extensions`, the one core skill that knows which extensions are
-// installed. The names checked are derived from extensions/, so a new extension is
+// installed. The names checked are derived from plugins/formio-ai-*/, so a new extension is
 // covered without editing this suite.
 
 import { describe, expect, it } from 'vitest';
@@ -12,8 +12,8 @@ const extensionSkillNames = extensionTopLevelSkills().map(({ name }) => name);
 
 const coreDocs = allSkillDocuments().filter(
   (doc) =>
-    doc.path.startsWith('plugin/skills/') &&
-    !doc.path.startsWith('plugin/skills/formio-extensions/')
+    doc.path.startsWith('plugins/formio-ai/skills/') &&
+    !doc.path.startsWith('plugins/formio-ai/skills/formio-extensions/')
 );
 
 describe('core skills name no extension skill', () => {
@@ -43,7 +43,7 @@ describe('core skills name no extension skill', () => {
 
   it('the planner does not name the catalog', () => {
     const offenders = coreDocs
-      .filter((doc) => doc.path.startsWith('plugin/skills/formio-resource-planner/'))
+      .filter((doc) => doc.path.startsWith('plugins/formio-ai/skills/formio-resource-planner/'))
       .filter((doc) => doc.body.includes('formio-extensions'))
       .map((doc) => doc.path);
     expect(offenders).toEqual([]);
@@ -52,7 +52,7 @@ describe('core skills name no extension skill', () => {
   it('formio-actions and formio-form hand extension work to the catalog', () => {
     for (const owner of ['formio-actions', 'formio-form']) {
       const skill = allSkillDocuments().find(
-        (doc) => doc.path === `plugin/skills/${owner}/SKILL.md`
+        (doc) => doc.path === `plugins/formio-ai/skills/${owner}/SKILL.md`
       );
       expect(skill?.body, owner).toMatch(/\(see `formio-extensions`\)/);
     }

@@ -284,8 +284,10 @@ jobs:
           RELEASE_RESULT: ${{ needs.plugin-changeset.result }}
         run: |
           set -euo pipefail
-          for manifest in extensions/*/package.json; do
-            name=$(basename "$(dirname "$manifest")")
+          for manifest in plugins/formio-ai-*/package.json; do
+            # plugins/formio-ai-<name>/: the sync takes the short name.
+            dir=$(basename "$(dirname "$manifest")")
+            name=${dir#formio-ai-}
             package=$(jq -r .name "$manifest")
             version=$(jq -r .version "$manifest")
 

@@ -27,7 +27,7 @@ None.
 
 ## Impact
 
-- `plugin/skills/formio-actions/SKILL.md`, `plugin/skills/formio-actions/references/action-types.md`, `plugin/skills/formio-auth/SKILL.md`, `plugin/skills/formio-auth/references/email-auth.md`, `plugin/skills/formio-sdk/references/auth.md`, `plugin/skills/formio-sdk/references/setup.md`, `plugin/skills/formio-angular/AUTH.md`.
+- `plugins/formio-ai/skills/formio-actions/SKILL.md`, `plugins/formio-ai/skills/formio-actions/references/action-types.md`, `plugins/formio-ai/skills/formio-auth/SKILL.md`, `plugins/formio-ai/skills/formio-auth/references/email-auth.md`, `plugins/formio-ai/skills/formio-sdk/references/auth.md`, `plugins/formio-ai/skills/formio-sdk/references/setup.md`, `plugins/formio-ai/skills/formio-angular/AUTH.md`.
 - New tests in `packages/skill-tests/src/source-facts/`.
 - `packages/skill-tests/evals/skill-routing/evals.json`; the description snapshot fixture `descriptions-before-preflight.json` records the two description changes.
 - The MCP server still lists `resetpass` from `action_type_list` when the deployment offers it; nothing in the server changes.

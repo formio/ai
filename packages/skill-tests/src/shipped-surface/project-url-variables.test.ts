@@ -13,10 +13,14 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const read = (relative: string) => readFileSync(join(repoRoot, relative), 'utf8');
 
-const ENV_TABLES = ['README.md', 'packages/mcp-server/README.md', 'plugin/README.md'] as const;
+const ENV_TABLES = [
+  'README.md',
+  'packages/mcp-server/README.md',
+  'plugins/formio-ai/README.md',
+] as const;
 
 // The requirement is about the environment *table*, and prose elsewhere in these
-// documents names the variable too — plugin/README.md lists it among the
+// documents names the variable too — plugins/formio-ai/README.md lists it among the
 // install-time prompts. Match the table row rather than the first mention.
 function envTableRow(doc: string, variable: string): string {
   return (
@@ -62,7 +66,10 @@ describe('the environment tables describe one project variable', () => {
 // resolution source, so a global cannot override a committed formio.json or a
 // working-directory mapping. Both are captured per directory instead.
 describe('the CLI plugin manifests prompt for nothing', () => {
-  const CLI_MANIFESTS = ['plugin/.cursor-plugin/plugin.json', 'plugin/.claude-plugin/plugin.json'];
+  const CLI_MANIFESTS = [
+    'plugins/formio-ai/.cursor-plugin/plugin.json',
+    'plugins/formio-ai/.claude-plugin/plugin.json',
+  ];
 
   it('declares no install-time variables or user config', () => {
     for (const file of CLI_MANIFESTS) {
@@ -126,7 +133,11 @@ describe('the CLI plugin manifests prompt for nothing', () => {
 // FORMIO_BASE_URL from an install-time prompt. Only the desktop bundle does now,
 // and a skill that says otherwise sends an agent looking for a value nothing set.
 describe('no document claims the CLI manifests set the base URL', () => {
-  const DOCS = ['plugin/skills/formio-mcp-setup/SKILL.md', 'plugin/README.md', 'README.md'];
+  const DOCS = [
+    'plugins/formio-ai/skills/formio-mcp-setup/SKILL.md',
+    'plugins/formio-ai/README.md',
+    'README.md',
+  ];
 
   it('never says the plugin manifests set it from an install-time prompt', () => {
     for (const file of DOCS) {

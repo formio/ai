@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillDir = join(repoRoot, 'plugin/skills/formio-react');
+const skillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-react');
 
 const read = (file: string) => readFileSync(join(skillDir, file), 'utf8');
 

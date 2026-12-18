@@ -1,5 +1,5 @@
 // @ts-nocheck — loosely typed runtime instances; see rendering.test.ts.
-// Behavior tests for plugin/skills/formio-form/references/validation.md —
+// Behavior tests for plugins/formio-ai/skills/formio-form/references/validation.md —
 // the canonical `validate.json` contract: JSON Logic evaluating to `true`
 // means valid, evaluating to a string makes that string the error message.
 

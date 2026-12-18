@@ -1,5 +1,5 @@
 // Fixtures mirroring the examples shipped in
-// plugin/skills/formio-form/references/validation.md, conditionals.md,
+// plugins/formio-ai/skills/formio-form/references/validation.md, conditionals.md,
 // calculated-values.md, and field-logic.md — keep the two in sync.
 
 export const validationFormDefinition: Record<string, unknown> = {
