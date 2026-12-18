@@ -131,7 +131,7 @@ describe('the shipped skills library obeys it', () => {
     const docs = [
       'README.md',
       'plugins/formio-ai/README.md',
-      'packages/mcp-server/README.md',
+      'packages/mcp/README.md',
       'llms-install.md',
       'CONTRIBUTING.md',
     ].map(skillDocument);

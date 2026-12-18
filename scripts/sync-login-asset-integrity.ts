@@ -1,6 +1,6 @@
 // The login page's Subresource Integrity digests, verified against the CDN.
 //
-// packages/mcp-server/src/auth.ts pins every third-party asset on the portal-login
+// packages/mcp/src/auth.ts pins every third-party asset on the portal-login
 // page to a version and to a sha384 digest. The version is checkable by eye; the
 // digest is not. Nothing in the server recomputes it, and a test can only assert
 // its shape — so a bump that edits the URL and forgets the hash passes every test
@@ -36,7 +36,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
-const AUTH_SOURCE = path.join(REPO_ROOT, 'packages/mcp-server/src/auth.ts');
+const AUTH_SOURCE = path.join(REPO_ROOT, 'packages/mcp/src/auth.ts');
 
 export const UNREACHABLE_EXIT = 2;
 

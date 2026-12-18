@@ -52,8 +52,8 @@ describe('the npm version lookup', () => {
 
   it('reads the version from the pushed commit, not the working tree the action left behind', () => {
     const body = step();
-    expect(body).toContain('git show "${GITHUB_SHA}:packages/mcp-server/package.json"');
-    expect(body).not.toMatch(/jq -r \S+ packages\/mcp-server\/package\.json/);
+    expect(body).toContain('git show "${GITHUB_SHA}:packages/mcp/package.json"');
+    expect(body).not.toMatch(/jq -r \S+ packages\/mcp\/package\.json/);
   });
 
   it('fails the job when the version never appears, rather than skipping downstream publishes', () => {

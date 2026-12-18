@@ -21,7 +21,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const INSTALL_DOCS = [
   'README.md',
   'plugins/formio-ai/README.md',
-  'packages/mcp-server/README.md',
+  'packages/mcp/README.md',
   'llms-install.md',
 ];
 

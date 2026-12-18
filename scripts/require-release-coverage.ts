@@ -3,7 +3,7 @@
 // `ensure-plugin-follows-server.ts` couples the two packages in one direction:
 // a pending server bump drags the plugin along. Nothing looked at the other
 // direction — whether the pending changesets cover what the branch actually
-// touched. A PR that edits packages/mcp-server/ and writes only an `@formio/ai`
+// touched. A PR that edits packages/mcp/ and writes only an `@formio/ai`
 // changeset therefore version-bumps the plugin, leaves the server where it was,
 // and `pnpm -r publish` skips it: the fix looks released and is not on npm.
 // Worse for a pin, since every manifest then names the version that predates the
@@ -50,9 +50,9 @@ const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
  * release and a repo-wide pin restamp.
  */
 const SERVER_PUBLISHED = [
-  'packages/mcp-server/src/',
-  'packages/mcp-server/README.md',
-  'packages/mcp-server/package.json',
+  'packages/mcp/src/',
+  'packages/mcp/README.md',
+  'packages/mcp/package.json',
   'LICENSE',
 ];
 

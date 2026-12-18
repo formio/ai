@@ -11,7 +11,7 @@ describe('SERVER_VERSION', () => {
   // Clients display this in their server list, so a stale literal misreports
   // which build is running.
   it('matches the version in package.json', () => {
-    const pkg = JSON.parse(read('packages/mcp-server/package.json')) as { version: string };
+    const pkg = JSON.parse(read('packages/mcp/package.json')) as { version: string };
 
     expect(SERVER_VERSION).toBe(pkg.version);
   });
@@ -24,12 +24,12 @@ describe('SERVER_VERSION', () => {
   // plugin. A run-time package.json read finds none in the bundle and @formio/ai's
   // in the plugin, so the version is a stamped module every form carries.
   it('comes from the module sync:pins stamps, not a package.json read', () => {
-    const pkg = JSON.parse(read('packages/mcp-server/package.json')) as { version: string };
+    const pkg = JSON.parse(read('packages/mcp/package.json')) as { version: string };
 
-    expect(read('packages/mcp-server/src/version.ts')).toContain(
+    expect(read('packages/mcp/src/version.ts')).toContain(
       `export const SERVER_VERSION = '${pkg.version}';`
     );
-    const launch = read('packages/mcp-server/src/cli-launch.ts');
+    const launch = read('packages/mcp/src/cli-launch.ts');
     expect(launch).not.toMatch(/createRequire|package\.json'\)|__FORMIO_MCP_VERSION__/);
   });
 

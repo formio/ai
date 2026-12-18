@@ -9,7 +9,7 @@ const REPO = path.resolve(__dirname, '../../../..');
 // FORMIO_API_KEY applies only to the project on FORMIO_PROJECT_URL's origin. Every
 // document that describes the key says so, so a setup with the key and only a
 // mapping or a committed file is not surprised by the portal login.
-const READMES = ['packages/mcp-server/README.md', 'README.md', 'plugins/formio-ai/README.md'];
+const READMES = ['packages/mcp/README.md', 'README.md', 'plugins/formio-ai/README.md'];
 
 describe('FORMIO_API_KEY documentation', () => {
   it.each(READMES)('%s ties the key to FORMIO_PROJECT_URL', (document) => {

@@ -6,7 +6,7 @@
 # tested; built from this directory alone it had no lockfile and resolved every
 # range afresh at build time. Build it from the root:
 #
-#   docker build -f packages/mcp-server/Dockerfile -t formio-mcp .
+#   docker build -f packages/mcp/Dockerfile -t formio-mcp .
 #
 # Authentication note: the browser portal-login flow cannot work inside a
 # container. It binds an ephemeral port on 127.0.0.1 and shells out to
@@ -20,13 +20,13 @@ RUN corepack enable
 # The workspace manifests and the lockfile first, so the install layer is reused
 # until one of them changes.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/mcp-server/package.json ./packages/mcp-server/
+COPY packages/mcp/package.json ./packages/mcp/
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter @formio/mcp...
-COPY packages/mcp-server/tsconfig.json packages/mcp-server/tsconfig.build.json ./packages/mcp-server/
-COPY packages/mcp-server/src ./packages/mcp-server/src
-COPY packages/mcp-server/README.md ./packages/mcp-server/
+COPY packages/mcp/tsconfig.json packages/mcp/tsconfig.build.json ./packages/mcp/
+COPY packages/mcp/src ./packages/mcp/src
+COPY packages/mcp/README.md ./packages/mcp/
 # The licence the package's `files` names; the npm tarball gets it from prepack.
-COPY LICENSE ./packages/mcp-server/
+COPY LICENSE ./packages/mcp/
 RUN pnpm --filter @formio/mcp build
 # A self-contained copy of the package: its `files` plus its production
 # dependencies, at the versions the shared lockfile records. pnpm 10 deploys from

@@ -2,7 +2,7 @@
 // the resolved project before the first of them. A writing tool missing from that
 // list is a write that lands on a deployment nobody confirmed.
 //
-// Which tools write is the server's to say: packages/mcp-server's
+// Which tools write is the server's to say: packages/mcp's
 // preflight-writing-tools test derives the set from the registered tools'
 // annotations and checks every copy against it. This test holds the skills' side —
 // every gated skill carries the sentence, and every copy names the same set — so a

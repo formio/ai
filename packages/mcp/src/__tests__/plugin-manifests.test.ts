@@ -21,7 +21,7 @@ const MCP_MANIFEST = path.join(PLUGIN_SRC, 'mcp.json');
 const CURSOR_MANIFEST = path.join(PLUGIN_SRC, '.cursor-plugin/plugin.json');
 const CLAUDE_MANIFEST = path.join(PLUGIN_SRC, '.claude-plugin/plugin.json');
 const SKILLS_DIR = path.join(PLUGIN_SRC, 'skills');
-const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp-server/package.json');
+const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp/package.json');
 const REGISTRY_MANIFEST = path.join(REPO_ROOT, 'server.json');
 const PLUGIN_PACKAGE_JSON = path.join(PLUGIN_SRC, 'package.json');
 
@@ -308,7 +308,7 @@ describe('the Claude manifest and the marketplace source', () => {
   // scanners rate Medium, and a plugin release then describes a server nobody
   // can name. The exact version ships with the manifest instead: an installed
   // plugin runs the server that release was tested against, and `pnpm sync:pins`
-  // restamps every launch from packages/mcp-server/package.json during
+  // restamps every launch from packages/mcp/package.json during
   // `changeset:version`, so upgrading the plugin upgrades the server.
   // (`pnpm sync:versions` is the neighbouring script, and writes the manifests'
   // own `version` field — not this pin.)
@@ -491,7 +491,7 @@ describe('the Claude manifest and the marketplace source', () => {
 });
 
 // The pin the manifests carry is stamped, not hand-typed. `pnpm sync:pins` reads
-// packages/mcp-server/package.json and rewrites every launch — manifests, the
+// packages/mcp/package.json and rewrites every launch — manifests, the
 // install docs, and every skill — so a release cannot ship a manifest launching
 // one server version while the skills describe another.
 describe('the @formio/mcp launch pin', () => {

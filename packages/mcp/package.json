@@ -23,7 +23,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/formio/ai.git",
-    "directory": "packages/mcp-server"
+    "directory": "packages/mcp"
   },
   "bin": {
     "formio-mcp": "./dist/stdio.js"

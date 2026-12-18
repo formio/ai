@@ -12,7 +12,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
-const PACKAGE_DIR = path.join(REPO_ROOT, 'packages/mcp-server');
+const PACKAGE_DIR = path.join(REPO_ROOT, 'packages/mcp');
 const STALE_MODULE = path.join(PACKAGE_DIR, 'dist/stale-module-from-a-deleted-source.js');
 
 interface PackResult {
@@ -68,11 +68,11 @@ describe('the @formio/mcp tarball', () => {
 
   it('keeps the copied LICENSE out of version control', () => {
     // check-ignore prints the path, and exits 0, only when the path is ignored.
-    const { stdout } = spawnSync('git', ['check-ignore', 'packages/mcp-server/LICENSE'], {
+    const { stdout } = spawnSync('git', ['check-ignore', 'packages/mcp/LICENSE'], {
       cwd: REPO_ROOT,
       encoding: 'utf8',
     });
-    expect(stdout.trim()).toBe('packages/mcp-server/LICENSE');
+    expect(stdout.trim()).toBe('packages/mcp/LICENSE');
   });
 
   it('removes a module left in dist by an earlier build', () => {

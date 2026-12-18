@@ -148,7 +148,7 @@ describe('a change to published content has a release', () => {
     const dir = changesetDir({ 'b.md': pluginPatch });
 
     try {
-      const { stdout, status } = coverage(['packages/mcp-server/src/auth.ts'], dir);
+      const { stdout, status } = coverage(['packages/mcp/src/auth.ts'], dir);
 
       expect(status).not.toBe(0);
       expect(stdout).toContain(SERVER_PACKAGE);
@@ -175,7 +175,7 @@ describe('a change to published content has a release', () => {
 
     try {
       const { status } = coverage(
-        ['packages/mcp-server/src/auth.ts', 'plugins/formio-ai/skills/formio-api/SKILL.md'],
+        ['packages/mcp/src/auth.ts', 'plugins/formio-ai/skills/formio-api/SKILL.md'],
         dir
       );
 
@@ -193,7 +193,7 @@ describe('a change to published content has a release', () => {
     try {
       const { status } = coverage(
         [
-          'packages/mcp-server/src/__tests__/plugin-manifests.test.ts',
+          'packages/mcp/src/__tests__/plugin-manifests.test.ts',
           'plugins/formio-ai/CHANGELOG.md',
           'packages/skill-tests/src/skill-descriptions/helpers.ts',
         ],
@@ -217,12 +217,12 @@ describe('a change to published content has a release', () => {
     try {
       const { status, stdout } = coverage(
         [
-          'packages/mcp-server/vitest.config.ts',
-          'packages/mcp-server/tsconfig.json',
-          'packages/mcp-server/Dockerfile',
-          'packages/mcp-server/DOCKERHUB.md',
-          'packages/mcp-server/docs/architecture.png',
-          'packages/mcp-server/inspector-config.json',
+          'packages/mcp/vitest.config.ts',
+          'packages/mcp/tsconfig.json',
+          'packages/mcp/Dockerfile',
+          'packages/mcp/DOCKERHUB.md',
+          'packages/mcp/docs/architecture.png',
+          'packages/mcp/inspector-config.json',
         ],
         dir
       );
@@ -238,9 +238,9 @@ describe('a change to published content has a release', () => {
   // version every pin is stamped from, and the repository-root LICENSE is copied
   // into the package by `prepack` and listed in its `files`.
   it.each([
-    'packages/mcp-server/src/auth.ts',
-    'packages/mcp-server/README.md',
-    'packages/mcp-server/package.json',
+    'packages/mcp/src/auth.ts',
+    'packages/mcp/README.md',
+    'packages/mcp/package.json',
     'LICENSE',
   ])(
     'still demands a release for %s',
@@ -273,7 +273,7 @@ describe('a change to published content has a release', () => {
       try {
         const { stdout, status } = coverage(
           [
-            'packages/mcp-server/package.json',
+            'packages/mcp/package.json',
             'plugins/formio-ai/package.json',
             'plugins/formio-ai/mcp.json',
             'plugins/formio-ai/skills/formio-api/SKILL.md',

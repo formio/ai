@@ -86,7 +86,7 @@ jobs:
         if: steps.changesets.outputs['has-changesets'] != 'true'
         run: |
           set -euo pipefail
-          MANIFEST=$(git show "${GITHUB_SHA}:packages/mcp-server/package.json")
+          MANIFEST=$(git show "${GITHUB_SHA}:packages/mcp/package.json")
           VERSION=$(jq -r .version <<<"$MANIFEST")
           echo "name=$(jq -r .mcpName <<<"$MANIFEST")" >> "$GITHUB_OUTPUT"
 
@@ -365,7 +365,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: packages/mcp-server/Dockerfile
+          file: packages/mcp/Dockerfile
           platforms: ${{ matrix.platform }}
           provenance: false
           outputs: type=image,name=formio/mcp,push-by-digest=true,name-canonical=true,push=true
@@ -390,7 +390,7 @@ jobs:
     if: needs.plugin-changeset.outputs.image_version != ''
     runs-on: ubuntu-latest
     steps:
-      # Checked out for packages/mcp-server/DOCKERHUB.md, read by the overview sync.
+      # Checked out for packages/mcp/DOCKERHUB.md, read by the overview sync.
       - uses: actions/checkout@v7
 
       - uses: actions/download-artifact@v8
@@ -451,7 +451,7 @@ jobs:
       # 403 to a personal access token, however broadly scoped. Gated on an
       # optional DOCKERHUB_PASSWORD so a docs sync can never fail a release — the
       # image is already pushed by this point. Without it, edit the overview by
-      # hand from packages/mcp-server/DOCKERHUB.md.
+      # hand from packages/mcp/DOCKERHUB.md.
       - name: Check for Docker Hub description credentials
         id: hubdesc
         env:
@@ -470,4 +470,4 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_PASSWORD }}
           repository: formio/mcp
-          readme-filepath: packages/mcp-server/DOCKERHUB.md
+          readme-filepath: packages/mcp/DOCKERHUB.md

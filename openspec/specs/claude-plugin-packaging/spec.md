@@ -33,7 +33,7 @@ A pinned `npx` launch fixes the package but not its dependencies, which resolve 
 
 The cost is a network that cannot reach `https://registry.npmjs.org/` directly: Claude Code's dependency install does not read `.npmrc`, so on a network that routes npm through a private mirror the plugin's server cannot install and does not start. The manual `npx` connection `formio-mcp-setup` documents reads `.npmrc` and stays the route there.
 
-Every other launch this repository ships — `plugins/formio-ai/.cursor-plugin/plugin.json`, `plugins/formio-ai/mcp.json`, the MCP Registry entry, the install docs, and every skill that prints the command — SHALL keep `npx -y @formio/mcp@<MAJOR.MINOR.PATCH>`, pinned to the exact `version` in `packages/mcp-server/package.json`, because those clients perform no dependency install from the plugin folder. Such a launch SHALL NOT be unpinned and SHALL NOT carry a range, a caret, or a dist-tag. An unpinned `npx` resolves whatever the registry serves at the moment a client starts the server, so the code that gains tool access to the user's Form.io deployment is chosen at run time rather than reviewed once, and a range is no better: a floor goes stale at the next release while a ceiling would freeze installed plugins on an old server.
+Every other launch this repository ships — `plugins/formio-ai/.cursor-plugin/plugin.json`, `plugins/formio-ai/mcp.json`, the MCP Registry entry, the install docs, and every skill that prints the command — SHALL keep `npx -y @formio/mcp@<MAJOR.MINOR.PATCH>`, pinned to the exact `version` in `packages/mcp/package.json`, because those clients perform no dependency install from the plugin folder. Such a launch SHALL NOT be unpinned and SHALL NOT carry a range, a caret, or a dist-tag. An unpinned `npx` resolves whatever the registry serves at the moment a client starts the server, so the code that gains tool access to the user's Form.io deployment is chosen at run time rather than reviewed once, and a range is no better: a floor goes stale at the next release while a ceiling would freeze installed plugins on an old server.
 
 The pin SHALL be stamped rather than hand-typed. `pnpm sync:pins` reads the server's `package.json` and rewrites every launch it owns and runs during `changeset:version`, so the Version Packages PR carries the restamped pins and a release cannot ship a manifest launching one server version while the skills describe another. The pin SHALL therefore be written in a form the stamper can restamp.
 
@@ -67,7 +67,7 @@ The `.mcpb` desktop bundle is the exception and SHALL keep its prompts, because 
 #### Scenario: Every npx launch agrees with the published server version
 
 - **WHEN** `plugins/formio-ai/.cursor-plugin/plugin.json` and `plugins/formio-ai/mcp.json` are parsed
-- **THEN** every `formio-mcp` launch names `@formio/mcp@<version>` for the `version` in `packages/mcp-server/package.json`
+- **THEN** every `formio-mcp` launch names `@formio/mcp@<version>` for the `version` in `packages/mcp/package.json`
 - **AND** `pnpm sync:pins --check` reports agreement and leaves every file it could rewrite byte-identical
 
 #### Scenario: No manifest points at a file a clone lacks
@@ -100,7 +100,7 @@ The `plugins/formio-ai/package.json` SHALL set `name` to `@formio/ai`, `publishC
 
 ### Requirement: Plugin bundles the skills library
 
-The plugin source tree SHALL include, and the build SHALL copy to `dist/plugin/skills/`, the full `formio-api` router skill, every `formio-api-<group>` capability-group skill, and the `formio-schema`, `formio-resource-planner`, `formio-form`, and `formio-form-builder` skills. (`formio-form` is the `@formio/js` embed skill; `formio-form-builder` is the build-a-form orchestrator introduced by the `formio-form-builder-skill` capability.) The plugin build test's skill-inclusion assertions (`packages/mcp-server/src/__tests__/plugin-build.test.ts`) SHALL assert `formio-form-builder` is present in the bundled `skills/` directory.
+The plugin source tree SHALL include, and the build SHALL copy to `dist/plugin/skills/`, the full `formio-api` router skill, every `formio-api-<group>` capability-group skill, and the `formio-schema`, `formio-resource-planner`, `formio-form`, and `formio-form-builder` skills. (`formio-form` is the `@formio/js` embed skill; `formio-form-builder` is the build-a-form orchestrator introduced by the `formio-form-builder-skill` capability.) The plugin build test's skill-inclusion assertions (`packages/mcp/src/__tests__/plugin-build.test.ts`) SHALL assert `formio-form-builder` is present in the bundled `skills/` directory.
 
 #### Scenario: Installed plugin exposes all skills
 
@@ -177,7 +177,7 @@ The repository SHALL ship an `examples/` directory containing a `README.md` (how
 
 ### Requirement: Plugin build is covered by Vitest
 
-Vitest suites under `packages/mcp-server/src/__tests__/` SHALL include `plugin-build.test.ts` asserting the `dist/plugin/` layout produced by `buildPlugin()`. It MUST run as part of `pnpm test`.
+Vitest suites under `packages/mcp/src/__tests__/` SHALL include `plugin-build.test.ts` asserting the `dist/plugin/` layout produced by `buildPlugin()`. It MUST run as part of `pnpm test`.
 
 #### Scenario: Plugin build regressions are caught by CI
 

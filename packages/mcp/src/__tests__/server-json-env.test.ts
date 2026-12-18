@@ -10,7 +10,7 @@ import fg from 'fast-glob';
 import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
-const SRC = path.join(REPO_ROOT, 'packages/mcp-server/src');
+const SRC = path.join(REPO_ROOT, 'packages/mcp/src');
 
 interface DeclaredVariable {
   name: string;

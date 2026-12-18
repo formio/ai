@@ -571,6 +571,6 @@ The seams are deliberate, so extension is additive:
   `formio-react` extends the second payload with `branch: 'greenfield' | 'existing'` and, on the existing branch, its inspection findings — an addition its own sub-skill consumes, not something the orchestrator supplies.
 - **A new Form.io product** — an extension under [`plugins/`](./plugins/README.md#adding-an-extension): a plugin of its own, reached from the core through one registry row in `formio-extensions`, so the core's always-loaded descriptions do not grow with every product.
 - **A new capability area** — a new reference skill with a three-clause description whose "not for" clause disambiguates it from its neighbors, plus an `## MCP Tool Preference` section.
-- **A new MCP tool** — register it through `registerAllTools` in `packages/mcp-server/`, then reference it from the skills that should prefer it over raw HTTP.
+- **A new MCP tool** — register it through `registerAllTools` in `packages/mcp/`, then reference it from the skills that should prefer it over raw HTTP.
 
 Authoring conventions, the terminology rules that are enforced by tests, and the eval harnesses used to measure a skill change are in [CONTRIBUTING.md](./CONTRIBUTING.md) and [CLAUDE.md](./CLAUDE.md).

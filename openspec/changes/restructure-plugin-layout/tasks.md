@@ -21,7 +21,7 @@
 
 ### Red
 
-- [x] 2.1 Write failing test `packages/mcp-server/src/__tests__/plugin-layout.test.ts`: `plugins/` holds `formio-ai` and `formio-ai-uag`, and every child of `plugins/` has a `package.json`, a `skills/` directory and three manifests whose `name` equals the directory name (failure names directory, manifest and declared name)
+- [x] 2.1 Write failing test `packages/mcp/src/__tests__/plugin-layout.test.ts`: `plugins/` holds `formio-ai` and `formio-ai-uag`, and every child of `plugins/` has a `package.json`, a `skills/` directory and three manifests whose `name` equals the directory name (failure names directory, manifest and declared name)
 - [x] 2.2 Write failing test: neither `plugin/` nor `extensions/` exists at the repository root
 - [x] 2.3 Write failing test: `.claude-plugin/marketplace.json` lists `formio-ai` with `source` `./plugins/formio-ai`, and `formio-ai-uag` keeps its `npm` source
 - [x] 2.4 Write failing test: `.cursor-plugin/marketplace.json` lists `formio-ai` and `formio-ai-uag` by path under `plugins/`

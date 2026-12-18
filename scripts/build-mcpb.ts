@@ -27,16 +27,16 @@ const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
 const DIST = path.join(REPO_ROOT, 'dist');
 const DIST_MCPB = path.join(DIST, 'mcpb');
-const SERVER_ENTRY = path.join(REPO_ROOT, 'packages/mcp-server/src/stdio.ts');
+const SERVER_ENTRY = path.join(REPO_ROOT, 'packages/mcp/src/stdio.ts');
 const SERVER_OUT = path.join(DIST_MCPB, 'server/index.mjs');
 const MANIFEST_OUT = path.join(DIST_MCPB, 'manifest.json');
 // Claude Desktop renders the icon at up to 512x512; the 400x400 next to this one
 // exists for the Cline marketplace, which mandates that size.
-const ICON_SRC = path.join(REPO_ROOT, 'packages/mcp-server/docs/formio-logo-512.png');
+const ICON_SRC = path.join(REPO_ROOT, 'packages/mcp/docs/formio-logo-512.png');
 const ICON_OUT = path.join(DIST_MCPB, 'icon.png');
-const README_SRC = path.join(REPO_ROOT, 'packages/mcp-server/README.md');
+const README_SRC = path.join(REPO_ROOT, 'packages/mcp/README.md');
 const README_OUT = path.join(DIST_MCPB, 'README.md');
-const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp-server/package.json');
+const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp/package.json');
 const BUNDLE_OUT = path.join(DIST, 'formio-mcp.mcpb');
 
 function serverVersion(): string {
@@ -136,7 +136,7 @@ function manifestObject(version: string, tools: object[]) {
     author: { name: 'Form.io', url: 'https://form.io' },
     repository: { type: 'git', url: 'https://github.com/formio/ai.git' },
     homepage: 'https://form.io/ai',
-    documentation: 'https://github.com/formio/ai/tree/main/packages/mcp-server',
+    documentation: 'https://github.com/formio/ai/tree/main/packages/mcp',
     support: 'https://github.com/formio/ai/issues',
     icon: 'icon.png',
     license: 'MIT',

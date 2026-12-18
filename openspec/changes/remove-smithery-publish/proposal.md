@@ -7,7 +7,7 @@ Smithery shuts down its connection services on October 31, 2026 (https://smither
 - The release workflow no longer publishes the `.mcpb` bundle to Smithery, and no longer reads `SMITHERY_API_KEY`.
 - `scripts/build-mcpb.ts` builds one bundle, `dist/formio-mcp.mcpb`. The `.smithery.mcpb` variant, which existed only to satisfy Smithery's manifest validation, is no longer built.
 - `smithery.yaml` is removed.
-- The Smithery badges in the READMEs stay: the directory listing remains, frozen at its last version. Removing the badge from `packages/mcp-server/README.md` would need an `@formio/mcp` release, so it can go with the next one.
+- The Smithery badges in the READMEs stay: the directory listing remains, frozen at its last version. Removing the badge from `packages/mcp/README.md` would need an `@formio/mcp` release, so it can go with the next one.
 
 ## Capabilities
 
@@ -20,5 +20,5 @@ Smithery shuts down its connection services on October 31, 2026 (https://smither
 ## Impact
 
 - `.github/workflows/release.yml`, `scripts/build-mcpb.ts`, `smithery.yaml`.
-- Tests: `packages/mcp-server/src/__tests__/mcpb-build.test.ts`, a new `release-channels.test.ts`, and the comment in `release-waits-for-npm.test.ts`.
+- Tests: `packages/mcp/src/__tests__/mcpb-build.test.ts`, a new `release-channels.test.ts`, and the comment in `release-waits-for-npm.test.ts`.
 - No published package changes: the npm tarballs and the `.mcpb` attached to the GitHub release are as before.
