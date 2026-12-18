@@ -16,9 +16,11 @@ import {
   CORE_MARKETPLACE,
   EXTENSION_MANIFESTS,
   REPO_ROOT,
+  describeMissingEntries,
   describeStalePins,
   extensionDir,
   extensionPackage,
+  findMissingMarketplaceEntries,
   findStaleMarketplacePins,
   pluginNameOf,
   readJson,
@@ -71,6 +73,13 @@ export function assertExtensionSource(options: Required<BuildExtensionOptions>):
   });
   if (fs.existsSync(path.join(sourceDir, 'mcp.json'))) {
     problems.push(`${relative(path.join(sourceDir, 'mcp.json'))} declares an MCP server`);
+  }
+
+  const missingEntries = findMissingMarketplaceEntries(marketplacePath, [pkg]);
+  if (missingEntries.length > 0) {
+    problems.push(
+      `${describeMissingEntries(missingEntries, marketplacePath)} — add a ${pluginNameOf(name)} entry with an npm source`
+    );
   }
 
   const stalePins = findStaleMarketplacePins(marketplacePath, [pkg]);

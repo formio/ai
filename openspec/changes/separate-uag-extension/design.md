@@ -127,6 +127,8 @@ Dependencies go in marketplace entries only. An entry-level dependency Claude Co
 3. Release `@formio/ai-uag` first, merge the sync pull request on `formio/uag`, and verify `npx skills add formio/uag` and `/plugin marketplace add formio/uag` end to end.
 4. Only then release `@formio/ai` without `formio-uag`, so there is never a window where the skill cannot be installed.
 
+"Release `@formio/ai` without `formio-uag`" happens at merge, not at publish: the `formio` marketplace installs core from `./plugin` on the default branch and `npx skills add formio/ai` reads the same tree, so both drop the skill the moment PR #120 merges. Step 3 therefore runs before the merge, by hand, at the version the branch already pins: publish `@formio/ai-uag@0.0.0`, configure its npm trusted publisher (a package must exist before one can be added, and the release publishes only through OIDC), run `pnpm sync:extension uag` and merge the `formio/uag` pull request. The Version Packages release then publishes 1.0.0 through the workflow like any later version. Tasks group 13 holds the steps.
+
 Rollback: revert the core release; `formio-uag` returns to the core plugin. The extension package can remain published.
 
 ## Open Questions

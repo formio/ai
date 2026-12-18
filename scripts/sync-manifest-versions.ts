@@ -14,7 +14,10 @@
 // Each extension under extensions/ follows the same rule with its own
 // package.json, and the core marketplace's `npm` entry for it pins that version
 // (extension-release.test.ts). With no file arguments this script covers all of
-// them; `--marketplace=<file>` limits it to one marketplace's pins.
+// them; `--marketplace=<file>` limits it to one marketplace's pins. Every
+// extension must have an `npm` entry in that marketplace: a missing one fails
+// the check and the write alike. An explicit manifest path is versioned by the
+// package.json of the plugin it belongs to.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,10 +26,12 @@ import { format, resolveConfig } from 'prettier';
 import {
   CORE_MARKETPLACE,
   EXTENSION_MANIFESTS,
+  describeMissingEntries,
   describeStalePins,
   extensionDir,
   extensionNames,
   extensionPackage,
+  findMissingMarketplaceEntries,
   findStaleMarketplacePins,
   readJson,
   withSyncedPins,
@@ -116,6 +121,24 @@ export async function syncSourceManifestVersions(
   return results.filter((changed): changed is string => changed !== undefined);
 }
 
+/**
+ * The version a manifest path must carry: that of the plugin package it belongs
+ * to. A manifest sits at a plugin's root (`plugin.json`) or one directory down
+ * (`.claude-plugin/plugin.json`), so its package.json is in the same directory or
+ * the one above. A path with neither — a scratch copy of a core manifest — takes
+ * the core plugin's version, which is what explicit paths always meant before
+ * extensions existed.
+ */
+export function manifestOwnerVersion(manifestPath: string): string {
+  const dir = path.dirname(path.resolve(manifestPath));
+  const owner = [dir, path.dirname(dir)]
+    .map((candidate) => path.join(candidate, 'package.json'))
+    .filter((file) => fs.existsSync(file))
+    .map((file) => readJson<ExtensionPackage>(file))
+    .find((pkg) => pkg.name === '@formio/ai' || pkg.name.startsWith('@formio/ai-'));
+  return owner?.version ?? pluginVersion();
+}
+
 async function writeFormattedJson(file: string, value: unknown): Promise<void> {
   const options = await resolveConfig(file);
   fs.writeFileSync(
@@ -169,7 +192,10 @@ function describeEverythingStale(marketplacePath: string): string[] {
   );
   const stalePins = findStaleMarketplacePins(marketplacePath);
   const pins = stalePins.length > 0 ? [describeStalePins(stalePins, marketplacePath)] : [];
-  return [...plugin, ...extensions, ...pins];
+  const missingEntries = findMissingMarketplaceEntries(marketplacePath);
+  const missing =
+    missingEntries.length > 0 ? [describeMissingEntries(missingEntries, marketplacePath)] : [];
+  return [...plugin, ...extensions, ...pins, ...missing];
 }
 
 if (process.argv[1] && __filename === path.resolve(process.argv[1])) {
@@ -187,17 +213,25 @@ if (process.argv[1] && __filename === path.resolve(process.argv[1])) {
   const unknown = args.filter(
     (arg) => arg.startsWith('-') && arg !== '--check' && !arg.startsWith('--marketplace=')
   );
-  if (unknown.length > 0) {
+  if (unknown.length > 0 || (marketplace !== undefined && targets.length > 0)) {
     console.error(
-      `Unknown option(s): ${unknown.join(', ')}\n` +
-        'Usage: sync-manifest-versions [--check] [--marketplace=<file>] [manifest.json ...]'
+      (unknown.length > 0
+        ? `Unknown option(s): ${unknown.join(', ')}\n`
+        : '--marketplace=<file> takes no manifest paths\n') +
+        'Usage: sync-manifest-versions [--check] [--marketplace=<file> | manifest.json ...]'
     );
     process.exit(1);
   }
-
   // Verification writes nothing, which is what makes it safe for the build and
   // for CI: the answer is the exit code.
   if (marketplace !== undefined) {
+    // A pin can be rewritten; a missing entry cannot, since only a person can
+    // write its description — so it fails both the check and the write.
+    const missing = findMissingMarketplaceEntries(marketplace);
+    if (missing.length > 0) {
+      console.error(`✗ ${describeMissingEntries(missing, marketplace)}`);
+      process.exit(1);
+    }
     const stale = findStaleMarketplacePins(marketplace);
     if (check) {
       if (stale.length > 0) {
@@ -218,25 +252,30 @@ if (process.argv[1] && __filename === path.resolve(process.argv[1])) {
 
   if (targets.length > 0) {
     if (check) {
-      const stale = findStaleManifestVersions(targets);
+      const stale = targets.flatMap((file) => {
+        const want = manifestOwnerVersion(file);
+        if (findStaleManifestVersions([file], want).length === 0) return [];
+        const { version } = JSON.parse(fs.readFileSync(file, 'utf8')) as { version?: unknown };
+        return [`${path.relative(REPO_ROOT, file)}=${JSON.stringify(version)} (want ${want})`];
+      });
       if (stale.length > 0) {
-        const described = stale.map((file) => {
-          const { version } = JSON.parse(fs.readFileSync(file, 'utf8')) as { version?: unknown };
-          return `${path.relative(REPO_ROOT, file)}=${JSON.stringify(version)}`;
-        });
         console.error(
-          `✗ manifest versions disagree with plugin/package.json (${pluginVersion()}): ${described.join(', ')}\n` +
+          `✗ manifest versions disagree with their package.json: ${stale.join(', ')}\n` +
             '  Run `pnpm sync:versions` to write them.'
         );
         process.exit(1);
       }
-      console.log('✓ manifest versions match plugin/package.json');
+      console.log('✓ manifest versions match their package.json');
       process.exit(0);
     }
-    const changed = await syncSourceManifestVersions(targets);
+    const changed = (
+      await Promise.all(
+        targets.map((file) => syncSourceManifestVersions([file], manifestOwnerVersion(file)))
+      )
+    ).flat();
     console.log(
       changed.length === 0
-        ? '✓ manifest versions already match plugin/package.json'
+        ? '✓ manifest versions already match their package.json'
         : `✓ synced manifest versions: ${changed.map((file) => path.relative(REPO_ROOT, file)).join(', ')}`
     );
     process.exit(0);
@@ -254,6 +293,12 @@ if (process.argv[1] && __filename === path.resolve(process.argv[1])) {
     }
     console.log(`✓ manifest versions and marketplace pins match: ${covered.join(', ')}`);
     process.exit(0);
+  }
+
+  const missingEntries = findMissingMarketplaceEntries(CORE_MARKETPLACE);
+  if (missingEntries.length > 0) {
+    console.error(`✗ ${describeMissingEntries(missingEntries, CORE_MARKETPLACE)}`);
+    process.exit(1);
   }
 
   const changed = [

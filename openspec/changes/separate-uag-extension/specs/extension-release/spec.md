@@ -28,11 +28,23 @@ Every extension package SHALL be a pnpm workspace package versioned by Changeset
 
 Each extension SHALL name one public GitHub repository as its install source (`formio/uag` for the UAG). After an extension version is published, the release workflow SHALL open or update a pull request on that repository that replaces its `agent-plugin/` directory with the published tree of that version and keeps a root `.claude-plugin/marketplace.json` listing one plugin, `formio-ai-uag`, with `source` `./agent-plugin`. The workflow SHALL NOT push to that repository's default branch directly; its maintainers merge the pull request. The sync SHALL take the tree from the published npm tarball, so the synced files are byte-identical to the published version.
 
+The workflow SHALL decide what to sync from what npm and the install repository hold, not from what the triggering push changed: on every run that publishes, and after a release job that failed (but not one that was cancelled), it SHALL sync every extension whose current version npm lists. The sync SHALL be idempotent: when the install repository's default branch already carries the version it SHALL change nothing, and when its open sync pull request already carries it the sync SHALL neither push nor edit that pull request.
+
 #### Scenario: Release opens a sync pull request
 
 - **WHEN** `@formio/ai-uag` version 1.2.0 is published
 - **THEN** a pull request on `formio/uag` replaces `agent-plugin/` with the 1.2.0 tarball's contents
 - **AND** `.claude-plugin/marketplace.json` lists `formio-ai-uag` with `source` `./agent-plugin`
+
+#### Scenario: A cancelled run does not lose the sync
+
+- **WHEN** the run that published `@formio/ai-uag` is cancelled by a newer push before its sync job runs
+- **THEN** the newer run's sync job opens the pull request for the published version
+
+#### Scenario: A repeat run changes nothing
+
+- **WHEN** the sync runs again with the sync pull request still open and carrying the same version
+- **THEN** the sync branch is not pushed and the pull request is not edited
 
 #### Scenario: The install command resolves after merge
 
@@ -46,17 +58,23 @@ Publishing `@formio/ai` SHALL NOT publish or sync any extension, and publishing 
 #### Scenario: Core-only release
 
 - **WHEN** only `@formio/ai` has pending changesets
-- **THEN** no extension is published and no sync pull request is opened
+- **THEN** no extension is published
+- **AND** no sync pull request is opened or changed for an extension whose install repository already carries its version
 
 ### Requirement: The core marketplace lists every extension as its own plugin
 
-`.claude-plugin/marketplace.json` in this repository SHALL carry one entry per extension, named `formio-ai-<name>`, whose `source` is `{ "source": "npm", "package": "@formio/ai-<name>", "version": "<MAJOR.MINOR.PATCH>" }` pinned to the extension's current `package.json` version, and whose `dependencies` is `["formio-ai"]`, so a Claude Code install of an extension also installs the core library and its MCP server. `pnpm sync:versions` SHALL be the only writer of the pinned version, and the build SHALL fail when it disagrees with the extension's `package.json`.
+`.claude-plugin/marketplace.json` in this repository SHALL carry one entry per extension, named `formio-ai-<name>`, whose `source` is `{ "source": "npm", "package": "@formio/ai-<name>", "version": "<MAJOR.MINOR.PATCH>" }` pinned to the extension's current `package.json` version, and whose `dependencies` is `["formio-ai"]`, so a Claude Code install of an extension also installs the core library and its MCP server. `pnpm sync:versions` SHALL be the only writer of the pinned version, and the build SHALL fail when it disagrees with the extension's `package.json`. An extension with no such entry SHALL fail its build and `pnpm sync:versions`, in both its check and its write, because a published extension without one is installable from no marketplace. `pnpm sync:versions` given explicit manifest paths SHALL version each one from the package.json of the plugin it belongs to.
 
 #### Scenario: The UAG entry
 
 - **WHEN** `.claude-plugin/marketplace.json` is parsed
 - **THEN** it has an entry `formio-ai-uag` whose `source` is type `npm` with `package` `@formio/ai-uag` and `version` equal to `extensions/uag/package.json`'s
 - **AND** its `dependencies` is `["formio-ai"]`
+
+#### Scenario: A missing entry fails the build
+
+- **WHEN** an extension's `package.json` exists and the marketplace has no `npm` entry for its package
+- **THEN** `pnpm build:extension <name>` and `pnpm sync:versions --check` fail, naming the package
 
 #### Scenario: Pin drift fails the build
 

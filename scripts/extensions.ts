@@ -93,6 +93,35 @@ export function findStaleMarketplacePins(
   });
 }
 
+/**
+ * Extension packages that no `npm` entry in the marketplace installs. An
+ * extension without one publishes to npm and is installable from no marketplace.
+ */
+export function findMissingMarketplaceEntries(
+  marketplacePath: string = CORE_MARKETPLACE,
+  packages: readonly ExtensionPackage[] = extensionNames().map((name) =>
+    extensionPackage(extensionDir(name))
+  )
+): string[] {
+  const listed = new Set(
+    readJson<Marketplace>(marketplacePath).plugins.flatMap((entry) =>
+      typeof entry.source === 'object' && entry.source.source === 'npm' && entry.source.package
+        ? [entry.source.package]
+        : []
+    )
+  );
+  return packages.map((pkg) => pkg.name).filter((name) => !listed.has(name));
+}
+
+export function describeMissingEntries(
+  missing: readonly string[],
+  marketplacePath: string
+): string {
+  return missing
+    .map((name) => `${path.relative(REPO_ROOT, marketplacePath)} has no npm entry for ${name}`)
+    .join('; ');
+}
+
 /** The marketplace with every extension pin set to its package version. */
 export function withSyncedPins(
   marketplace: Marketplace,

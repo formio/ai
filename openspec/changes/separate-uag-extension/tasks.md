@@ -127,7 +127,7 @@
 - [x] 7.7 Add the `formio-ai-uag` marketplace entry; extend `pnpm sync:versions` to write its pinned version
 - [x] 7.8 Add `scripts/build-extension.ts` and `pnpm build:extension`; extend `sync-manifest-versions.ts` and `require-release-coverage.ts` to extensions
 - [x] 7.9 Add `scripts/sync-extension-repo.ts` and a release-workflow job that, after an extension publishes, opens or updates the pull request on its install repository using `EXTENSION_SYNC_TOKEN`
-- [ ] 7.10 Create the `travist` fine-grained token (contents + pull requests on `formio/uag`) and store it as `EXTENSION_SYNC_TOKEN`; check `formio/uag` for tracked agent-skill mirrors the `skills` CLI would also offer, and remove them there if present
+- [x] 7.10 Create the `travist` fine-grained token (contents + pull requests on `formio/uag`) and store it as `EXTENSION_SYNC_TOKEN`; check `formio/uag` for tracked agent-skill mirrors the `skills` CLI would also offer, and remove them there if present
 
 ### Refactor
 
@@ -205,3 +205,45 @@
 ### Refactor
 
 - [x] 11.5 Update the README budget notes and `CLAUDE.md`; review and refactor
+
+## 12. Code-review fixes (PR #120 review)
+<!-- depends_on: 7 -->
+
+### Red
+
+- [x] 12.1 Write failing test: `pnpm build:extension uag` and `pnpm sync:versions` (check and write, `--marketplace=`) fail, naming `@formio/ai-uag`, when the marketplace has no npm entry for it
+- [x] 12.2 Write failing test: `pnpm sync:versions [--check] <manifest>` versions an extension manifest from the extension's `package.json`; `--marketplace=` with manifest paths is a usage error
+- [x] 12.3 Write failing test: against a local bare `origin` and a recording fake `gh`, the sync pushes and opens a pull request on the first run, neither pushes nor edits on a repeat run with the pull request open, reopens one for an unchanged branch whose pull request closed, and names a failing git step without the token
+- [x] 12.4 Write failing test: the `extension-sync` job gates on nothing the push changed (`HEAD^`, `fetch-depth`), runs under `!cancelled()`, and waits for npm only after a successful release job
+
+### Green
+
+- [x] 12.5 Add `findMissingMarketplaceEntries` to `scripts/extensions.ts`; fail the build and every `sync:versions` mode on a missing entry
+- [x] 12.6 Version explicit manifest paths by their owning package.json (`manifestOwnerVersion`); reject `--marketplace=` with positional paths
+- [x] 12.7 `sync-extension-repo.ts`: label each failing step; push only when the remote sync branch's tree differs; edit an open pull request only after a push
+- [x] 12.8 Rewrite the `extension-sync` job to sync every extension npm lists, idempotently
+
+### Refactor
+
+- [x] 12.9 Review implementation and refactor as needed
+
+## 13. Release order (before merging PR #120)
+<!-- depends_on: 12 -->
+
+Merging PR #120 drops `formio-uag` from core on `main` at once: the `formio` marketplace installs core from `./plugin` on the default branch, and `npx skills add formio/ai` reads the same tree. The extension's install routes must already resolve by then.
+
+### Red
+
+- [x] 13.1 Confirm `npm view @formio/ai-uag` returns E404 (the pin `0.0.0` resolves nowhere yet)
+
+### Green
+
+- [x] 13.2 Publish `@formio/ai-uag@0.0.0` by hand from the PR branch (`pnpm --filter @formio/ai-uag publish --access public --no-git-checks`, which builds `dist/extensions/uag` through `prepublishOnly`), so the marketplace's committed pin resolves the moment PR #120 merges
+- [x] 13.3 On npmjs.com, configure a trusted publisher for `@formio/ai-uag` (repository `formio/ai`, workflow `release.yml`, no environment), matching `@formio/ai`'s, so the Version Packages release can publish 1.0.0 through OIDC
+- [x] 13.4 Run the sync by hand (`EXTENSION_SYNC_TOKEN=… pnpm sync:extension uag` on the PR branch) and merge the pull request it opens on `formio/uag`
+- [ ] 13.5 Complete 7.11 against the published 0.0.0 and the merged `formio/uag`
+- [ ] 13.6 Merge PR #120, then the Version Packages pull request; confirm the release publishes `@formio/ai` 1.2.0 and `@formio/ai-uag` 1.0.0 and that `extension-sync` opens the 1.0.0 pull request on `formio/uag`; merge it
+
+### Refactor
+
+- [ ] 13.7 Review implementation and refactor as needed
