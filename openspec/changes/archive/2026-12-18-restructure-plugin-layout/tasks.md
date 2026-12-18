@@ -105,7 +105,7 @@
 ### Green
 
 - [x] 6.2 Claude Code: from a local clone, `/plugin marketplace add <clone>` then `/plugin install formio-ai@formio`; the Form.io tools and skills load. `/plugin install formio-ai-uag@formio` installs core alongside. Cursor: add the repository as a plugin marketplace from `.cursor-plugin/marketplace.json`, install `formio-ai`, and confirm skills and the MCP server load. If Cursor rejects the index, record the error, remove the index, and move it to `multi-client-distribution`
-- [ ] 6.3 `npx skills add <clone>` offers exactly the core top-level skills and no `formio-uag`. In a scratch project installed from the pre-move commit, `npx skills update` moves every skill to the new path — The `--list` half passed on the working tree (13 core skills, no `formio-uag`). `skills update` does not re-resolve a local source, so the update half runs from the pushed branch
+- [x] 6.3 `npx skills add <clone>` offers exactly the core top-level skills and no `formio-uag`. In a scratch project installed from the pre-move commit, `npx skills update` moves every skill to the new path — The `--list` half passed on the working tree (13 core skills, no `formio-uag`). `skills update` does not re-resolve a local source, so the update half runs from the pushed branch. After release: a lock entry naming the old `plugin/skills/formio-api/SKILL.md` updated cleanly with `npx skills update`, which rewrote its `skillPath` to `plugins/formio-ai/skills/formio-api/SKILL.md`
 - [x] 6.4 Dry-run `pnpm sync:extension uag` against a scratch copy of `formio/uag`; it writes the same `agent-plugin/` tree as on the base
 
 ### Refactor
