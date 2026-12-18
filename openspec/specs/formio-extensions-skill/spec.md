@@ -21,7 +21,7 @@ The core library SHALL contain `plugins/formio-ai/skills/formio-extensions/SKILL
 
 ### Requirement: The catalog body is a registry table
 
-The catalog's body SHALL hold a registry table with one row per published extension and these columns: Extension, Skill, Covers, Skills CLI install, Claude Code install, Cursor install. Rows are data: adding an extension SHALL be a new row plus a trigger phrase group in the description, and no other core skill changes. The table SHALL carry a row only for an extension that exists under `extensions/` and has been published; a planned extension SHALL NOT have a row, because its trigger phrases would draw requests the core library still owns.
+The catalog's body SHALL hold a registry table with one row per published extension and these columns: Extension, Skill, Covers, Skills CLI install, Claude Code install, Cursor install. Rows are data: adding an extension SHALL be a new row plus a trigger phrase group in the description, and no other core skill changes. The table SHALL carry a row only for an extension that exists under `plugins/formio-ai-<name>/` and has been published; a planned extension SHALL NOT have a row, because its trigger phrases would draw requests the core library still owns.
 
 #### Scenario: Registry agrees with the extensions directory
 

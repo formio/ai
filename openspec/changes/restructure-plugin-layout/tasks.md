@@ -128,3 +128,18 @@
 ### Refactor
 
 - [x] 7.5 Review implementation and refactor as needed
+
+## 8. Review fixes
+
+### Red
+
+- [x] 8.1 Write failing tests in `plugin-layout.test.ts`: `turbo.json` `globalDependencies` include `plugins/**` and every root marketplace index; `.dockerignore` excludes `plugins`, `.claude-plugin` and `.cursor-plugin` and has no `plugin` entry
+
+### Green
+
+- [x] 8.2 Add `.cursor-plugin/marketplace.json` to `turbo.json`; replace `.dockerignore`'s `plugin` with `plugins` and add `.cursor-plugin`
+- [x] 8.3 Fix the wording the review found: `formio-extensions-skill` spec's leftover `extensions/`, the `plugin-layout` spec's "immediate child" (a file such as `plugins/README.md` is allowed), and the changeset's claim about which `repository` and `homepage` fields moved
+
+### Refactor
+
+- [x] 8.4 `openspec validate restructure-plugin-layout --strict`, `pnpm test`, `pnpm lint` and `pnpm format:check` pass

@@ -7,6 +7,7 @@
     "scripts/**",
     "openspec/**",
     ".claude-plugin/marketplace.json",
+    ".cursor-plugin/marketplace.json",
     "server.json"
   ],
   "tasks": {

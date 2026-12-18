@@ -12,6 +12,7 @@
 .changeset
 .claude
 .claude-plugin
+.cursor-plugin
 .cursor
 .agents
 agent
@@ -20,7 +21,7 @@ agent
 scratchpad
 examples
 openspec
-plugin
+plugins
 packages/skill-tests
 packages/mcp-server/docs
 **/*.env

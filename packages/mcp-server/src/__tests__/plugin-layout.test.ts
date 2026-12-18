@@ -137,3 +137,27 @@ describe('each client marketplace index lives at the repository root', () => {
     expect(nested.map((file) => path.relative(REPO_ROOT, file))).toEqual([]);
   });
 });
+
+// Files outside every package that the layout depends on: the build cache must
+// see them change, and the server image's build context must leave them out.
+describe('repository configuration follows the layout', () => {
+  it('turbo invalidates cached tests when a plugin or a marketplace index changes', () => {
+    const turbo = readJson(path.join(REPO_ROOT, 'turbo.json')) as {
+      globalDependencies?: string[];
+    };
+    expect(turbo.globalDependencies).toEqual(
+      expect.arrayContaining(['plugins/**', ...MARKETPLACE_INDEXES])
+    );
+  });
+
+  it('the server image build context excludes plugins/ and every client manifest directory', () => {
+    const ignored = fs
+      .readFileSync(path.join(REPO_ROOT, '.dockerignore'), 'utf8')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line !== '' && !line.startsWith('#'));
+    const manifestDirectories = MARKETPLACE_INDEXES.map((index) => path.dirname(index));
+    expect(ignored).toEqual(expect.arrayContaining(['plugins', ...manifestDirectories]));
+    expect(ignored).not.toContain('plugin');
+  });
+});

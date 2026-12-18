@@ -2,11 +2,11 @@
 
 ### Requirement: Every plugin lives under plugins/, named for its plugin
 
-The repository SHALL hold each agent plugin it ships — the core library and every extension — in its own directory at `plugins/<plugin-name>/`, where `<plugin-name>` equals the `name` declared by that plugin's manifests. The core plugin SHALL be `plugins/formio-ai/`; an extension SHALL be `plugins/formio-ai-<name>/`. Every immediate child of `plugins/` SHALL be such a plugin directory. The repository SHALL contain no top-level `plugin/` or `extensions/` directory.
+The repository SHALL hold each agent plugin it ships — the core library and every extension — in its own directory at `plugins/<plugin-name>/`, where `<plugin-name>` equals the `name` declared by that plugin's manifests. The core plugin SHALL be `plugins/formio-ai/`; an extension SHALL be `plugins/formio-ai-<name>/`. Every directory under `plugins/` SHALL be such a plugin. The repository SHALL contain no top-level `plugin/` or `extensions/` directory.
 
 #### Scenario: The core and the UAG extension are siblings
 
-- **WHEN** the immediate children of `plugins/` are listed
+- **WHEN** the directories directly under `plugins/` are listed
 - **THEN** they include `formio-ai` and `formio-ai-uag`
 - **AND** each holds a `package.json`, a `skills/` directory, and the manifests its client set requires
 
@@ -54,3 +54,17 @@ The move SHALL NOT change any published name, build output path or skill content
 
 - **WHEN** every file under `plugins/formio-ai/skills/` and `plugins/formio-ai-uag/skills/` is compared with its pre-move counterpart
 - **THEN** each is identical
+
+### Requirement: Repository configuration follows the layout
+
+Configuration outside every package that depends on the layout SHALL name the new paths. Turborepo's `globalDependencies` SHALL include `plugins/**` and every root marketplace index, so a cached test that reads one is re-run when it changes. The server image's `.dockerignore` SHALL exclude `plugins` and every client manifest directory at the root, and SHALL name no `plugin` entry.
+
+#### Scenario: Editing a marketplace index invalidates cached tests
+
+- **WHEN** `turbo.json` is read
+- **THEN** its `globalDependencies` include `plugins/**`, `.claude-plugin/marketplace.json` and `.cursor-plugin/marketplace.json`
+
+#### Scenario: The server image context leaves the plugins out
+
+- **WHEN** `.dockerignore` is read
+- **THEN** it excludes `plugins`, `.claude-plugin` and `.cursor-plugin`, and has no `plugin` entry
