@@ -67,11 +67,16 @@ The `formio-actions` `SKILL.md` frontmatter `description` SHALL keep its trigger
 - **THEN** it updates the default Save action's `settings.resource` to the user resource
 - **AND** it does not describe Save as built-in and already correct
 
-### Requirement: formio-actions hands Agent: Run task to formio-uag
+### Requirement: formio-actions hands Agent: Run task to the extension catalog
 
-The `formio-actions` description's `Not for:` clause SHALL name `formio-uag` for the UAG's "Agent: Run task" action, and its Action Types section SHALL state that Form.io's catalog does not list `agentRunTask`, that `action_create` refuses it, and that `formio-uag` owns it.
+The `formio-actions` description's `Not for:` clause SHALL name `formio-extensions` for the UAG's "Agent: Run task" action, and its Action Types section SHALL state that Form.io's catalog does not list `agentRunTask`, that `action_create` refuses it, and that the UAG extension owns it, reached through `formio-extensions`. Neither SHALL name `formio-uag`.
 
-#### Scenario: A Run task request
+#### Scenario: A Run task request without the extension
 
-- **WHEN** the user asks to add an "Agent: Run task" action to a form
-- **THEN** `formio-uag` activates, not `formio-actions`
+- **WHEN** the user asks to add an "Agent: Run task" action to a form and the UAG extension is not installed
+- **THEN** `formio-extensions` activates, not `formio-actions`, and tells the user how to install the extension
+
+#### Scenario: A Run task request with the extension
+
+- **WHEN** the same request arrives and `formio-uag` is installed
+- **THEN** `formio-uag` handles it, directly or through `formio-extensions`
