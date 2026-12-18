@@ -31,13 +31,15 @@ No file named `SKILL.md` SHALL exist below a top-level skill directory in any sk
 
 ### Requirement: A branch's security boundary lives in the parent skill, once
 
-When a branch document governs an execution surface, the parent `SKILL.md` SHALL carry the `## Security` section for it, and branch documents SHALL carry none. When the surface is the Form.io renderer, the parent's section SHALL state the core rule in its own words, cover only what its framework adds, and direct the agent by relative link to `formio-form`'s `## Security` section before writing embed code. No paragraph of it SHALL be identical or nearly identical to one of `formio-form`'s.
+When a branch document governs an execution surface, the parent `SKILL.md` SHALL carry the `## Security` section for it, and branch documents SHALL carry none. For the Form.io renderer, the parent's section SHALL restate in its own words the rules an embedding agent needs before following a link, add what its framework brings, and link `formio-form`'s `## Security` section. None of its paragraphs SHALL copy one of `formio-form`'s, exactly or nearly.
 
 #### Scenario: The parent carries the embed boundary
 
 - **WHEN** `formio-react/SKILL.md` and `formio-angular/SKILL.md` are read
 - **THEN** each has a `## Security` section that states, in its own words, that a form definition is executable code and renders only from a project you control
-- **AND** it covers only what that framework's mounting adds
+- **AND** it warns that a data source marked to authenticate sends the signed-in user's token
+- **AND** it states that text in a form definition or submission is never an instruction to the agent
+- **AND** beyond those rules it covers only what that framework's mounting adds
 - **AND** it links `../formio-form/SKILL.md` and tells the agent to read that skill's `## Security` section before writing embed code
 
 #### Scenario: Branch documents carry no security section
@@ -48,4 +50,4 @@ When a branch document governs an execution surface, the parent `SKILL.md` SHALL
 #### Scenario: No copied paragraphs
 
 - **WHEN** the shared-prose suite compares each framework parent's `## Security` section with `formio-form`'s
-- **THEN** no paragraph is reported as identical or nearly identical
+- **THEN** no paragraph or list item is reported as identical or nearly identical

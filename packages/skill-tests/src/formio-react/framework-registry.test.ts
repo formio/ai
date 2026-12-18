@@ -109,8 +109,11 @@ describe('the add-a-framework checklist lives outside the shipped tree', () => {
     const start = text.indexOf('### Adding a framework implementor');
     expect(start).toBeGreaterThan(-1);
     const howTo = text.slice(start, text.indexOf('\n## ', start));
-    expect(howTo).toContain('| Vue | formio-vue |');
-    expect(howTo).not.toContain('| React | formio-react |');
+    // The example row is written the way FRAMEWORK.md's rows are.
+    expect(howTo).toContain(
+      "| Vue | `formio-vue` | `formio-vue`'s resources branch — `formio-vue/resources/RESOURCES.md` |"
+    );
+    expect(howTo).not.toMatch(/\| React \| `?formio-react`? \|/);
   });
 
   it('FRAMEWORK.md carries no contributor instructions', () => {

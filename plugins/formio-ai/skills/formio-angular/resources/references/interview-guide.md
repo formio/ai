@@ -2,7 +2,7 @@
 
 > **`FormioAppConfig` renames both URLs.** `appUrl` is the **Project URL** — the project this application reads and writes, and the one value anyone supplies. `apiUrl` is the **Base URL** — the deployment hosting it, which is normally derived from the Project URL rather than supplied. Take both from `project_get` (called with `cwd` set to the workspace root) when the Form.io MCP tools are callable by you, and otherwise ask the user for them — see [`project-urls.md`](../../../formio-mcp-setup/references/project-urls.md). Never compose, derive, or hand-type either one yourself.
 
-Companion to `../SKILL.md`'s "The interview": the full question wording for round 1, the checklists for rounds 2–4, the template-pair reading guide, the Access Matrix guard-decision rules, and the heuristics for compressing or skipping rounds.
+Companion to `../RESOURCES.md`'s "The interview": the full question wording for round 1, the checklists for rounds 2–4, the template-pair reading guide, the Access Matrix guard-decision rules, and the heuristics for compressing or skipping rounds.
 
 ## Round 1 — Confirm workspace context (direct invocation only — skipped in handoff mode)
 
@@ -15,7 +15,7 @@ Ask in ONE question round, using the client's structured question mechanism (in 
 
 ## Reading the template pair
 
-What to extract from each artifact of the planner's pair (SKILL.md's "Inputs you expect" keeps the contract; this is the section-by-section reading guide):
+What to extract from each artifact of the planner's pair (`../RESOURCES.md`'s "Inputs you expect" keeps the contract; this is the section-by-section reading guide):
 
 - **`template.md`** sections:
   - `## Resources` — resource definitions (name, type, purpose, fields, access, actions) in the planner's terse block form.

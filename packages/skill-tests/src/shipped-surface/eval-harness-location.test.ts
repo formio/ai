@@ -4,7 +4,7 @@
 // library, not users of it.
 
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +22,8 @@ const HARNESSES = [
 
 const RETIRED_LOCATIONS = [
   'plugins/formio-ai/skills/formio-resource-planner/evals',
-  'plugins/formio-ai/skills/formio-angular/formio-angular-resources/evals',
+  'plugins/formio-ai/skills/formio-angular/resources/evals',
+  'plugins/formio-ai/skills/formio-react/resources/evals',
 ] as const;
 
 describe('eval harnesses live outside the shipped tree', () => {
@@ -56,6 +57,18 @@ describe('eval harnesses live outside the shipped tree', () => {
 
   it.each(RETIRED_LOCATIONS)('%s no longer exists', (retired) => {
     expect(existsSync(at(retired))).toBe(false);
+  });
+
+  // Retired paths go stale when a skill moves; a scan of the shipped tree does not.
+  it('no directory under plugins/ is named evals', () => {
+    const evalsDirs = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && entry.name !== 'node_modules')
+        .flatMap((entry) => {
+          const path = join(dir, entry.name);
+          return entry.name === 'evals' ? [path] : evalsDirs(path);
+        });
+    expect(evalsDirs(at('plugins')).map((dir) => dir.replace(`${repoRoot}/`, ''))).toEqual([]);
   });
 });
 

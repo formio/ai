@@ -82,7 +82,7 @@ Skills live at `plugins/formio-ai/skills/<skill>/SKILL.md` (frontmatter `descrip
 2. In the same change, add one row to the registry in `plugins/formio-ai/skills/formio-application/FRAMEWORK.md`, with all five cells. The `Default` cell is `no`: exactly one row carries `Default: yes`, and changing which one is a separate decision from adding a framework. Write the detection signal to test only for the new framework's own presence.
 
    ```
-   | Vue | formio-vue | formio-vue-resources — nested at formio-vue/formio-vue-resources/SKILL.md | `vue` listed in `package.json` dependencies | no |
+   | Vue | `formio-vue` | `formio-vue`'s resources branch — `formio-vue/resources/RESOURCES.md` | `vue` listed in `package.json` dependencies | no |
    ```
 
 3. Check that the new Entry skill and Extend branch accept the payloads in `FRAMEWORK.md` → "Handoff context reference" — no URLs; each resolves the project with `project_get` for `workspacePath`. If they don't, change the new framework skill; the orchestrator does not adapt.

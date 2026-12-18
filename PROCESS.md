@@ -132,7 +132,7 @@ Three distinct mechanisms are in play, and the difference matters when you read 
 | "build me a CRM", "spin up a help desk", "an app to track inspections" | `formio-application` | [A](#flow-a--build-an-application) |
 | "also track invoices in my app", "add a way to see per-agent stats" | `formio-application` (delta mode) | [B](#flow-b--extend-an-application-you-already-have) |
 | "build it in Angular", "React front-end for this project" | `formio-angular` / `formio-react` directly | A, from the framework phase onward |
-| "add an Angular module for `Ticket`", "add a React route for `Deal`" | `formio-angular` / `formio-react`, straight to its resources branch | B, resources phase only |
+| "add an Angular module for `Ticket`", "add a React route for `Deal`" | `formio-angular` / `formio-react`, whose pre-flight confirms the project and the existing wiring before it loads its resources branch | B, resources phase only |
 | "build a contact form", "a multi-page intake wizard", "a FHIR patient form" | `formio-form-builder` | [C](#flow-c--build-a-form-or-wizard) |
 | "add a phone field to my registration form" | `formio-form-builder` (edit lane) | C, shortened |
 | "embed this form on my page", "pre-fill this form", "hide a field when X" | `formio-form` | [D](#flow-d--embed-a-form-in-an-existing-page-or-app) |
@@ -513,7 +513,7 @@ Naming a framework skips the orchestrator, and the skills are built to be entere
 | --- | --- |
 | "build it in Angular" / "use `@formio/react`", with an approved `template.md` + `template.json` in scope | The framework skill's own phase chain, from SETUP. It still confirms the project with `project_get` rather than trusting anything handed in. |
 | The same, against a partially-wired workspace | Pre-flight inspects, then only the phases whose outputs are missing run. A skipped phase is announced, never skipped silently. |
-| "add an Angular module for `Ticket`" / "add a React route for `Deal`" | The framework skill's resources branch alone, expecting `FormioAppConfig` / `FormioProvider` already wired. |
+| "add an Angular module for `Ticket`" / "add a React route for `Deal`" | The framework skill's pre-flight first — it confirms the project and finds `FormioAppConfig` / `FormioProvider` already wired, so the setup phases are skipped and announced — then its resources branch. |
 | A bare "build me an app" with no plan and no framework named | The framework skill declines the job and points you at `formio-application`, which runs the planner and the import first. The chain cannot usefully proceed without a plan: BOOTSTRAP sizes the workspace against it, AUTH renders its login and registration forms, and Resources generates from it. |
 | Prompting the MCP tools with no skill at all | Every tool still works; you give up the conventions the skill library encodes, not the capability. |
 

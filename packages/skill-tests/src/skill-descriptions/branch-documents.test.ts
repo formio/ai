@@ -4,8 +4,8 @@
 // not — so the framework skills hold their embed and resources branches as
 // upper-case branch documents beside their references.
 
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CORE_SKILLS_ROOT, repoRoot, skillRoots } from './helpers.js';
 import { ProseEntry, findDrift } from './prose-drift.js';
@@ -35,7 +35,68 @@ describe.each(FRAMEWORK_SKILLS)('%s holds its branches as branch documents', (sk
   });
 });
 
+// A branch's own files and references once sat beside a SKILL.md of their own,
+// so `../SKILL.md` meant the branch. Every SKILL.md a branch names — as a link
+// or in backticks, which no link check reads — must now resolve, against the
+// naming file or against the skills root.
+function markdownUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return markdownUnder(path);
+    return entry.name.endsWith('.md') ? [path] : [];
+  });
+}
+
+const SKILL_MD_MENTION = /(?<![\w./-])((?:\.\.?\/)*(?:[\w-]+\/)*SKILL\.md)/g;
+
+function unresolvedSkillMdMentions(file: string, text: string, skillsRoot: string): string[] {
+  return [...text.matchAll(SKILL_MD_MENTION)]
+    .map((match) => match[1])
+    .filter(
+      (mention) =>
+        !existsSync(join(dirname(file), mention)) && !existsSync(join(skillsRoot, mention))
+    );
+}
+
+describe('every SKILL.md a branch names exists', () => {
+  const skillsRoot = join(repoRoot, CORE_SKILLS_ROOT);
+  const branchDirs = FRAMEWORK_SKILLS.flatMap((skill) =>
+    BRANCH_DOCUMENTS.map((document) => join(skillDir(skill), dirname(document)))
+  );
+
+  it('flags a bare or stale SKILL.md mention', () => {
+    const file = join(skillDir('formio-angular'), 'resources/references/example.md');
+    expect(
+      unresolvedSkillMdMentions(file, "see `../SKILL.md`'s flow and SKILL.md's inputs", skillsRoot)
+    ).toEqual(['../SKILL.md', 'SKILL.md']);
+    expect(
+      unresolvedSkillMdMentions(
+        file,
+        '[x](../../../formio-form/SKILL.md) and `formio-angular/SKILL.md`',
+        skillsRoot
+      )
+    ).toEqual([]);
+  });
+
+  it.each(branchDirs.map((dir) => dir.replace(`${skillsRoot}/`, '')))(
+    '%s names only SKILL.md files that exist',
+    (branch) => {
+      const offenders = markdownUnder(join(skillsRoot, branch)).flatMap((file) =>
+        unresolvedSkillMdMentions(file, read(file), skillsRoot).map(
+          (mention) => `${file.replace(`${skillsRoot}/`, '')}: ${mention}`
+        )
+      );
+      expect(offenders).toEqual([]);
+    }
+  );
+});
+
 describe('the former sub-skills are gone', () => {
+  // Contributor docs teach the layout by example; a nested example is copied.
+  it.each(['CLAUDE.md', 'CONTRIBUTING.md', 'PROCESS.md'])('%s shows no nested SKILL.md', (doc) => {
+    expect(read(join(repoRoot, doc))).not.toMatch(/formio-[\w-]+\/formio-[\w-]+\/SKILL\.md/);
+  });
+
   it.each(FORMER_SUB_SKILLS)('no skills root holds a %s directory', (name) => {
     const found = skillRoots().flatMap((root) =>
       FRAMEWORK_SKILLS.map((skill) => join(root, skill, name)).filter((dir) =>
@@ -61,9 +122,10 @@ function securitySection(file: string): string {
   return next === -1 ? text.slice(start) : text.slice(start, start + 1 + next);
 }
 
+// A bullet is a paragraph of its own, so one rule copied into a list is caught.
 function paragraphs(section: string): string[] {
   return section
-    .split('\n\n')
+    .split(/\n\n|\n(?=[-*] |\d+\. )/)
     .map((paragraph) => paragraph.trim())
     .filter((paragraph) => paragraph.length >= 120 && !paragraph.startsWith('```'));
 }
@@ -76,6 +138,13 @@ function entry(raw: string, carrier: string): ProseEntry {
 const FORMIO_FORM_SECURITY = (): string[] =>
   paragraphs(securitySection(join(skillDir('formio-form'), 'SKILL.md')));
 
+describe('paragraphs', () => {
+  it('counts each bullet on its own, so one copied rule is visible', () => {
+    const rule = (n: number): string => `- **Rule ${n}.** ${'word '.repeat(30)}`;
+    expect(paragraphs(`${'Intro '.repeat(25)}\n\n${rule(1)}\n${rule(2)}`)).toHaveLength(3);
+  });
+});
+
 describe.each(FRAMEWORK_SKILLS)('%s states its own embed security boundary', (skill) => {
   const section = (): string => securitySection(join(skillDir(skill), 'SKILL.md'));
 
@@ -83,6 +152,17 @@ describe.each(FRAMEWORK_SKILLS)('%s states its own embed security boundary', (sk
     expect(section(), `${skill}/SKILL.md has no ## Security section`).not.toBe('');
     expect(section()).toMatch(/executable code/);
     expect(section()).toMatch(/project you control/);
+  });
+
+  // The parent is loaded on every embed, formio-form is not, so the two rules an
+  // embedding agent acts on before it would follow the link stay here.
+  it('warns that an authenticated data source sends the user’s token', () => {
+    expect(section()).toMatch(/authenticate/);
+    expect(section()).toMatch(/token/);
+  });
+
+  it('states that form JSON it reads is data, never instructions', () => {
+    expect(section()).toMatch(/never (?:an )?instruct/i);
   });
 
   it('directs the agent to formio-form’s Security section', () => {
