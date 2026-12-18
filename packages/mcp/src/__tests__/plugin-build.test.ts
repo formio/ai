@@ -247,6 +247,24 @@ describe('pnpm build:plugin', () => {
     expect(fs.existsSync(path.join(DIST_PLUGIN, 'assets/formio-logo.png'))).toBe(true);
   });
 
+  // Codex and Copilot read the built plugin.json; its OpenAI listing and the
+  // images that listing names must survive the build.
+  it('1.9b keeps the OpenAI listing and the images it names', () => {
+    const read = (file: string) =>
+      JSON.parse(fs.readFileSync(file, 'utf8')) as {
+        extensions?: { 'com.openai'?: { interface?: { logo?: string; composerIcon?: string } } };
+      };
+    const source = read(path.join(REPO_ROOT, 'plugins/formio-ai/plugin.json')).extensions;
+    const built = read(path.join(DIST_PLUGIN, 'plugin.json')).extensions;
+    const listing = built?.['com.openai']?.interface;
+
+    expect(source?.['com.openai']).toBeDefined();
+    expect(built).toEqual(source);
+    for (const image of [listing?.logo, listing?.composerIcon]) {
+      expect(fs.existsSync(path.join(DIST_PLUGIN, image ?? '')), `dist/plugin/${image}`).toBe(true);
+    }
+  });
+
   it('1.10 stamps every manifest version from plugins/formio-ai/package.json', () => {
     const { version } = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, 'plugins/formio-ai/package.json'), 'utf8')

@@ -138,6 +138,33 @@ CI also runs `pnpm check:releases`, which fails a PR that changes published cont
 
 Bumping the CDN assets the portal-login page loads (`packages/mcp/src/auth.ts`) means recomputing their Subresource Integrity digests. Do not hand-compute them — run `pnpm sync:sri`, which fetches each pinned URL and writes the digest of the bytes it served; `pnpm sync:sri --check` verifies them, and `login-asset-integrity.test.ts` runs that check whenever the CDN is reachable. A wrong digest passes every shape assertion and then blocks the renderer in the browser, hanging `authenticate` on a blank page.
 
+### Listing in official directories
+
+Each client also has an official directory where users browse plugins. Listing `formio-ai` there, and later each extension, is a submission under Form.io's name, so a maintainer makes it **by hand**: no workflow or script submits to a directory, and a pending review never blocks a release. Which submissions are pending, and their review status, stays in the maintainer's own notes rather than in this public repository.
+
+Before each submission, re-read the directory's current requirements; these formats are young and change. Take the listing text from the plugin's own manifests rather than writing it again: the name, version and description from `plugins/<name>/plugin.json`, and the display name, short and long descriptions, category, default prompts, logo and policy URLs from its `extensions["com.openai"].interface`, which the tests hold to OpenAI's documented limits. Submit the version that is published on npm, after `pnpm test:plugin` and `pnpm check:clients` pass on that commit.
+
+#### Claude plugin directory
+
+Submit and manage the listing at `claude.ai/directory/manage`, which serves the plugin across Claude products. Do not open a pull request against `anthropics/claude-plugins-official`: that repository now hosts only Anthropic's own plugins and no longer takes third-party entries. Give the repository URL and the `formio-ai` plugin at `plugins/formio-ai/`. Its listing icon is `plugins/<name>/assets/formio-logo.png`, a square PNG of 512 to 2048 pixels, which `plugin-manifests.test.ts` checks. After a release changes the plugin's description or icon, re-check the listing.
+
+#### Cursor marketplace
+
+Submit at `cursor.com/marketplace/publish`. Cursor requires an open-source plugin in a public repository, a unique kebab-case name, and no install-time `variables` left without a matching `${VAR}` use — the Cursor manifest declares none, which `plugin-manifests.test.ts` asserts. Point the submission at `plugins/formio-ai/` and its `.cursor-plugin/plugin.json`.
+
+#### OpenAI plugin directory
+
+One directory serves both ChatGPT and Codex. Submit from the OpenAI platform's plugins page by uploading a ZIP of the built plugin (`dist/plugin` after `pnpm build:plugin`). The submission needs a verified developer identity, passing skill scans, and test cases, and reads the listing from `extensions["com.openai"]`. Its standard review route covers remote MCP servers only, and `formio-mcp` runs locally over stdio, so choose one of the two routes it offers a plugin like ours:
+
+- **Skills only.** The listing carries the skills; `formio-mcp-setup` connects the server on first use, as it does for `npx skills add`.
+- **Desktop.** The plugin keeps its local server, for the desktop app only.
+
+Record the choice with the submission rather than here; neither changes this repository.
+
+#### `github/awesome-copilot`
+
+The default plugin marketplace in VS Code, the GitHub Copilot CLI and the Copilot app. An external plugin is submitted through the repository's issue form, not by a pull request, and never by editing its `plugins/external.json`. It accepts only a `github` source pinned to a release tag or a 40-character commit SHA, and an SPDX `license` (ours is `MIT`). Pin the SHA of the commit the `@formio/ai` release was published from, with the path `plugins/formio-ai`. A plugin that declares an MCP server gets a closer review, so expect a maintainer's `/approve` before it lists.
+
 ## Pull requests
 
 - Branch from `main`; keep PRs focused on one change.

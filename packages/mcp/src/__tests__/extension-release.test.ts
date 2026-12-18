@@ -101,6 +101,23 @@ describe('pnpm build:extension uag', () => {
   it.each(MANIFESTS)('stamps the package version into %s', (manifest) => {
     expect(readJson(path.join(DIST_EXTENSION, manifest)).version).toBe(extensionVersion());
   });
+
+  it('keeps the OpenAI listing and the images it names', () => {
+    const source = readJson(path.join(REPO_ROOT, 'plugins/formio-ai-uag/plugin.json'))
+      .extensions as
+      Record<string, { interface?: { logo?: string; composerIcon?: string } }> | undefined;
+    const built = readJson(path.join(DIST_EXTENSION, 'plugin.json')).extensions as typeof source;
+    const listing = built?.['com.openai']?.interface;
+
+    expect(source?.['com.openai']).toBeDefined();
+    expect(built).toEqual(source);
+    for (const image of [listing?.logo, listing?.composerIcon]) {
+      expect(
+        fs.existsSync(path.join(DIST_EXTENSION, image ?? '')),
+        `dist/extensions/uag/${image}`
+      ).toBe(true);
+    }
+  });
 });
 
 describe('the extension build refuses a broken source', () => {

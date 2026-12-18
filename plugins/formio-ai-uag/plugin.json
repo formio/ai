@@ -11,5 +11,28 @@
   "homepage": "https://form.io",
   "repository": "https://github.com/formio/ai",
   "license": "MIT",
-  "keywords": ["formio", "form.io", "uag", "agentic-forms", "skills"]
+  "keywords": ["formio", "form.io", "uag", "agentic-forms", "skills"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Form.io UAG",
+        "shortDescription": "Agentic forms with the UAG",
+        "longDescription": "Agentic forms with the Form.io Universal Agent Gateway (UAG) 2.0: agent-ready forms, tasks, the chat widget, Agentic Formflow, Run task workflows, and UAG deployment. An extension of the formio-ai plugin, which provides the Form.io MCP server.",
+        "developerName": "Form.io",
+        "category": "Developer Tools",
+        "capabilities": ["Read", "Write"],
+        "defaultPrompt": [
+          "Let an AI agent triage every new submission of my support form.",
+          "Add a chat that helps users fill in my intake form.",
+          "Make my claim form agent-ready for the Universal Agent Gateway."
+        ],
+        "brandColor": "#6AB445",
+        "logo": "./assets/formio-logo.png",
+        "composerIcon": "./assets/formio-logo.png",
+        "websiteURL": "https://form.io",
+        "privacyPolicyURL": "https://form.io/privacy/",
+        "termsOfServiceURL": "https://form.io/terms/"
+      }
+    }
+  }
 }

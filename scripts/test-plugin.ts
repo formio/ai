@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkClientInstalls } from './check-client-installs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
@@ -325,6 +326,26 @@ async function exerciseVendoredServer() {
   }
 }
 
+// Every client's marketplace index must resolve to a plugin that client can
+// load, from the source tree and from the build this smoke test exercises.
+function validateClientInstalls() {
+  const builtExtension = path.join(REPO_ROOT, 'dist/extensions/uag');
+  for (const [label, directories] of [
+    ['source tree', {}],
+    [
+      'build output',
+      {
+        'formio-ai': DIST_PLUGIN,
+        ...(fs.existsSync(builtExtension) ? { 'formio-ai-uag': builtExtension } : {}),
+      },
+    ],
+  ] as const) {
+    const { installs, problems } = checkClientInstalls({ root: REPO_ROOT, directories });
+    if (problems.length > 0) fail(`client installs (${label}):\n  ${problems.join('\n  ')}`);
+    console.log(`✓ ${installs.length} client installs resolve from the ${label}`);
+  }
+}
+
 async function main() {
   assertBuildExists();
   validateManifest();
@@ -332,6 +353,7 @@ async function main() {
   validateCursorManifest();
   validateManifestVersionsAgree();
   validateSkills();
+  validateClientInstalls();
   await exerciseVendoredServer();
   console.log('plugin smoke-test passed');
 }

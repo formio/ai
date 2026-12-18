@@ -9,7 +9,7 @@
 // The one thing the README must never do again is imply a single MCP config file
 // works everywhere: Codex is TOML-only, and VS Code uses a `servers` key.
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -53,30 +53,71 @@ describe('README install routes', () => {
     expect(text).toContain('/plugin install formio-ai@formio');
   });
 
-  // A marketplace whose install has not been verified end to end says so rather
-  // than naming a command: publishing an unverified recipe costs the reader more
-  // than an honest gap does. Each per-client section must carry one or the other.
+  // Every client with a plugin route names its install steps
+  // (`multi-client-distribution` spec): no "coming soon" placeholders remain.
   //
-  // Asserted over the `#### <Client>` sections the README uses now — the table it
+  // Asserted over the `#### <Client>` sections the README uses — the table it
   // used to carry was removed deliberately, and matching table rows made this
   // suite silently vacuous once it went.
-  it('either names the install command or marks the route as not live yet', () => {
-    const text = readme();
-    const sections = [...text.matchAll(/^#### (.+)$/gm)];
-    const perClient = sections
-      .map((match, index) => {
-        const start = match.index ?? 0;
-        const next = sections[index + 1]?.index ?? text.length;
-        return { client: match[1].trim(), body: text.slice(start, next) };
-      })
-      .filter(({ client }) => /Claude Code|Cursor|Codex|Copilot|VS Code/i.test(client));
+  const PLUGIN_CLIENTS = ['Claude Code', 'Cursor', 'Codex', 'GitHub Copilot CLI', 'VS Code'];
 
-    expect(perClient.length, 'one section per marketplace client').toBeGreaterThanOrEqual(4);
-    for (const { client, body } of perClient) {
-      expect(body, `${client} must name a command or say the route is not live`).toMatch(
-        /```|`[^`]+`|coming soon/i
-      );
+  function clientSections(): Array<{ client: string; body: string }> {
+    const text = gettingStarted();
+    const sections = [...text.matchAll(/^#### (.+)$/gm)];
+    return sections.map((match, index) => {
+      const start = match.index ?? 0;
+      const next = sections[index + 1]?.index ?? text.length;
+      return { client: match[1].trim(), body: text.slice(start, next) };
+    });
+  }
+
+  it('has an install section for every plugin client', () => {
+    const clients = clientSections().map((section) => section.client);
+    expect(clients).toEqual(expect.arrayContaining(PLUGIN_CLIENTS));
+  });
+
+  it('names the install steps for every client, never a placeholder', () => {
+    for (const { client, body } of clientSections()) {
+      expect(body, `${client} must name its install steps`).toMatch(/```/);
+      expect(body, `${client} still says coming soon`).not.toMatch(/coming soon/i);
     }
+  });
+
+  it('installs from this repository in each client', () => {
+    const body = (client: string) =>
+      clientSections().find((section) => section.client === client)?.body ?? '';
+    expect(body('Codex')).toContain('codex plugin marketplace add formio/ai');
+    expect(body('GitHub Copilot CLI')).toContain('copilot plugin marketplace add formio/ai');
+    expect(body('GitHub Copilot CLI')).toContain('copilot plugin install formio-ai@formio');
+    expect(body('VS Code')).toContain('chat.plugins.enabled');
+    expect(body('VS Code')).toContain('chat.plugins.marketplaces');
+    expect(body('VS Code')).toContain(
+      'vscode://chat-plugin/install?source=formio%2Fai&plugin=formio-ai'
+    );
+  });
+
+  // The Codex IDE extension does not load plugins; its users take the skills route.
+  it('sends the Codex IDE extension to the skills-only route', () => {
+    const codex = clientSections().find((section) => section.client === 'Codex')?.body ?? '';
+    expect(codex).toMatch(/IDE extension/);
+    expect(codex).toContain('npx skills add formio/ai');
+  });
+
+  // Rows are clients, columns are formio-ai and each extension plugin directory.
+  it('carries a client-by-plugin matrix covering every client and plugin', () => {
+    const extensions = readdirSync(join(repoRoot, 'plugins'))
+      .filter((dir) => dir.startsWith('formio-ai-'))
+      .sort();
+    const lines = gettingStarted().split('\n');
+    const header = lines.find((line) => line.startsWith('| Client |')) ?? '';
+    const columns = header.split('|').map((cell) => cell.trim().replace(/`/g, ''));
+    expect(columns).toEqual(expect.arrayContaining(['formio-ai', ...extensions]));
+
+    const rows = lines
+      .slice(lines.indexOf(header) + 2)
+      .filter((line) => line.startsWith('|'))
+      .map((line) => line.split('|')[1].trim());
+    expect(rows).toEqual(expect.arrayContaining([...PLUGIN_CLIENTS, 'Codex IDE extension']));
   });
 
   it('presents the two routes as alternatives, not steps', () => {
@@ -127,6 +168,57 @@ describe('agent-facing and contributor docs', () => {
 
     expect(text).toMatch(/\.claude\/skills\/openspec|generated.*mirror|openspec.*generated/i);
     expect(text).toMatch(/openspec/i);
+  });
+});
+
+// Official-directory listings (`multi-client-distribution` spec): a committed
+// runbook, followed by hand. Nothing in the repository submits to a directory,
+// and which submissions are pending stays out of a public repository.
+describe('official-directory runbook', () => {
+  const DIRECTORIES = [
+    'Claude plugin directory',
+    'Cursor marketplace',
+    'OpenAI plugin directory',
+    '`github/awesome-copilot`',
+  ];
+
+  function runbook(): string {
+    const text = contributing();
+    const start = text.search(/^#{2,3} Listing in official directories$/m);
+    if (start === -1) return '';
+    const level = (text.slice(start).match(/^#+/) ?? ['##'])[0].length;
+    const bodyStart = text.indexOf('\n', start) + 1;
+    const next = text.slice(bodyStart).search(new RegExp(`^#{2,${level}} `, 'm'));
+    return next === -1 ? text.slice(start) : text.slice(start, bodyStart + next);
+  }
+
+  it('CONTRIBUTING.md has a subsection per directory', () => {
+    const headings = [...runbook().matchAll(/^#{3,4} (.+)$/gm)].map((match) => match[1].trim());
+    expect(headings).toEqual(expect.arrayContaining(DIRECTORIES));
+  });
+
+  it('takes the listing text from the manifests rather than restating it', () => {
+    expect(runbook()).toContain('extensions["com.openai"]');
+  });
+
+  it('says submissions are made by hand and their status is not committed', () => {
+    expect(runbook()).toMatch(/by hand/);
+    expect(runbook()).toMatch(/status/i);
+  });
+
+  it('no workflow or script submits to a directory', () => {
+    const files = [
+      ...readdirSync(join(repoRoot, '.github/workflows')).map(
+        (file) => `.github/workflows/${file}`
+      ),
+      ...readdirSync(join(repoRoot, 'scripts')).map((file) => `scripts/${file}`),
+    ];
+    const submitting = files.filter((file) =>
+      /platform\.openai\.com\/plugins|cursor\.com\/marketplace\/publish|awesome-copilot|claude-plugins-official|claude\.ai\/directory/.test(
+        readFileSync(join(repoRoot, file), 'utf8')
+      )
+    );
+    expect(submitting).toEqual([]);
   });
 });
 
