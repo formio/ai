@@ -66,7 +66,7 @@ flowchart TB
 
 **Skills are knowledge, not code.** A skill is a markdown document the agent reads on demand. It contains the conventions — how a Form.io resource should be modeled, what a Login Action's settings look like, which components exist, how `@formio/angular`'s `FormioResource` is wired — that the agent would otherwise guess at.
 
-**The MCP server is the only build-time path to your deployment.** Skills are explicitly forbidden from hand-rolling HTTP requests against a Form.io deployment or writing a throwaway script that does it for them. If a tool is missing, the skill stops and reports it. That ban covers **build-time** work only — the application being generated is expected to call the Form.io REST API at runtime, and [`formio-api`](./plugin/skills/formio-api/SKILL.md)'s runtime-scope references exist for exactly that code.
+**The MCP server is the only build-time path to your deployment.** Skills are explicitly forbidden from hand-rolling HTTP requests against a Form.io deployment or writing a throwaway script that does it for them. If a tool is missing, the skill stops and reports it. That ban covers **build-time** work only — the application being generated is expected to call the Form.io REST API at runtime, and [`formio-api`](./plugins/formio-ai/skills/formio-api/SKILL.md)'s runtime-scope references exist for exactly that code.
 
 **The Enterprise Server is the composable backend.** The data model, RBAC, audit trail, and submission API are not generated into your app — they are configured on the platform and consumed by it.
 
@@ -82,21 +82,21 @@ A single monolithic "Form.io skill" would be loaded in full for every request, w
 
 | Role | Skill | What it owns |
 | --- | --- | --- |
-| **Orchestrator** | [`formio-application`](./plugin/skills/formio-application/SKILL.md) | The whole "build/extend an app" pipeline: intent → plan → import → framework handoff. |
-| **Orchestrator** | [`formio-form-builder`](./plugin/skills/formio-form-builder/SKILL.md) | The whole "build one form" pipeline: intent → schema → save → optional embed. Plus the edit lane for an existing form. |
-| **Planner** | [`formio-resource-planner`](./plugin/skills/formio-resource-planner/SKILL.md) | The data model. Interviews, classifies each entity as Resource or Form, and emits the `template.md` + `template.json` pair. Calls no MCP tool. |
-| **Framework implementor** | [`formio-angular`](./plugin/skills/formio-angular/SKILL.md) | Angular apps via `@formio/angular`. A router over two branches: five gated phases for an application, or a single-form embed; delegates to `formio-angular-resources` and `formio-angular-form`. |
-| **Framework implementor** | [`formio-react`](./plugin/skills/formio-react/SKILL.md) | React apps (Vite + React Router data routers) via `@formio/react`. A router over three branches; delegates to `formio-react-resources` and `formio-react-form`. |
-| **Embedding** | [`formio-form`](./plugin/skills/formio-form/SKILL.md) | Framework-agnostic embedding with `@formio/js`, and **all** definition-level behavior — conditionals, calculated values, custom validation, cascading selects, wizard page logic — whatever the host framework. |
-| **Reference** | [`formio-schema`](./plugin/skills/formio-schema/SKILL.md) | Form.io JSON document shapes: projects, forms/resources, submissions, components. |
-| **Reference** | [`formio-actions`](./plugin/skills/formio-actions/SKILL.md) | Per-form server-side behavior: Save, Login, Role Assignment, Group Assignment, Email, Webhook — anatomy, handlers, methods, priorities, conditions. |
-| **Reference** | [`formio-auth`](./plugin/skills/formio-auth/SKILL.md) | Auth architecture on top of the model: SSO (OIDC/OAuth, SAML, LDAP), Token Swap, Custom JWT, passwordless, JWT/session mechanics, 2FA, reCAPTCHA, RBAC tuning. |
-| **Reference** | [`formio-api`](./plugin/skills/formio-api/SKILL.md) | The full REST surface across platform, project, runtime, and PDF scopes. |
-| **Reference** | [`formio-sdk`](./plugin/skills/formio-sdk/SKILL.md) | `@formio/js` and `@formio/js/utils` — statics, instances, `Formio.createForm`, plugins, `Utils`. |
-| **Catalog** | [`formio-extensions`](./plugin/skills/formio-extensions/SKILL.md) | Requests for a capability installed separately, as an [extension](./extensions/README.md). Hands the request to the extension's skill when it is installed, and gives the install command when it is not. |
-| **Bootstrap** | [`formio-mcp-setup`](./plugin/skills/formio-mcp-setup/SKILL.md) | Connecting the MCP server to whichever client is running, and capturing the project URL. The single remedy every other skill offers when the tools are absent. |
+| **Orchestrator** | [`formio-application`](./plugins/formio-ai/skills/formio-application/SKILL.md) | The whole "build/extend an app" pipeline: intent → plan → import → framework handoff. |
+| **Orchestrator** | [`formio-form-builder`](./plugins/formio-ai/skills/formio-form-builder/SKILL.md) | The whole "build one form" pipeline: intent → schema → save → optional embed. Plus the edit lane for an existing form. |
+| **Planner** | [`formio-resource-planner`](./plugins/formio-ai/skills/formio-resource-planner/SKILL.md) | The data model. Interviews, classifies each entity as Resource or Form, and emits the `template.md` + `template.json` pair. Calls no MCP tool. |
+| **Framework implementor** | [`formio-angular`](./plugins/formio-ai/skills/formio-angular/SKILL.md) | Angular apps via `@formio/angular`. A router over two branches: five gated phases for an application, or a single-form embed; delegates to `formio-angular-resources` and `formio-angular-form`. |
+| **Framework implementor** | [`formio-react`](./plugins/formio-ai/skills/formio-react/SKILL.md) | React apps (Vite + React Router data routers) via `@formio/react`. A router over three branches; delegates to `formio-react-resources` and `formio-react-form`. |
+| **Embedding** | [`formio-form`](./plugins/formio-ai/skills/formio-form/SKILL.md) | Framework-agnostic embedding with `@formio/js`, and **all** definition-level behavior — conditionals, calculated values, custom validation, cascading selects, wizard page logic — whatever the host framework. |
+| **Reference** | [`formio-schema`](./plugins/formio-ai/skills/formio-schema/SKILL.md) | Form.io JSON document shapes: projects, forms/resources, submissions, components. |
+| **Reference** | [`formio-actions`](./plugins/formio-ai/skills/formio-actions/SKILL.md) | Per-form server-side behavior: Save, Login, Role Assignment, Group Assignment, Email, Webhook — anatomy, handlers, methods, priorities, conditions. |
+| **Reference** | [`formio-auth`](./plugins/formio-ai/skills/formio-auth/SKILL.md) | Auth architecture on top of the model: SSO (OIDC/OAuth, SAML, LDAP), Token Swap, Custom JWT, passwordless, JWT/session mechanics, 2FA, reCAPTCHA, RBAC tuning. |
+| **Reference** | [`formio-api`](./plugins/formio-ai/skills/formio-api/SKILL.md) | The full REST surface across platform, project, runtime, and PDF scopes. |
+| **Reference** | [`formio-sdk`](./plugins/formio-ai/skills/formio-sdk/SKILL.md) | `@formio/js` and `@formio/js/utils` — statics, instances, `Formio.createForm`, plugins, `Utils`. |
+| **Catalog** | [`formio-extensions`](./plugins/formio-ai/skills/formio-extensions/SKILL.md) | Requests for a capability installed separately, as an [extension](./plugins/README.md). Hands the request to the extension's skill when it is installed, and gives the install command when it is not. |
+| **Bootstrap** | [`formio-mcp-setup`](./plugins/formio-ai/skills/formio-mcp-setup/SKILL.md) | Connecting the MCP server to whichever client is running, and capturing the project URL. The single remedy every other skill offers when the tools are absent. |
 
-Nested sub-skills — [`formio-angular-resources`](./plugin/skills/formio-angular/formio-angular-resources/SKILL.md), [`formio-angular-form`](./plugin/skills/formio-angular/formio-angular-form/SKILL.md), [`formio-react-resources`](./plugin/skills/formio-react/formio-react-resources/SKILL.md), [`formio-react-form`](./plugin/skills/formio-react/formio-react-form/SKILL.md) — are **loaded by file path** by their parent, not activated by name. They do the per-resource and per-form generation work.
+Nested sub-skills — [`formio-angular-resources`](./plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md), [`formio-angular-form`](./plugins/formio-ai/skills/formio-angular/formio-angular-form/SKILL.md), [`formio-react-resources`](./plugins/formio-ai/skills/formio-react/formio-react-resources/SKILL.md), [`formio-react-form`](./plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md) — are **loaded by file path** by their parent, not activated by name. They do the per-resource and per-form generation work.
 
 ## How a skill gets loaded
 
@@ -555,7 +555,7 @@ flowchart LR
 
 The seams are deliberate, so extension is additive:
 
-- **A new framework** — write the implementor skill, then add a row to [`formio-application/FRAMEWORK.md`](./plugin/skills/formio-application/FRAMEWORK.md)'s registry table — entry skill, extend sub-skill path, detection signal, and a `Default` cell set to `no`. The orchestrator needs no other change; adding a framework is a row. The new skill has to accept the two existing handoff payloads unchanged, because the orchestrator does not adapt per framework:
+- **A new framework** — write the implementor skill, then add a row to [`formio-application/FRAMEWORK.md`](./plugins/formio-ai/skills/formio-application/FRAMEWORK.md)'s registry table — entry skill, extend sub-skill path, detection signal, and a `Default` cell set to `no`. The orchestrator needs no other change; adding a framework is a row. The new skill has to accept the two existing handoff payloads unchanged, because the orchestrator does not adapt per framework:
 
   ```
   // build-new → entry skill
@@ -569,7 +569,7 @@ The seams are deliberate, so extension is additive:
   ```
 
   `formio-react` extends the second payload with `branch: 'greenfield' | 'existing'` and, on the existing branch, its inspection findings — an addition its own sub-skill consumes, not something the orchestrator supplies.
-- **A new Form.io product** — an extension under [`extensions/`](./extensions/README.md#adding-an-extension): a plugin of its own, reached from the core through one registry row in `formio-extensions`, so the core's always-loaded descriptions do not grow with every product.
+- **A new Form.io product** — an extension under [`plugins/`](./plugins/README.md#adding-an-extension): a plugin of its own, reached from the core through one registry row in `formio-extensions`, so the core's always-loaded descriptions do not grow with every product.
 - **A new capability area** — a new reference skill with a three-clause description whose "not for" clause disambiguates it from its neighbors, plus an `## MCP Tool Preference` section.
 - **A new MCP tool** — register it through `registerAllTools` in `packages/mcp-server/`, then reference it from the skills that should prefer it over raw HTTP.
 

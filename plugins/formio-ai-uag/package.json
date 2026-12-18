@@ -15,14 +15,14 @@
     "claude-code",
     "cursor"
   ],
-  "homepage": "https://github.com/formio/ai/tree/main/extensions/uag#readme",
+  "homepage": "https://github.com/formio/ai/tree/main/plugins/formio-ai-uag#readme",
   "bugs": {
     "url": "https://github.com/formio/ai/issues"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/formio/ai.git",
-    "directory": "extensions/uag"
+    "directory": "plugins/formio-ai-uag"
   },
   "formioExtension": {
     "installRepository": "formio/uag"

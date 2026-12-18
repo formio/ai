@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const angularRoot = join(repoRoot, 'plugin/skills/formio-angular');
+const angularRoot = join(repoRoot, 'plugins/formio-ai/skills/formio-angular');
 
 const doc = (rel: string) => readFileSync(join(angularRoot, rel), 'utf8');
 

@@ -53,7 +53,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const examplesRoot = join(repoRoot, 'plugin/skills/formio-resource-planner/references/examples');
+const examplesRoot = join(
+  repoRoot,
+  'plugins/formio-ai/skills/formio-resource-planner/references/examples'
+);
 
 type AccessEntry = { type?: string; roles?: string[] };
 

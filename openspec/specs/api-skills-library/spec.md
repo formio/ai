@@ -4,7 +4,7 @@ Defines the structure of the consolidated Form.io API skill — one activatable 
 ## Requirements
 ### Requirement: Consolidated Form.io API skill structure
 
-The Form.io API skill library SHALL be implemented as a single activatable skill at `plugin/skills/formio-api/SKILL.md` whose body indexes per-capability-group reference documents stored under `plugin/skills/formio-api/references/<group>.md`.
+The Form.io API skill library SHALL be implemented as a single activatable skill at `plugins/formio-ai/skills/formio-api/SKILL.md` whose body indexes per-capability-group reference documents stored under `plugins/formio-ai/skills/formio-api/references/<group>.md`.
 
 Reference documents SHALL NOT have YAML frontmatter. Only the router `SKILL.md` carries frontmatter (`name: formio-api`, `description`).
 
@@ -18,23 +18,23 @@ The library SHALL cover these 17 capability groups as reference documents:
 
 #### Scenario: Router skill exists with correct frontmatter
 
-- **WHEN** `plugin/skills/formio-api/SKILL.md` is parsed
+- **WHEN** `plugins/formio-ai/skills/formio-api/SKILL.md` is parsed
 - **THEN** its frontmatter SHALL contain exactly `name` and `description`
 - **AND** `name` SHALL equal `formio-api`
 
 #### Scenario: Every required reference group has a file
 
 - **WHEN** the library is inspected
-- **THEN** `plugin/skills/formio-api/references/<group>.md` SHALL exist and be non-empty for every group in `REQUIRED_REFERENCE_GROUPS`
+- **THEN** `plugins/formio-ai/skills/formio-api/references/<group>.md` SHALL exist and be non-empty for every group in `REQUIRED_REFERENCE_GROUPS`
 
 #### Scenario: Reference files have no frontmatter
 
-- **WHEN** any `plugin/skills/formio-api/references/*.md` is parsed
+- **WHEN** any `plugins/formio-ai/skills/formio-api/references/*.md` is parsed
 - **THEN** the parsed frontmatter SHALL be empty (the file SHALL NOT begin with `---`)
 
 ### Requirement: Runtime references MUST document the requests the default project accepts
 
-`plugin/skills/formio-api/references/runtime-*.md` SHALL document runtime behaviour as the Form.io server implements it:
+`plugins/formio-ai/skills/formio-api/references/runtime-*.md` SHALL document runtime behaviour as the Form.io server implements it:
 
 - Self-registration posts to `{projectUrl}/user/register/submission`, whose Save and Login actions create the user and return the JWT in the `x-jwt-token` response header; `POST {projectUrl}/user/submission` is not presented as registration, because the default project grants Anonymous no create on `user`.
 - An expired or revoked token is recognised by HTTP status 440, not by the response text.
@@ -90,7 +90,7 @@ The library SHALL cover these 17 capability groups as reference documents:
 
 ### Requirement: platform-staging.md documents versions and deploy as the server implements them
 
-`plugin/skills/formio-api/references/platform-staging.md` SHALL document that version tags are shared across a project family, that `POST {projectUrl}/tag` snapshots the project's current export when no `template` is sent and sets the project's `tag`, that `GET {projectUrl}/tag/current` reports a project's current version, that `POST {projectUrl}/deploy` accepts `{ type: 'tag', tag }` as well as `{ type: 'template', template }` and runs the project importer, and that its MCP Tool Preference names `project_tag_list`, `project_tag_create`, and `project_export` with `tag`. It SHALL NOT claim a 409 for a protected stage.
+`plugins/formio-ai/skills/formio-api/references/platform-staging.md` SHALL document that version tags are shared across a project family, that `POST {projectUrl}/tag` snapshots the project's current export when no `template` is sent and sets the project's `tag`, that `GET {projectUrl}/tag/current` reports a project's current version, that `POST {projectUrl}/deploy` accepts `{ type: 'tag', tag }` as well as `{ type: 'template', template }` and runs the project importer, and that its MCP Tool Preference names `project_tag_list`, `project_tag_create`, and `project_export` with `tag`. It SHALL NOT claim a 409 for a protected stage.
 
 #### Scenario: No 409 claim
 

@@ -9,7 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const subSkillDir = join(repoRoot, 'plugin/skills/formio-angular/formio-angular-resources');
+const subSkillDir = join(
+  repoRoot,
+  'plugins/formio-ai/skills/formio-angular/formio-angular-resources'
+);
 const read = (rel: string): string => readFileSync(join(subSkillDir, rel), 'utf8');
 
 const markdownUnder = (dir: string): string[] =>
@@ -96,7 +99,7 @@ describe('formio-angular-resources cites the orchestrator as it is', () => {
 
   it('names no repository path', () => {
     const offenders = markdownUnder(subSkillDir).filter((path) =>
-      readFileSync(path, 'utf8').includes('plugin/skills/')
+      readFileSync(path, 'utf8').includes('plugins/formio-ai')
     );
     expect(offenders).toEqual([]);
   });

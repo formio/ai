@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const frameworkMd = join(repoRoot, 'plugin/skills/formio-application/FRAMEWORK.md');
-const applicationSkillMd = join(repoRoot, 'plugin/skills/formio-application/SKILL.md');
+const frameworkMd = join(repoRoot, 'plugins/formio-ai/skills/formio-application/FRAMEWORK.md');
+const applicationSkillMd = join(repoRoot, 'plugins/formio-ai/skills/formio-application/SKILL.md');
 
 const framework = () => readFileSync(frameworkMd, 'utf8');
 

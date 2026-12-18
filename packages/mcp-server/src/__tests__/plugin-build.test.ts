@@ -9,7 +9,7 @@ const DIST_PLUGIN = path.join(REPO_ROOT, 'dist/plugin');
 const PLUGIN_JSON = path.join(DIST_PLUGIN, '.claude-plugin/plugin.json');
 const VENDORED_SERVER = path.join(DIST_PLUGIN, 'server/stdio.js');
 const SKILLS_DIR = path.join(DIST_PLUGIN, 'skills');
-const PLUGIN_SRC_README = path.join(REPO_ROOT, 'plugin/README.md');
+const PLUGIN_SRC_README = path.join(REPO_ROOT, 'plugins/formio-ai/README.md');
 const DIST_README = path.join(DIST_PLUGIN, 'README.md');
 // FORMIO_DEFAULT_PROJECT_URL is gone: the environment is the weakest resolution
 // source, so a project set there already suggests without pinning, which is what
@@ -87,7 +87,7 @@ describe('pnpm build:plugin', () => {
   });
 
   // A drifted copy would ship a server other than this commit's. Asserted on the
-  // script rather than by editing plugin/server/, which every other suite reads.
+  // script rather than by editing plugins/formio-ai/server/, which every other suite reads.
   it('1.2b refuses to build a plugin whose vendored server has drifted', () => {
     const script = fs.readFileSync(path.join(REPO_ROOT, 'scripts/build-plugin.ts'), 'utf8');
 
@@ -113,14 +113,14 @@ describe('pnpm build:plugin', () => {
     }
   });
 
-  it('1.4 publishes plugin/README.md documenting every server-config env var', () => {
+  it('1.4 publishes plugins/formio-ai/README.md documenting every server-config env var', () => {
     expect(fs.existsSync(PLUGIN_SRC_README)).toBe(true);
     expect(fs.existsSync(DIST_README)).toBe(true);
     const srcReadme = fs.readFileSync(PLUGIN_SRC_README, 'utf8');
     const distReadme = fs.readFileSync(DIST_README, 'utf8');
     expect(distReadme).toBe(srcReadme);
     for (const envVar of REQUIRED_ENV_VARS) {
-      expect(srcReadme, `plugin/README.md must document ${envVar}`).toContain(envVar);
+      expect(srcReadme, `plugins/formio-ai/README.md must document ${envVar}`).toContain(envVar);
     }
     expect(srcReadme).toMatch(/required/i);
     expect(srcReadme).toMatch(/\/user\/login/);
@@ -176,7 +176,7 @@ describe('pnpm build:plugin', () => {
     expect(result.stdout).toContain('form_list');
   }, 60_000);
 
-  // The vendored server sits beside plugin/package.json — @formio/ai's manifest,
+  // The vendored server sits beside plugins/formio-ai/package.json — @formio/ai's manifest,
   // not the server's — so a version read from the nearest package.json at run time
   // would be the plugin's. The server's own version is a stamped module instead.
   it('1.13 reports the @formio/mcp package version from server_status', () => {
@@ -244,9 +244,9 @@ describe('pnpm build:plugin', () => {
     expect(fs.existsSync(path.join(DIST_PLUGIN, 'assets/formio-logo.png'))).toBe(true);
   });
 
-  it('1.10 stamps every manifest version from plugin/package.json', () => {
+  it('1.10 stamps every manifest version from plugins/formio-ai/package.json', () => {
     const { version } = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'plugin/package.json'), 'utf8')
+      fs.readFileSync(path.join(REPO_ROOT, 'plugins/formio-ai/package.json'), 'utf8')
     ) as { version: string };
 
     for (const rel of ['plugin.json', '.cursor-plugin/plugin.json', '.claude-plugin/plugin.json']) {
@@ -286,11 +286,11 @@ describe('pnpm build:plugin', () => {
 
   // A build is a read of the source tree, not a write to it. `prepublishOnly`
   // runs this build, so a build that stamps versions mutates committed manifests
-  // during a release — and after any hand-edit of plugin/package.json, outside
+  // during a release — and after any hand-edit of plugins/formio-ai/package.json, outside
   // any `changeset:version` run. Verification belongs to `pnpm sync:versions`.
   it('1.12 leaves the committed source manifests byte-identical', () => {
     const sources = ['plugin.json', '.cursor-plugin/plugin.json', '.claude-plugin/plugin.json'].map(
-      (rel) => path.join(REPO_ROOT, 'plugin', rel)
+      (rel) => path.join(REPO_ROOT, 'plugins/formio-ai', rel)
     );
     const before = sources.map((file) => fs.readFileSync(file, 'utf8'));
 
@@ -314,16 +314,16 @@ describe('pnpm build:plugin', () => {
   }, 120_000);
 });
 
-describe('plugin/package.json files list', () => {
+describe('plugins/formio-ai/package.json files list', () => {
   // A manifest present in the repo but missing from the tarball installs cleanly
   // from git and breaks from npm — the failure mode this guards.
   it('4.5 covers every manifest that ships', () => {
     const { files } = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'plugin/package.json'), 'utf8')
+      fs.readFileSync(path.join(REPO_ROOT, 'plugins/formio-ai/package.json'), 'utf8')
     ) as { files: string[] };
 
     for (const entry of ['plugin.json', 'mcp.json', '.cursor-plugin', 'assets']) {
-      expect(files, `plugin/package.json files must include ${entry}`).toContain(entry);
+      expect(files, `plugins/formio-ai/package.json files must include ${entry}`).toContain(entry);
     }
   });
 
@@ -331,7 +331,7 @@ describe('plugin/package.json files list', () => {
   // installed from the lockfile, so a package installed from npm needs both.
   it('4.5c ships the vendored server and the lockfile it installs from', () => {
     const { files } = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'plugin/package.json'), 'utf8')
+      fs.readFileSync(path.join(REPO_ROOT, 'plugins/formio-ai/package.json'), 'utf8')
     ) as { files: string[] };
 
     expect(files).toContain('server');
@@ -341,7 +341,7 @@ describe('plugin/package.json files list', () => {
   // `files` is a closed list, so the changelog only reaches npm by being named.
   it('4.5d ships the changelog anyone upgrading reads', () => {
     const { files } = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'plugin/package.json'), 'utf8')
+      fs.readFileSync(path.join(REPO_ROOT, 'plugins/formio-ai/package.json'), 'utf8')
     ) as { files: string[] };
 
     expect(files).toContain('CHANGELOG.md');
@@ -349,7 +349,7 @@ describe('plugin/package.json files list', () => {
 
   it('4.5b lists nothing the built tree lacks', () => {
     const { files } = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'plugin/package.json'), 'utf8')
+      fs.readFileSync(path.join(REPO_ROOT, 'plugins/formio-ai/package.json'), 'utf8')
     ) as { files: string[] };
 
     for (const entry of files) {

@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillDir = join(repoRoot, 'plugin/skills/formio-form-builder');
+const skillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-form-builder');
 
 const ALL_SKILL_DOCS = ['SKILL.md', 'FORM_TYPES.md', 'INTENT.md', 'SAVE.md', 'EMBED.md'] as const;
 

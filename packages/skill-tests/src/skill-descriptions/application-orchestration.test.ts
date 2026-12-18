@@ -12,7 +12,7 @@ import { liveSkillDocuments, skillDocument, skillDocumentExists } from './helper
 // asserts the specific rewrite, so a failure here names the concrete contract
 // that broke rather than just "a banned string appeared somewhere".
 
-const APPLICATION = 'plugin/skills/formio-application';
+const APPLICATION = 'plugins/formio-ai/skills/formio-application';
 const SKILL_MD = `${APPLICATION}/SKILL.md`;
 const MCP_CONFIG_MD = `${APPLICATION}/MCP_CONFIG.md`;
 

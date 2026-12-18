@@ -18,7 +18,7 @@ The sub-skill's directory name SHALL equal its declared `name`, as the Agent Ski
 
 `SETUP.md`, `BOOTSTRAP.md`, `CONFIG.md`, and `AUTH.md` MUST NOT contain skill frontmatter. They are loaded by the parent `SKILL.md` as reference documents, not independently triggerable skills.
 
-The directory `skills/formio-resource-angular/` MUST NOT exist. The symlink `.claude/skills/formio-resource-angular` MUST NOT exist; it is replaced by `.claude/skills/formio-angular` → `../../plugin/skills/formio-angular`.
+The directory `skills/formio-resource-angular/` MUST NOT exist. The symlink `.claude/skills/formio-resource-angular` MUST NOT exist; it is replaced by `.claude/skills/formio-angular` → `../../plugins/formio-ai/skills/formio-angular`.
 
 #### Scenario: Parent skill files exist
 
@@ -27,7 +27,7 @@ The directory `skills/formio-resource-angular/` MUST NOT exist. The symlink `.cl
 - **AND** `skills/formio-angular/formio-angular-resources/SKILL.md` exists
 - **AND** `skills/formio-angular/resources/` does not exist
 - **AND** `skills/formio-resource-angular/` does not exist
-- **AND** `.claude/skills/formio-angular` resolves to `plugin/skills/formio-angular/`
+- **AND** `.claude/skills/formio-angular` resolves to `plugins/formio-ai/skills/formio-angular/`
 
 #### Scenario: Sub-skill directory name matches its declared name
 
@@ -43,7 +43,7 @@ The directory `skills/formio-resource-angular/` MUST NOT exist. The symlink `.cl
 
 #### Scenario: No stale links into the old sub-skill path remain
 
-- **WHEN** the live surface is searched for the literal string `formio-angular/resources/` after the change is applied — every file under `plugin/skills/`, plus `CLAUDE.md`, `README.md`, and `plugin/README.md`
+- **WHEN** the live surface is searched for the literal string `formio-angular/resources/` after the change is applied — every file under `plugins/formio-ai/skills/`, plus `CLAUDE.md`, `README.md`, and `plugins/formio-ai/README.md`
 - **THEN** no matches are found
 - **AND** records of the change itself (`openspec/`) are out of scope, since they describe the pre-change state deliberately
 
@@ -165,7 +165,7 @@ The skill SHALL NOT run an Import phase. Template import into a Form.io project 
 
 #### Scenario: SETUP carries no URL wording of its own
 
-- **WHEN** `plugin/skills/formio-angular/SETUP.md` is read
+- **WHEN** `plugins/formio-ai/skills/formio-angular/SETUP.md` is read
 - **THEN** it does not enumerate the valid URL shapes
 - **AND** it contains no exit-code table, no URL validation rules, and no Base-URL derivation
 - **AND** it does not reference another skill's document as the owner of that wording
@@ -280,9 +280,9 @@ The parent `formio-angular` skill's interview MUST begin by asking whether a `te
 
 ### Requirement: Documentation and cross-references reflect the new layout
 
-`CLAUDE.md` SHALL, in its "Iterating on skills" section, name `formio-resource-planner` and `formio-angular` as the two skills that ship eval harnesses, with the resource sub-skill located at `plugin/skills/formio-angular/formio-angular-resources/`. Any reference to `formio-resource-angular` by name SHALL be `formio-angular` or `formio-angular-resources` (whichever scope the reference intends) in `CLAUDE.md` and in any skill cross-links inside the skills library (notably `skills/formio-resource-planner/evals/README.md`).
+`CLAUDE.md` SHALL, in its "Iterating on skills" section, name `formio-resource-planner` and `formio-angular` as the two skills that ship eval harnesses, with the resource sub-skill located at `plugins/formio-ai/skills/formio-angular/formio-angular-resources/`. Any reference to `formio-resource-angular` by name SHALL be `formio-angular` or `formio-angular-resources` (whichever scope the reference intends) in `CLAUDE.md` and in any skill cross-links inside the skills library (notably `skills/formio-resource-planner/evals/README.md`).
 
-Every path reference to the sub-skill — in `CLAUDE.md`, `README.md`, `plugin/README.md`, the parent skill's `SKILL.md` / `BOOTSTRAP.md` / `AUTH.md`, the sub-skill's own `references/*.md`, and its eval harness — SHALL point at `formio-angular-resources/` rather than `resources/`.
+Every path reference to the sub-skill — in `CLAUDE.md`, `README.md`, `plugins/formio-ai/README.md`, the parent skill's `SKILL.md` / `BOOTSTRAP.md` / `AUTH.md`, the sub-skill's own `references/*.md`, and its eval harness — SHALL point at `formio-angular-resources/` rather than `resources/`.
 
 Eval artifact paths SHALL remain `.eval-artifacts/formio-angular-resources/` in `skills/formio-angular/formio-angular-resources/evals/{grade.py,README.md,evals.json}`.
 
@@ -294,7 +294,7 @@ Eval artifact paths SHALL remain `.eval-artifacts/formio-angular-resources/` in 
 #### Scenario: Documentation points at the renamed directory
 
 - **WHEN** `CLAUDE.md` is inspected after the change is applied
-- **THEN** it locates the resource sub-skill at `plugin/skills/formio-angular/formio-angular-resources/`
+- **THEN** it locates the resource sub-skill at `plugins/formio-ai/skills/formio-angular/formio-angular-resources/`
 
 #### Scenario: Eval harness paths resolve after the rename
 
@@ -303,7 +303,7 @@ Eval artifact paths SHALL remain `.eval-artifacts/formio-angular-resources/` in 
 
 ### Requirement: BOOTSTRAP installs one named Angular skill, never the repository
 
-`plugin/skills/formio-angular/BOOTSTRAP.md` Step 2 SHALL install exactly the `angular-new-app` skill from `https://github.com/angular/skills` using the `skills` CLI's `--skill` flag: `npx skills add https://github.com/angular/skills --skill angular-new-app -a <agent> -y`. The `--all` flag SHALL NOT appear in any markdown file under `plugin/skills/formio-angular/`, because the CLI defines it as shorthand for `--skill '*' --agent '*' -y`, which installs every skill in the repository into every agent's directory and silently discards the `-a <agent>` selection.
+`plugins/formio-ai/skills/formio-angular/BOOTSTRAP.md` Step 2 SHALL install exactly the `angular-new-app` skill from `https://github.com/angular/skills` using the `skills` CLI's `--skill` flag: `npx skills add https://github.com/angular/skills --skill angular-new-app -a <agent> -y`. The `--all` flag SHALL NOT appear in any markdown file under `plugins/formio-ai/skills/formio-angular/`, because the CLI defines it as shorthand for `--skill '*' --agent '*' -y`, which installs every skill in the repository into every agent's directory and silently discards the `-a <agent>` selection.
 
 Before asking for approval, the step SHALL show the repository's contents with `npx skills add https://github.com/angular/skills --list`, so the user approves a named skill they have seen listed. The offer SHALL state three things: the source is the Angular team's official repository, exactly one skill named `angular-new-app` is installed, and the installed skill becomes instructions this session follows. `SKILL.md`'s BOOTSTRAP summary SHALL describe the same scoped install.
 
@@ -318,7 +318,7 @@ The repository SHALL NOT be pinned to a commit SHA in the skill text: a SHA writ
 
 #### Scenario: --all banned across the skill family
 
-- **WHEN** any `plugin/skills/formio-angular/**/*.md` contains the token `--all`
+- **WHEN** any `plugins/formio-ai/skills/formio-angular/**/*.md` contains the token `--all`
 - **THEN** the `formio-angular` flow-contracts suite fails naming the file
 
 #### Scenario: Offer names one skill
@@ -354,7 +354,7 @@ The repository SHALL NOT be pinned to a commit SHA in the skill text: a SHA writ
 
 #### Scenario: No hand-rolled import request
 
-- **WHEN** any `plugin/skills/formio-angular/**/*.md` is inspected
+- **WHEN** any `plugins/formio-ai/skills/formio-angular/**/*.md` is inspected
 - **THEN** none contains a `curl` request carrying `x-jwt-token`
 - **AND** the resources sub-skill's Next steps name the `project_import` tool
 

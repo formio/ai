@@ -14,8 +14,8 @@ Two subcommands, both reading ITERATION (default iteration-1) and writing under
                                                 rate and every failure.
 
 An install profile is what a user has installed. `core` (the default) lists the
-core library's top-level skills, plugin/skills/*; `core+<name>` adds the top-level
-skills of the extension at extensions/<name>/skills/*.
+core library's top-level skills, plugins/formio-ai/skills/*; `core+<name>` adds the top-level
+skills of the extension at plugins/formio-ai-<name>/skills/*.
 
 `core-pressure` is the core listing as Claude Code shows it over its listing
 budget: every name is kept, but the descriptions of the least-used skills are
@@ -34,8 +34,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-SKILLS = REPO / "plugin" / "skills"
-EXTENSIONS = REPO / "extensions"
+SKILLS = REPO / "plugins" / "formio-ai" / "skills"
+PLUGINS = REPO / "plugins"
 ARTIFACTS = Path(os.environ.get("ROUTING_OUT") or REPO / ".eval-artifacts" / "skill-routing")
 ITERATION = os.environ.get("ITERATION", "iteration-1")
 
@@ -99,9 +99,9 @@ def registered_skills(profile: str) -> dict:
         raise SystemExit(
             f"unknown profile {profile!r}: use core, {PRESSURE} or core+<extension>"
         )
-    extension = EXTENSIONS / profile[len("core+"):] / "skills"
+    extension = PLUGINS / f"formio-ai-{profile[len('core+'):]}" / "skills"
     if not extension.is_dir():
-        raise SystemExit(f"profile {profile!r} names no extension under {EXTENSIONS}")
+        raise SystemExit(f"profile {profile!r} names no extension under {PLUGINS}")
     return dict(sorted({**top_level(SKILLS), **top_level(extension)}.items()))
 
 

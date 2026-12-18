@@ -1,18 +1,21 @@
 // The extension contract (`skill-extensions` spec): each extension is a
-// self-contained plugin directory under extensions/<name>/, declares no MCP
+// self-contained plugin directory under plugins/formio-ai-<name>/, declares no MCP
 // server, and refers to core skills by name rather than by a link that only
 // resolves inside this repository.
 //
 // An extension is shipped product twice over — published to npm and synced to
 // its public install repository — so its top level is an allowlist, like
-// plugin/'s, and every entry names who consumes it.
+// plugins/formio-ai/'s, and every entry names who consumes it.
 
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { allSkillDocuments, repoRoot } from '../skill-descriptions/helpers.js';
-
-const extensionsRoot = join(repoRoot, 'extensions');
+import {
+  allSkillDocuments,
+  extensionDirectories,
+  pluginsRoot,
+  repoRoot,
+} from '../skill-descriptions/helpers.js';
 
 const SHIPPED_ENTRIES: ReadonlyArray<[entry: string, consumer: string]> = [
   ['skills', 'every client — the extension’s skills'],
@@ -34,11 +37,9 @@ const MANIFESTS = [
   'plugin.json',
 ] as const;
 
+// Directory names under plugins/ (`formio-ai-uag`).
 function extensions(): string[] {
-  if (!existsSync(extensionsRoot)) return [];
-  return readdirSync(extensionsRoot).filter((name) =>
-    statSync(join(extensionsRoot, name)).isDirectory()
-  );
+  return extensionDirectories();
 }
 
 function entriesUnder(dir: string): string[] {
@@ -54,7 +55,7 @@ function json(path: string): Record<string, unknown> {
 }
 
 describe('the UAG extension layout', () => {
-  const root = join(extensionsRoot, 'uag');
+  const root = join(pluginsRoot, 'formio-ai-uag');
 
   it('is a package named @formio/ai-uag', () => {
     expect(json(join(root, 'package.json')).name).toBe('@formio/ai-uag');
@@ -78,7 +79,7 @@ describe('the UAG extension layout', () => {
   });
 
   it('leaves no formio-uag in the core library', () => {
-    expect(existsSync(join(repoRoot, 'plugin/skills/formio-uag'))).toBe(false);
+    expect(existsSync(join(repoRoot, 'plugins/formio-ai/skills/formio-uag'))).toBe(false);
   });
 
   it('points the Cursor manifest at its skills directory', () => {
@@ -88,26 +89,26 @@ describe('the UAG extension layout', () => {
 
 describe('every extension', () => {
   it('exists', () => {
-    expect(extensions()).toContain('uag');
+    expect(extensions()).toContain('formio-ai-uag');
   });
 
   it.each(extensions())('%s: every top-level entry is declared, with a consumer', (name) => {
     const allowed = new Set(SHIPPED_ENTRIES.map(([entry]) => entry));
-    const undeclared = readdirSync(join(extensionsRoot, name)).filter(
+    const undeclared = readdirSync(join(pluginsRoot, name)).filter(
       (entry) => !allowed.has(entry) && !LOCAL_ONLY.has(entry)
     );
     expect(undeclared).toEqual([]);
   });
 
   it.each(extensions())('%s: ships no eval tooling', (name) => {
-    const offenders = entriesUnder(join(extensionsRoot, name))
+    const offenders = entriesUnder(join(pluginsRoot, name))
       .map((path) => relative(repoRoot, path))
       .filter((path) => /(^|\/)(evals|evals\.json|grade\.py)$/.test(path));
     expect(offenders).toEqual([]);
   });
 
   it.each(extensions())('%s: declares no MCP server', (name) => {
-    const root = join(extensionsRoot, name);
+    const root = join(pluginsRoot, name);
     expect(existsSync(join(root, 'mcp.json')), `${name}/mcp.json`).toBe(false);
     for (const manifest of MANIFESTS) {
       expect(json(join(root, manifest)), `${name}/${manifest}`).not.toHaveProperty('mcpServers');
@@ -115,7 +116,7 @@ describe('every extension', () => {
   });
 
   it.each(extensions())('%s: declares no plugin dependency in its own manifest', (name) => {
-    expect(json(join(extensionsRoot, name, '.claude-plugin/plugin.json'))).not.toHaveProperty(
+    expect(json(join(pluginsRoot, name, '.claude-plugin/plugin.json'))).not.toHaveProperty(
       'dependencies'
     );
   });
@@ -127,7 +128,9 @@ describe('every extension', () => {
 describe('extensions name core skills, never link to them', () => {
   const LINK = /\[[^\]]*\]\(([^)\s#]+)(?:#[^)\s]*)?\)/g;
 
-  const extensionDocs = allSkillDocuments().filter((doc) => doc.path.startsWith('extensions/'));
+  const extensionDocs = allSkillDocuments().filter((doc) =>
+    doc.path.startsWith('plugins/formio-ai-')
+  );
 
   it('finds extension documents to check', () => {
     expect(extensionDocs.length).toBeGreaterThan(0);

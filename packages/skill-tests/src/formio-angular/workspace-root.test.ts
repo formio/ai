@@ -20,7 +20,7 @@ import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const read = (name: string) =>
-  readFileSync(join(repoRoot, 'plugin/skills/formio-angular', name), 'utf8');
+  readFileSync(join(repoRoot, 'plugins/formio-ai/skills/formio-angular', name), 'utf8');
 
 describe('the Angular workspace root is absolute and established once', () => {
   // Pre-flight runs BEFORE SETUP and already inspects the tree — angular.json,
@@ -104,7 +104,7 @@ describe('every file-writing phase roots its paths at the captured workspace roo
     const subSkill = readFileSync(
       join(
         repoRoot,
-        'plugin/skills/formio-angular/formio-angular-resources/references/app-integration.md'
+        'plugins/formio-ai/skills/formio-angular/formio-angular-resources/references/app-integration.md'
       ),
       'utf8'
     );

@@ -49,7 +49,7 @@ describe('generated OpenSpec skill mirrors', () => {
   });
 });
 
-describe('the development symlinks into plugin/skills', () => {
+describe('the development symlinks into plugins/formio-ai/skills', () => {
   it('are still tracked', () => {
     const tracked = trackedFiles().filter((file) => file.startsWith('.claude/skills/formio-'));
 

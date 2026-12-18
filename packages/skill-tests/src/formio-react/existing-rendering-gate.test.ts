@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const existing = (): string =>
-  readFileSync(join(repoRoot, 'plugin/skills/formio-react/EXISTING.md'), 'utf8');
+  readFileSync(join(repoRoot, 'plugins/formio-ai/skills/formio-react/EXISTING.md'), 'utf8');
 
 describe('formio-react EXISTING rendering-mode gate', () => {
   it('comes before the data-router gate', () => {

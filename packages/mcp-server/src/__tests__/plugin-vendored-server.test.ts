@@ -1,5 +1,5 @@
 // `pnpm sync:plugin-server` writes the server the Claude Code plugin runs: the
-// compiled modules under plugin/server/, the dependencies plugin/package.json
+// compiled modules under plugins/formio-ai/server/, the dependencies plugins/formio-ai/package.json
 // declares, and the lockfile Claude Code installs them from. The lockfile is read
 // from pnpm-lock.yaml rather than re-resolved, so a user installs the tree this
 // repository tested — a fresh `npx` of 1.0.0 resolved 29 of its 98 packages to
@@ -110,7 +110,7 @@ function fixture(lock: string = PNPM_LOCK): Fixture {
   write('compiled/tools/x.d.ts', 'export declare const x = 1;\n');
   write('compiled/__tests__/x.test.js', 'throw new Error();\n');
   write(
-    'plugin/package.json',
+    'plugins/formio-ai/package.json',
     `${JSON.stringify(
       {
         name: '@formio/ai',
@@ -126,14 +126,14 @@ function fixture(lock: string = PNPM_LOCK): Fixture {
   );
   return {
     root,
-    plugin: path.join(root, 'plugin'),
+    plugin: path.join(root, 'plugins/formio-ai'),
     args: [
       '--lock',
       path.join(root, 'pnpm-lock.yaml'),
       '--server',
       path.join(root, 'packages/mcp-server'),
       '--plugin',
-      path.join(root, 'plugin'),
+      path.join(root, 'plugins/formio-ai'),
       '--compiled',
       path.join(root, 'compiled'),
     ],
@@ -304,7 +304,7 @@ describe('sync:plugin-server --check', () => {
 });
 
 describe("the repository's plugin", () => {
-  const PLUGIN = path.join(REPO_ROOT, 'plugin');
+  const PLUGIN = path.join(REPO_ROOT, 'plugins/formio-ai');
 
   it('carries the current server, dependencies, and lockfile', () => {
     const { status, output } = sync(['--check']);

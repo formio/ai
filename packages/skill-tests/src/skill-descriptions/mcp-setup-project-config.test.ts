@@ -10,7 +10,7 @@ import { allSkillDocuments, isUngated, liveSkillDocuments, skillDocument } from 
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
-const SETUP_MD = 'plugin/skills/formio-mcp-setup/SKILL.md';
+const SETUP_MD = 'plugins/formio-ai/skills/formio-mcp-setup/SKILL.md';
 
 const setupBody = () => skillDocument(SETUP_MD).body;
 
@@ -187,7 +187,7 @@ describe('every documented invocation pins the server version', () => {
   // .mcpb desktop bundle.
   const REPO_DOCS = [
     'README.md',
-    'plugin/README.md',
+    'plugins/formio-ai/README.md',
     'packages/mcp-server/README.md',
     'llms-install.md',
     'CONTRIBUTING.md',
@@ -367,7 +367,8 @@ describe('the skills delegate project resolution to the server', () => {
 // after the user had already approved it — a workspace's own FormioAppConfig is
 // not the mapping project_import resolves against.
 describe('both orchestrator branches resolve the mapping', () => {
-  const orchestrator = () => skillDocument('plugin/skills/formio-application/SKILL.md').body;
+  const orchestrator = () =>
+    skillDocument('plugins/formio-ai/skills/formio-application/SKILL.md').body;
 
   it('resolves the configuration in the preflight rather than in a step', () => {
     const body = orchestrator();

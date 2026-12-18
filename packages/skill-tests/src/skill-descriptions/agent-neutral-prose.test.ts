@@ -69,10 +69,12 @@ describe('no live skill document names a client-specific mechanism', () => {
 
 describe('the exemption list is explicit, never a heuristic', () => {
   it('exempts the setup skill by path', () => {
-    expect(CLIENT_SPECIFIC_DOC_EXEMPTIONS).toContain('plugin/skills/formio-mcp-setup/SKILL.md');
+    expect(CLIENT_SPECIFIC_DOC_EXEMPTIONS).toContain(
+      'plugins/formio-ai/skills/formio-mcp-setup/SKILL.md'
+    );
   });
 
-  // Eval runbooks needed an exemption while they lived under plugin/. They no
+  // Eval runbooks needed an exemption while they lived under plugins/formio-ai/. They no
   // longer do, so the rule holds without one — which is the stronger position.
   it('needs no exemption for eval runbooks, because none ship', () => {
     const runbooks = allSkillDocuments().filter((doc) => doc.path.includes('/evals/'));
@@ -92,7 +94,9 @@ describe('the exemption list is explicit, never a heuristic', () => {
     const live = liveSkillDocuments();
 
     expect(live.length).toBeGreaterThan(20);
-    expect(live.some((doc) => doc.path === 'plugin/skills/formio-application/SKILL.md')).toBe(true);
+    expect(
+      live.some((doc) => doc.path === 'plugins/formio-ai/skills/formio-application/SKILL.md')
+    ).toBe(true);
   });
 });
 
@@ -112,7 +116,7 @@ describe('the sanctioned parenthetical pattern passes', () => {
 // verifies it rather than rewriting it, so the four-client table and the
 // four-client reload list must both still be there.
 describe('the setup skill still owns the per-client surface', () => {
-  const setup = () => skillDocument('plugin/skills/formio-mcp-setup/SKILL.md').body;
+  const setup = () => skillDocument('plugins/formio-ai/skills/formio-mcp-setup/SKILL.md').body;
 
   it.each([
     ['.mcp.json', 'mcpServers'],

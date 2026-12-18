@@ -68,7 +68,7 @@ export const OWNERSHIP: ReadonlyArray<{ package: string; owns: (file: string) =>
   },
   {
     package: PLUGIN_PACKAGE,
-    owns: (file) => file.startsWith('plugin/') && !file.endsWith('CHANGELOG.md'),
+    owns: (file) => file.startsWith('plugins/formio-ai/') && !file.endsWith('CHANGELOG.md'),
   },
   // Each extension publishes its own directory as its own package, so a change
   // there needs that package's changeset — an `@formio/ai` one releases the core
@@ -76,7 +76,7 @@ export const OWNERSHIP: ReadonlyArray<{ package: string; owns: (file: string) =>
   ...extensionNames().map((name) => ({
     package: extensionPackage(extensionDir(name)).name,
     owns: (file: string) =>
-      file.startsWith(`extensions/${name}/`) && !file.endsWith('CHANGELOG.md'),
+      file.startsWith(`plugins/formio-ai-${name}/`) && !file.endsWith('CHANGELOG.md'),
   })),
 ];
 

@@ -2,5 +2,4 @@ packages:
   - 'packages/*'
   - 'skills/*'
   - 'examples/*'
-  - 'plugin'
-  - 'extensions/*'
+  - 'plugins/*'

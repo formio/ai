@@ -28,11 +28,11 @@ import {
 } from './helpers.js';
 
 const RUNTIME_REFERENCES = [
-  'plugin/skills/formio-api/references/runtime-submissions.md',
-  'plugin/skills/formio-api/references/runtime-auth.md',
-  'plugin/skills/formio-api/references/runtime-reports.md',
-  'plugin/skills/formio-api/references/runtime-access-control.md',
-  'plugin/skills/formio-api/references/runtime-custom-users.md',
+  'plugins/formio-ai/skills/formio-api/references/runtime-submissions.md',
+  'plugins/formio-ai/skills/formio-api/references/runtime-auth.md',
+  'plugins/formio-ai/skills/formio-api/references/runtime-reports.md',
+  'plugins/formio-ai/skills/formio-api/references/runtime-access-control.md',
+  'plugins/formio-ai/skills/formio-api/references/runtime-custom-users.md',
 ];
 
 // Every top-level skill, core and extension, that does build-time work.
@@ -98,7 +98,9 @@ describe('the runtime-scope API references address the application, not the agen
   // submission records, so the reference has to say so rather than leave it to
   // inference.
   it('states that submissions are not read into the session at build time', () => {
-    const { body } = skillDocument('plugin/skills/formio-api/references/runtime-submissions.md');
+    const { body } = skillDocument(
+      'plugins/formio-ai/skills/formio-api/references/runtime-submissions.md'
+    );
 
     expect(body).toMatch(/(do not|never) (call|read|fetch|pull)/i);
     expect(body).toMatch(/end users|submitter|people who fill/i);

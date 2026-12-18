@@ -4,7 +4,7 @@ Defines the automated validation suite for the API and SDK skill libraries: the 
 ## Requirements
 ### Requirement: Validation suite runs under pnpm test
 
-The repository SHALL include a Vitest validation suite that invokes `validateLibrary(libraryDir)` against `plugin/skills/` and fails the test run if any issue is reported. It SHALL live in `@formio/skill-tests` — the package that exists to test the skills library — at `packages/skill-tests/src/library-validation/validate-library.ts`, with its suite beside it. It SHALL NOT live in `packages/mcp-server`: a validator for the skills library kept in the server package is superfluous to that package by construction, which is how the previous implementation came to be deleted while this capability went on specifying it, leaving every rule below as prose nothing ran for four months.
+The repository SHALL include a Vitest validation suite that invokes `validateLibrary(libraryDir)` against `plugins/formio-ai/skills/` and fails the test run if any issue is reported. It SHALL live in `@formio/skill-tests` — the package that exists to test the skills library — at `packages/skill-tests/src/library-validation/validate-library.ts`, with its suite beside it. It SHALL NOT live in `packages/mcp-server`: a validator for the skills library kept in the server package is superfluous to that package by construction, which is how the previous implementation came to be deleted while this capability went on specifying it, leaving every rule below as prose nothing ran for four months.
 
 #### Scenario: Validation runs under pnpm test
 
@@ -14,7 +14,7 @@ The repository SHALL include a Vitest validation suite that invokes `validateLib
 
 ### Requirement: Reference docs MUST have the required section layout
 
-Every file under `plugin/skills/formio-api/references/` SHALL contain these top-level Markdown headings, in this exact order:
+Every file under `plugins/formio-ai/skills/formio-api/references/` SHALL contain these top-level Markdown headings, in this exact order:
 
 1. `## Overview`
 2. `## Root URL`
@@ -129,7 +129,7 @@ Example JSON values (`title`, `name`, `path`, `key`, `machineName`) SHALL NOT en
 
 ### Requirement: Validator MUST run formio-sdk skill checks when the skill exists
 
-`validateLibrary(libraryDir)` SHALL invoke `validateFormioSdkSkill(libraryDir)` whenever `plugin/skills/formio-sdk/` exists in the library directory. The function SHALL be exported from `packages/skill-tests/src/library-validation/validate-library.ts` so Vitest can target it directly.
+`validateLibrary(libraryDir)` SHALL invoke `validateFormioSdkSkill(libraryDir)` whenever `plugins/formio-ai/skills/formio-sdk/` exists in the library directory. The function SHALL be exported from `packages/skill-tests/src/library-validation/validate-library.ts` so Vitest can target it directly.
 
 `validateFormioSdkSkill` SHALL emit issues using the existing `<category>.<rule>` shape with `category: "formio_sdk"`. Recognized rules are:
 
@@ -143,23 +143,23 @@ Example JSON values (`title`, `name`, `path`, `key`, `machineName`) SHALL NOT en
 - `formio_sdk.reference_layout` (with `rule: "missing" | "order" | "missing_source_attribution"`)
 - `formio_sdk.navigation_table_missing`
 
-If `plugin/skills/formio-sdk/` is absent, `validateFormioSdkSkill` SHALL emit no issues so existing skill libraries continue to validate cleanly.
+If `plugins/formio-ai/skills/formio-sdk/` is absent, `validateFormioSdkSkill` SHALL emit no issues so existing skill libraries continue to validate cleanly.
 
 #### Scenario: Validator runs against the formio-sdk skill under pnpm test
 
-- **WHEN** `pnpm test` executes and `plugin/skills/formio-sdk/` exists
+- **WHEN** `pnpm test` executes and `plugins/formio-ai/skills/formio-sdk/` exists
 - **THEN** `validateLibrary` SHALL include the results of `validateFormioSdkSkill`
 - **AND** any reported issue SHALL cause the Vitest run to fail
 
 #### Scenario: Validator no-ops when the skill is absent
 
-- **WHEN** `pnpm test` executes and `plugin/skills/formio-sdk/` does not exist
+- **WHEN** `pnpm test` executes and `plugins/formio-ai/skills/formio-sdk/` does not exist
 - **THEN** `validateFormioSdkSkill` SHALL return zero issues
 - **AND** the test run SHALL not fail on account of the missing skill
 
 ### Requirement: Forbidden-imports rule MUST cover @formio/core and @formio/js deep imports under formio-sdk
 
-The validator SHALL emit a `formio_sdk.forbidden_import` issue when any fenced code block under `plugin/skills/formio-sdk/` contains:
+The validator SHALL emit a `formio_sdk.forbidden_import` issue when any fenced code block under `plugins/formio-ai/skills/formio-sdk/` contains:
 
 - `from '@formio/js/lib/` (deep import)
 - `require('@formio/js')` or `require('@formio/js/utils')`

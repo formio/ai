@@ -20,7 +20,7 @@ import {
 } from './validate-library.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
 const REFERENCE = [
   '## Overview',

@@ -7,7 +7,7 @@ import { assertServerPinsAgree } from './sync-server-pin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
-const PLUGIN_SRC = path.join(REPO_ROOT, 'plugin');
+const PLUGIN_SRC = path.join(REPO_ROOT, 'plugins/formio-ai');
 const DIST_PLUGIN = path.join(REPO_ROOT, 'dist/plugin');
 const PACKAGE_JSON = path.join(PLUGIN_SRC, 'package.json');
 // One version, three manifests: Claude Code, Cursor, and the vendor-neutral
@@ -18,8 +18,8 @@ const MANIFESTS_OUT = [
   path.join(DIST_PLUGIN, '.cursor-plugin/plugin.json'),
   path.join(DIST_PLUGIN, 'plugin.json'),
 ];
-// Never copied: pnpm installs the plugin's dependencies into plugin/node_modules
-// because plugin/ is a workspace package, but a consumer installs them from the
+// Never copied: pnpm installs the plugin's dependencies into plugins/formio-ai/node_modules
+// because plugins/formio-ai/ is a workspace package, but a consumer installs them from the
 // lockfile, so the built tree carries none.
 const NOT_SHIPPED = new Set(['__pycache__', 'node_modules']);
 
@@ -59,7 +59,7 @@ function syncManifestVersions() {
 }
 
 /**
- * Throws unless plugin/server/, the plugin's dependency block, and its lockfile
+ * Throws unless plugins/formio-ai/server/, the plugin's dependency block, and its lockfile
  * match this commit's server: the Claude manifest launches that copy, so a
  * drifted one would publish a server other than the one this commit tested.
  */
@@ -71,7 +71,7 @@ function assertVendoredServerCurrent() {
   if (check.status !== 0) {
     throw new Error(
       `${check.stdout}${check.stderr}`.trim() ||
-        'plugin/server/ is out of date; run `pnpm sync:plugin-server`.'
+        'plugins/formio-ai/server/ is out of date; run `pnpm sync:plugin-server`.'
     );
   }
 }
@@ -79,15 +79,15 @@ function assertVendoredServerCurrent() {
 export async function buildPlugin() {
   cleanDist();
   // Verify, never write: the repository tree is itself an install source (the
-  // Claude marketplace declares `source: "./plugin"`), so the committed
+  // Claude marketplace declares `source: "./plugins/formio-ai"`), so the committed
   // manifests have to carry the version — but a build is a read of the source
   // tree. `prepublishOnly` runs this build, so stamping here would mutate
   // tracked files during a release and after any hand-edit of
-  // plugin/package.json. `pnpm sync:versions` is the only writer.
+  // plugins/formio-ai/package.json. `pnpm sync:versions` is the only writer.
   assertSourceManifestVersionsAgree();
   // Same rule for the `@formio/mcp@<version>` pin every manifest and skill
   // carries, whose writer is `pnpm sync:pins`. Checked here because a
-  // plugin-only release runs plugin/package.json's `prepublishOnly`
+  // plugin-only release runs plugins/formio-ai/package.json's `prepublishOnly`
   // (build:plugin && test:plugin) and never the server package's tests — so
   // without this a stale or hand-edited pin publishes in the plugin tarball
   // with nothing having looked at it.

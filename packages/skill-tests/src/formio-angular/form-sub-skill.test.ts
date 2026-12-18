@@ -29,10 +29,10 @@ import { describe, expect, it } from 'vitest';
 import { DESCRIPTION_BUDGET, descriptionOf } from '../skill-descriptions/helpers.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const parentMd = join(repoRoot, 'plugin/skills/formio-angular/SKILL.md');
-const subSkillDir = join(repoRoot, 'plugin/skills/formio-angular/formio-angular-form');
+const parentMd = join(repoRoot, 'plugins/formio-ai/skills/formio-angular/SKILL.md');
+const subSkillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-angular/formio-angular-form');
 const subSkillMd = join(subSkillDir, 'SKILL.md');
-const formSkillMd = join(repoRoot, 'plugin/skills/formio-form/SKILL.md');
+const formSkillMd = join(repoRoot, 'plugins/formio-ai/skills/formio-form/SKILL.md');
 
 const REFERENCES = [
   'mounting.md',
@@ -129,7 +129,7 @@ describe('one Angular component, named without an alternative', () => {
   });
 
   it('never names the other entry point anywhere in the Angular skill tree', () => {
-    const tree = join(repoRoot, 'plugin/skills/formio-angular');
+    const tree = join(repoRoot, 'plugins/formio-ai/skills/formio-angular');
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]
@@ -474,7 +474,7 @@ describe('formio-form hands Angular over now that the skill exists', () => {
 // the Angular tree should invent one: a custom component is a renderer class.
 describe('no Angular-specific custom component base class is invented', () => {
   it('names no AngularComponent base class anywhere in the Angular skill tree', () => {
-    const tree = join(repoRoot, 'plugin/skills/formio-angular');
+    const tree = join(repoRoot, 'plugins/formio-ai/skills/formio-angular');
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]

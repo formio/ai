@@ -7,11 +7,11 @@ TBD - created by archiving change separate-uag-extension. Update Purpose after a
 
 ### Requirement: The core library ships an extension catalog skill
 
-The core library SHALL contain `plugin/skills/formio-extensions/SKILL.md` with frontmatter `name: formio-extensions`. Its description SHALL follow the three-clause template: a capability statement saying it covers Form.io capabilities installed separately from the core library, a `Use when` clause carrying one trigger phrase group per published extension, and a `Not for:` clause naming `formio-form-builder`, `formio-form` and `formio-application`. The description SHALL name no extension's skill, so it routes the same whether or not that skill is installed.
+The core library SHALL contain `plugins/formio-ai/skills/formio-extensions/SKILL.md` with frontmatter `name: formio-extensions`. Its description SHALL follow the three-clause template: a capability statement saying it covers Form.io capabilities installed separately from the core library, a `Use when` clause carrying one trigger phrase group per published extension, and a `Not for:` clause naming `formio-form-builder`, `formio-form` and `formio-application`. The description SHALL name no extension's skill, so it routes the same whether or not that skill is installed.
 
 #### Scenario: Layout and frontmatter
 
-- **WHEN** `plugin/skills/formio-extensions/SKILL.md` is parsed
+- **WHEN** `plugins/formio-ai/skills/formio-extensions/SKILL.md` is parsed
 - **THEN** its `name` is `formio-extensions` and its description contains `Use when` and `Not for:`
 
 #### Scenario: Every published extension is triggered
@@ -21,12 +21,12 @@ The core library SHALL contain `plugin/skills/formio-extensions/SKILL.md` with f
 
 ### Requirement: The catalog body is a registry table
 
-The catalog's body SHALL hold a registry table with one row per published extension and these columns: Extension, Skill, Covers, Skills CLI install, Claude Code install, Cursor install. Rows are data: adding an extension SHALL be a new row plus a trigger phrase group in the description, and no other core skill changes. The table SHALL carry a row only for an extension that exists under `extensions/` and has been published; a planned extension SHALL NOT have a row, because its trigger phrases would draw requests the core library still owns.
+The catalog's body SHALL hold a registry table with one row per published extension and these columns: Extension, Skill, Covers, Skills CLI install, Claude Code install, Cursor install. Rows are data: adding an extension SHALL be a new row plus a trigger phrase group in the description, and no other core skill changes. The table SHALL carry a row only for an extension that exists under `plugins/formio-ai-<name>/` and has been published; a planned extension SHALL NOT have a row, because its trigger phrases would draw requests the core library still owns.
 
 #### Scenario: Registry agrees with the extensions directory
 
-- **WHEN** the registry table is parsed and `extensions/*/skills/*/SKILL.md` is enumerated
-- **THEN** every row's Skill names a skill that exists under `extensions/`
+- **WHEN** the registry table is parsed and `plugins/formio-ai-*/skills/*/SKILL.md` is enumerated
+- **THEN** every row's Skill names a skill that exists under `plugins/formio-ai-*/skills/`
 - **AND** every extension directory has exactly one row
 
 #### Scenario: The UAG row

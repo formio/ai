@@ -27,7 +27,7 @@ The `formio-actions` `SKILL.md` frontmatter `description` SHALL keep its trigger
 
 ### Requirement: formio-actions MUST describe action behaviour as the server implements it
 
-`plugin/skills/formio-actions/SKILL.md` and `references/action-types.md` SHALL state:
+`plugins/formio-ai/skills/formio-actions/SKILL.md` and `references/action-types.md` SHALL state:
 
 - **Priority:** within one handler phase the action with the higher `priority` runs first, and every `before` action runs before every `after` action.
 - **Login lockout:** off unless the Login action's `allowedAttempts` is set; once set, the failure after that many within `attemptWindow` locks the account for `lockWait`, and a locked login answers 401 even for the correct password.

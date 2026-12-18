@@ -17,7 +17,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { allSkillDocuments, repoRoot } from './helpers.js';
 
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
 const CANONICAL = 'formio-mcp-setup/references/project-urls.md';
 

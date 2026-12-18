@@ -25,24 +25,24 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
 const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp-server/package.json');
-const SKILLS_ROOT = path.join(REPO_ROOT, 'plugin/skills');
+const SKILLS_ROOT = path.join(REPO_ROOT, 'plugins/formio-ai/skills');
 
-// Manifests and the documents that travel with a release. plugin/CHANGELOG.md is
+// Manifests and the documents that travel with a release. plugins/formio-ai/CHANGELOG.md is
 // deliberately absent: it records what past releases launched, and restamping it
 // would rewrite history.
 const FIXED_TARGETS = [
-  'plugin/mcp.json',
-  'plugin/.cursor-plugin/plugin.json',
-  // plugin/.claude-plugin/plugin.json is absent on purpose: it launches the server
-  // committed under plugin/server/, which `pnpm sync:plugin-server` keeps current.
+  'plugins/formio-ai/mcp.json',
+  'plugins/formio-ai/.cursor-plugin/plugin.json',
+  // plugins/formio-ai/.claude-plugin/plugin.json is absent on purpose: it launches the server
+  // committed under plugins/formio-ai/server/, which `pnpm sync:plugin-server` keeps current.
   // No `mcpServers` block today, so nothing to stamp — listed so the day one is
   // added it is already covered rather than silently unpinned.
-  'plugin/plugin.json',
+  'plugins/formio-ai/plugin.json',
   'server.json',
   // The version the server reports at initialize and in server_status.
   'packages/mcp-server/src/version.ts',
   'README.md',
-  'plugin/README.md',
+  'plugins/formio-ai/README.md',
   'packages/mcp-server/README.md',
   'llms-install.md',
   'CONTRIBUTING.md',

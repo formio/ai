@@ -1,5 +1,5 @@
 // Fixtures mirroring the examples shipped in
-// plugin/skills/formio-form/references/wizards.md and external-data.md —
+// plugins/formio-ai/skills/formio-form/references/wizards.md and external-data.md —
 // keep the two in sync.
 
 export const conditionalWizardDefinition: Record<string, unknown> = {

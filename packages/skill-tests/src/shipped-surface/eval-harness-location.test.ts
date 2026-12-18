@@ -1,4 +1,4 @@
-// `plugin/` is copied into a consumer's project by `npx skills add formio/ai`,
+// `plugins/formio-ai/` is copied into a consumer's project by `npx skills add formio/ai`,
 // so eval harnesses — graders, benchmark fixtures, and the runbooks for using
 // them — have no business living under it. They belong to maintainers of this
 // library, not users of it.
@@ -21,8 +21,8 @@ const HARNESSES = [
 ] as const;
 
 const RETIRED_LOCATIONS = [
-  'plugin/skills/formio-resource-planner/evals',
-  'plugin/skills/formio-angular/formio-angular-resources/evals',
+  'plugins/formio-ai/skills/formio-resource-planner/evals',
+  'plugins/formio-ai/skills/formio-angular/formio-angular-resources/evals',
 ] as const;
 
 describe('eval harnesses live outside the shipped tree', () => {
@@ -94,7 +94,7 @@ describe('the documented convention matches reality', () => {
   it('points at the harnesses that exist', () => {
     const body = claudeMd();
 
-    expect(body).not.toContain('plugin/skills/formio-resource-planner/evals');
+    expect(body).not.toContain('plugins/formio-ai/skills/formio-resource-planner/evals');
     expect(body).not.toContain('formio-angular-resources/evals/');
   });
 });
@@ -103,7 +103,7 @@ describe('both runbooks reference their own location', () => {
   it.each(HARNESSES)('evals/%s/README.md carries no shipped-tree path', (skill) => {
     const body = readFileSync(harness(skill, 'README.md'), 'utf8');
 
-    expect(body).not.toContain('plugin/skills/formio-resource-planner/evals');
+    expect(body).not.toContain('plugins/formio-ai/skills/formio-resource-planner/evals');
     expect(body).not.toContain('skills/formio-angular/formio-angular-resources/evals');
     expect(body).toContain(`${NEW_ROOT}/${skill}`);
   });

@@ -126,8 +126,8 @@ function skillRootOf(path: string): string {
 // checked-in file. A citation into one is a citation into the spec that defines
 // it, which is where drift between instruction and spec shows up.
 const ARTIFACT_SPECS: Record<string, string> = {
-  'template.md': 'plugin/skills/formio-resource-planner/references/template-md.md',
-  'template.json': 'plugin/skills/formio-resource-planner/references/template-json.md',
+  'template.md': 'plugins/formio-ai/skills/formio-resource-planner/references/template-md.md',
+  'template.json': 'plugins/formio-ai/skills/formio-resource-planner/references/template-json.md',
 };
 
 function candidatesFor(named: string, from: string): string[] {

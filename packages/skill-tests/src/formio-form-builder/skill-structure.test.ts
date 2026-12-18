@@ -1,4 +1,4 @@
-// Structural tests for the `formio-form-builder` skill (plugin/skills/formio-form-builder/).
+// Structural tests for the `formio-form-builder` skill (plugins/formio-ai/skills/formio-form-builder/).
 // These assert the authoring contract from the `formio-form-builder-skill` spec:
 // orchestrator directory layout (root-level step docs, no references/), the
 // three-clause description with the form-vs-resource boundary rule, and the
@@ -14,7 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillDir = join(repoRoot, 'plugin/skills/formio-form-builder');
+const skillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-form-builder');
 const skillMdPath = join(skillDir, 'SKILL.md');
 
 const STEP_DOCS = ['FORM_TYPES.md', 'INTENT.md', 'SAVE.md', 'EMBED.md'] as const;
@@ -61,7 +61,7 @@ describe('formio-form-builder directory layout', () => {
     expect(rootDocs.sort()).toEqual([...STEP_DOCS, 'SKILL.md'].sort());
   });
 
-  it('.claude/skills/formio-form-builder symlink resolves to plugin/skills/formio-form-builder', () => {
+  it('.claude/skills/formio-form-builder symlink resolves to plugins/formio-ai/skills/formio-form-builder', () => {
     const link = join(repoRoot, '.claude/skills/formio-form-builder');
     expect(lstatSync(link).isSymbolicLink()).toBe(true);
     expect(realpathSync(link)).toBe(realpathSync(skillDir));
@@ -72,7 +72,10 @@ describe('sibling skill descriptions route form creation to formio-form-builder'
   const SIBLING_SKILLS = ['formio-application', 'formio-resource-planner', 'formio-form'] as const;
 
   it.each(SIBLING_SKILLS)('%s Not for: clause names `formio-form-builder`', (sibling) => {
-    const skillMd = readFileSync(join(repoRoot, `plugin/skills/${sibling}/SKILL.md`), 'utf8');
+    const skillMd = readFileSync(
+      join(repoRoot, `plugins/formio-ai/skills/${sibling}/SKILL.md`),
+      'utf8'
+    );
     const frontmatter = frontmatterOf(skillMd);
     expect(frontmatter).toContain('Not for:');
     const notFor = frontmatter.slice(frontmatter.indexOf('Not for:'));
@@ -83,7 +86,10 @@ describe('sibling skill descriptions route form creation to formio-form-builder'
   });
 
   it('formio-schema description contains no formio-form substring (spec-forbidden — no reverse pointer)', () => {
-    const skillMd = readFileSync(join(repoRoot, 'plugin/skills/formio-schema/SKILL.md'), 'utf8');
+    const skillMd = readFileSync(
+      join(repoRoot, 'plugins/formio-ai/skills/formio-schema/SKILL.md'),
+      'utf8'
+    );
     const frontmatter = frontmatterOf(skillMd);
     const description = frontmatter.slice(frontmatter.indexOf('description:'));
     expect(description).not.toContain('formio-form');

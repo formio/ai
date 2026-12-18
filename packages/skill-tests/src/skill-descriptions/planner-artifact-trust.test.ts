@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
 // The three documents that read the pair and act on what is inside it: the parent
 // skill (pre-flight discovery), AUTH (extracts four values into auth.module.ts),

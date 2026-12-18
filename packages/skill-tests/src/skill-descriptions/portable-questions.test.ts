@@ -50,13 +50,13 @@ describe('no document leans on a client-built-in escape option', () => {
 
 describe('the batching rule survives', () => {
   const BATCHING_DOCUMENTS = [
-    'plugin/skills/formio-application/SKILL.md',
-    'plugin/skills/formio-application/INTENT.md',
-    'plugin/skills/formio-angular/SKILL.md',
-    'plugin/skills/formio-form-builder/SKILL.md',
-    'plugin/skills/formio-form-builder/INTENT.md',
-    'plugin/skills/formio-resource-planner/SKILL.md',
-    'plugin/skills/formio-angular/formio-angular-resources/SKILL.md',
+    'plugins/formio-ai/skills/formio-application/SKILL.md',
+    'plugins/formio-ai/skills/formio-application/INTENT.md',
+    'plugins/formio-ai/skills/formio-angular/SKILL.md',
+    'plugins/formio-ai/skills/formio-form-builder/SKILL.md',
+    'plugins/formio-ai/skills/formio-form-builder/INTENT.md',
+    'plugins/formio-ai/skills/formio-resource-planner/SKILL.md',
+    'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md',
   ];
 
   it.each(BATCHING_DOCUMENTS)('%s still says ask in one round', (path) => {
@@ -66,10 +66,10 @@ describe('the batching rule survives', () => {
   });
 
   it.each([
-    'plugin/skills/formio-application/SKILL.md',
-    'plugin/skills/formio-form-builder/SKILL.md',
-    'plugin/skills/formio-resource-planner/SKILL.md',
-    'plugin/skills/formio-angular/formio-angular-resources/SKILL.md',
+    'plugins/formio-ai/skills/formio-application/SKILL.md',
+    'plugins/formio-ai/skills/formio-form-builder/SKILL.md',
+    'plugins/formio-ai/skills/formio-resource-planner/SKILL.md',
+    'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md',
   ])('%s still forbids peppering', (path) => {
     const { body } = skillDocument(path);
 
@@ -79,7 +79,7 @@ describe('the batching rule survives', () => {
 
 describe('the option sets each question offers survive', () => {
   it('INTENT.md keeps both build-vs-modify options', () => {
-    const { body } = skillDocument('plugin/skills/formio-application/INTENT.md');
+    const { body } = skillDocument('plugins/formio-ai/skills/formio-application/INTENT.md');
 
     expect(body).toContain('Build a new app');
     expect(body).toContain('Modify / extend an existing app');
@@ -94,7 +94,7 @@ describe('the option sets each question offers survive', () => {
   // after environment variables told the next phase to go read an environment that
   // no shipped manifest populates.
   it('angular SETUP reads the project from the server instead of interviewing', () => {
-    const { body } = skillDocument('plugin/skills/formio-angular/SETUP.md');
+    const { body } = skillDocument('plugins/formio-ai/skills/formio-angular/SETUP.md');
 
     expect(body).toContain('project_get');
     expect(body).toContain('`projectUrl`');
@@ -106,7 +106,7 @@ describe('the option sets each question offers survive', () => {
   });
 
   it('form-builder INTENT keeps the form type and embed intent in one round', () => {
-    const { body } = skillDocument('plugin/skills/formio-form-builder/INTENT.md');
+    const { body } = skillDocument('plugins/formio-ai/skills/formio-form-builder/INTENT.md');
 
     expect(body).toMatch(/webform/);
     expect(body).toMatch(/wizard/);

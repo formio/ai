@@ -43,7 +43,7 @@ examples/demos/recordings/
 # `npx skills add formio/ai` is offered this repo's OpenSpec and TDD workflow
 # skills alongside the Form.io library. Regenerate locally with the OpenSpec CLI.
 #
-# The .claude/skills/formio-* symlinks into plugin/skills/ are NOT ignored: they are
+# The .claude/skills/formio-* symlinks into plugins/formio-ai/skills/ are NOT ignored: they are
 # how this repo's own sessions load the library, and the skills CLI skips them
 # because it does not follow symlinks during discovery.
 .claude/skills/openspec-*/
@@ -61,7 +61,7 @@ examples/demos/recordings/
 # re-running the installer, and committing it would offer someone else's skills to
 # anyone running `npx skills add formio/ai` here — the same additive-discovery
 # problem the OpenSpec mirrors above describe. `.claude/skills/formio-*` remains
-# tracked, because those symlinks point into this repository's own plugin/skills/.
+# tracked, because those symlinks point into this repository's own plugins/formio-ai/skills/.
 .agents/
 agent/
 .claude/skills/angular-*

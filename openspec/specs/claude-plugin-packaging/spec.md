@@ -4,16 +4,16 @@ Defines how this repository packages and advertises the Form.io toolset as a plu
 ## Requirements
 ### Requirement: Marketplace manifest advertises the plugin
 
-The repository SHALL publish a plugin marketplace manifest at `.claude-plugin/marketplace.json` that lists the `formio-ai` plugin with a repository-relative `source` of `./plugin`, rather than the npm package `@formio/ai`.
+The repository SHALL publish a plugin marketplace manifest at `.claude-plugin/marketplace.json` that lists the `formio-ai` plugin with a repository-relative `source` of `./plugins/formio-ai`, rather than the npm package `@formio/ai`.
 
-Three consequences make the path form the better source. Claude Code clones the marketplace repository, so `./plugin` resolves there and an install no longer waits on an npm publish. The `skills` CLI reads skill paths declared in a plugin marketplace manifest, so declaring the path is what makes `npx skills add formio/ai` discover the Form.io skills instead of the repository's internal tooling. And GitHub Copilot CLI reads a marketplace from `.claude-plugin/marketplace.json` as well as `.github/plugin/marketplace.json`, so one file serves both.
+Three consequences make the path form the better source. Claude Code clones the marketplace repository, so `./plugins/formio-ai` resolves there and an install no longer waits on an npm publish. The `skills` CLI reads skill paths declared in a plugin marketplace manifest, so declaring the path is what makes `npx skills add formio/ai` discover the Form.io skills instead of the repository's internal tooling. And GitHub Copilot CLI reads a marketplace from `.claude-plugin/marketplace.json` as well as `.github/plugin/marketplace.json`, so one file serves both.
 
-Because a cloned repository contains only committed files, a manifest reachable from this path SHALL launch the MCP server either from npm or from a file committed under `plugin/` — never from build output the clone lacks. The Claude Code manifest launches the committed `plugin/server/` (see the `plugin-vendored-server` capability); every other manifest launches from npm — see the MCP server declaration requirement below.
+Because a cloned repository contains only committed files, a manifest reachable from this path SHALL launch the MCP server either from npm or from a file committed under `plugins/formio-ai/` — never from build output the clone lacks. The Claude Code manifest launches the committed `plugins/formio-ai/server/` (see the `plugin-vendored-server` capability); every other manifest launches from npm — see the MCP server declaration requirement below.
 
 #### Scenario: Marketplace manifest is valid
 
 - **WHEN** a Claude Code user adds the Form.io marketplace from this repository
-- **THEN** Claude Code reads `.claude-plugin/marketplace.json` and discovers a plugin named `formio-ai` whose source is the repository path `./plugin`
+- **THEN** Claude Code reads `.claude-plugin/marketplace.json` and discovers a plugin named `formio-ai` whose source is the repository path `./plugins/formio-ai`
 
 #### Scenario: Skills CLI discovers the library through the manifest
 
@@ -27,13 +27,13 @@ Because a cloned repository contains only committed files, a manifest reachable 
 
 ### Requirement: Plugin manifest declares stdio MCP server
 
-The plugin SHALL provide a `plugin/.claude-plugin/plugin.json` manifest that declares a single MCP server named `formio-mcp` launched as `node` with the single argument `${CLAUDE_PLUGIN_ROOT}/server/stdio.js` — the server compiled from this commit and committed under `plugin/server/`, whose dependencies Claude Code installs from `plugin/package.json` and `plugin/package-lock.json` when it installs, updates, or first caches the plugin. The launch SHALL NOT go through a shell or a package-manager script.
+The plugin SHALL provide a `plugins/formio-ai/.claude-plugin/plugin.json` manifest that declares a single MCP server named `formio-mcp` launched as `node` with the single argument `${CLAUDE_PLUGIN_ROOT}/server/stdio.js` — the server compiled from this commit and committed under `plugins/formio-ai/server/`, whose dependencies Claude Code installs from `plugins/formio-ai/package.json` and `plugins/formio-ai/package-lock.json` when it installs, updates, or first caches the plugin. The launch SHALL NOT go through a shell or a package-manager script.
 
 A pinned `npx` launch fixes the package but not its dependencies, which resolve at install time: a fresh `npx -y @formio/mcp@1.0.0` installed 29 of its 98 packages at versions no test had run against. Running the committed server against a lockfile generated from `pnpm-lock.yaml` makes the code and the dependency tree a user runs the ones this repository tested and a reviewer can read, and it is the form the Anthropic plugin directory asks a launcher to take.
 
 The cost is a network that cannot reach `https://registry.npmjs.org/` directly: Claude Code's dependency install does not read `.npmrc`, so on a network that routes npm through a private mirror the plugin's server cannot install and does not start. The manual `npx` connection `formio-mcp-setup` documents reads `.npmrc` and stays the route there.
 
-Every other launch this repository ships — `plugin/.cursor-plugin/plugin.json`, `plugin/mcp.json`, the MCP Registry entry, the install docs, and every skill that prints the command — SHALL keep `npx -y @formio/mcp@<MAJOR.MINOR.PATCH>`, pinned to the exact `version` in `packages/mcp-server/package.json`, because those clients perform no dependency install from the plugin folder. Such a launch SHALL NOT be unpinned and SHALL NOT carry a range, a caret, or a dist-tag. An unpinned `npx` resolves whatever the registry serves at the moment a client starts the server, so the code that gains tool access to the user's Form.io deployment is chosen at run time rather than reviewed once, and a range is no better: a floor goes stale at the next release while a ceiling would freeze installed plugins on an old server.
+Every other launch this repository ships — `plugins/formio-ai/.cursor-plugin/plugin.json`, `plugins/formio-ai/mcp.json`, the MCP Registry entry, the install docs, and every skill that prints the command — SHALL keep `npx -y @formio/mcp@<MAJOR.MINOR.PATCH>`, pinned to the exact `version` in `packages/mcp-server/package.json`, because those clients perform no dependency install from the plugin folder. Such a launch SHALL NOT be unpinned and SHALL NOT carry a range, a caret, or a dist-tag. An unpinned `npx` resolves whatever the registry serves at the moment a client starts the server, so the code that gains tool access to the user's Form.io deployment is chosen at run time rather than reviewed once, and a range is no better: a floor goes stale at the next release while a ceiling would freeze installed plugins on an old server.
 
 The pin SHALL be stamped rather than hand-typed. `pnpm sync:pins` reads the server's `package.json` and rewrites every launch it owns and runs during `changeset:version`, so the Version Packages PR carries the restamped pins and a release cannot ship a manifest launching one server version while the skills describe another. The pin SHALL therefore be written in a form the stamper can restamp.
 
@@ -50,34 +50,34 @@ The `.mcpb` desktop bundle is the exception and SHALL keep its prompts, because 
 #### Scenario: Plugin manifest is loaded
 
 - **WHEN** Claude Code installs the `formio-ai` plugin
-- **THEN** it installs the dependencies `plugin/package-lock.json` pins, reads `plugin.json`, registers the `formio-mcp` MCP server, and launches it over stdio as `node ${CLAUDE_PLUGIN_ROOT}/server/stdio.js`
+- **THEN** it installs the dependencies `plugins/formio-ai/package-lock.json` pins, reads `plugin.json`, registers the `formio-mcp` MCP server, and launches it over stdio as `node ${CLAUDE_PLUGIN_ROOT}/server/stdio.js`
 
 #### Scenario: The Claude Code launch runs a committed file
 
-- **WHEN** `plugin/.claude-plugin/plugin.json` is parsed
+- **WHEN** `plugins/formio-ai/.claude-plugin/plugin.json` is parsed
 - **THEN** the `formio-mcp` entry's `command` is `node`
 - **AND** its `args` are exactly `["${CLAUDE_PLUGIN_ROOT}/server/stdio.js"]`
-- **AND** `plugin/server/stdio.js` exists in the committed tree
+- **AND** `plugins/formio-ai/server/stdio.js` exists in the committed tree
 
 #### Scenario: Unpinned or ranged launch fails review
 
-- **WHEN** any manifest under `plugin/` declares an MCP server whose args contain the bare string `@formio/mcp`, a range or caret, or a dist-tag such as `latest`
+- **WHEN** any manifest under `plugins/formio-ai/` declares an MCP server whose args contain the bare string `@formio/mcp`, a range or caret, or a dist-tag such as `latest`
 - **THEN** the change fails review and the launch is restamped by `pnpm sync:pins`
 
 #### Scenario: Every npx launch agrees with the published server version
 
-- **WHEN** `plugin/.cursor-plugin/plugin.json` and `plugin/mcp.json` are parsed
+- **WHEN** `plugins/formio-ai/.cursor-plugin/plugin.json` and `plugins/formio-ai/mcp.json` are parsed
 - **THEN** every `formio-mcp` launch names `@formio/mcp@<version>` for the `version` in `packages/mcp-server/package.json`
 - **AND** `pnpm sync:pins --check` reports agreement and leaves every file it could rewrite byte-identical
 
 #### Scenario: No manifest points at a file a clone lacks
 
-- **WHEN** every manifest under `plugin/` is scanned for `${CLAUDE_PLUGIN_ROOT}` or `${PLUGIN_ROOT}` paths in an MCP `command` or `args`
-- **THEN** each path names a file committed under `plugin/`
+- **WHEN** every manifest under `plugins/formio-ai/` is scanned for `${CLAUDE_PLUGIN_ROOT}` or `${PLUGIN_ROOT}` paths in an MCP `command` or `args`
+- **THEN** each path names a file committed under `plugins/formio-ai/`
 
 #### Scenario: The manifest prompts for nothing and passes no environment
 
-- **WHEN** `plugin/.claude-plugin/plugin.json` is parsed
+- **WHEN** `plugins/formio-ai/.claude-plugin/plugin.json` is parsed
 - **THEN** it declares no `userConfig`
 - **AND** its `formio-mcp` entry has no `env` block
 - **AND** its `formio-mcp` entry declares only `command` and `args`
@@ -91,11 +91,11 @@ The `.mcpb` desktop bundle is the exception and SHALL keep its prompts, because 
 
 ### Requirement: Plugin npm package publishes the built tree
 
-The `plugin/package.json` SHALL set `name` to `@formio/ai`, `publishConfig.access` to `public`, and `publishConfig.directory` to `../dist/plugin` so that `npm publish` uploads the built plugin tree rather than the source tree. Its `files` SHALL include `server`, so the published package carries the vendored server the Claude Code manifest launches. It also lists `package-lock.json`, which places the lockfile in the built tree; npm omits a file of that name from every tarball it publishes, so the npm package declares its five direct dependencies at exact versions without the transitive pins. Claude Code and the Anthropic plugin directory install from the repository, where the lockfile is committed, so neither is affected.
+The `plugins/formio-ai/package.json` SHALL set `name` to `@formio/ai`, `publishConfig.access` to `public`, and `publishConfig.directory` to `../dist/plugin` so that `npm publish` uploads the built plugin tree rather than the source tree. Its `files` SHALL include `server`, so the published package carries the vendored server the Claude Code manifest launches. It also lists `package-lock.json`, which places the lockfile in the built tree; npm omits a file of that name from every tarball it publishes, so the npm package declares its five direct dependencies at exact versions without the transitive pins. Claude Code and the Anthropic plugin directory install from the repository, where the lockfile is committed, so neither is affected.
 
 #### Scenario: Publishing uploads the built tree
 
-- **WHEN** `pnpm release:plugin` runs from `plugin/`
+- **WHEN** `pnpm release:plugin` runs from `plugins/formio-ai/`
 - **THEN** npm publishes the contents of `dist/plugin/` (vendored server, manifests, skills) under the `@formio/ai` package name with public access
 
 ### Requirement: Plugin bundles the skills library
@@ -120,12 +120,12 @@ The plugin source tree SHALL include, and the build SHALL copy to `dist/plugin/s
 
 ### Requirement: Build script produces a self-contained plugin tree
 
-A `scripts/build-plugin.ts` script SHALL clean `dist/plugin/`, copy the `plugin/` source tree into it — including the committed `server/`, `package.json`, and `package-lock.json` — and verify, without writing, that the plugin manifests' `version` fields agree with `plugin/package.json` and that `pnpm sync:plugin-server --check` reports no drift. It SHALL NOT bundle the server, because the plugin runs the committed `server/` modules against its installed dependencies.
+A `scripts/build-plugin.ts` script SHALL clean `dist/plugin/`, copy the `plugins/formio-ai/` source tree into it — including the committed `server/`, `package.json`, and `package-lock.json` — and verify, without writing, that the plugin manifests' `version` fields agree with `plugins/formio-ai/package.json` and that `pnpm sync:plugin-server --check` reports no drift. It SHALL NOT bundle the server, because the plugin runs the committed `server/` modules against its installed dependencies.
 
 #### Scenario: Build produces the expected layout
 
 - **WHEN** `pnpm build:plugin` runs
-- **THEN** `dist/plugin/.claude-plugin/plugin.json`, `dist/plugin/package.json`, `dist/plugin/package-lock.json`, `dist/plugin/skills/`, and `dist/plugin/server/stdio.js` all exist, and the manifest `version` matches `plugin/package.json`
+- **THEN** `dist/plugin/.claude-plugin/plugin.json`, `dist/plugin/package.json`, `dist/plugin/package-lock.json`, `dist/plugin/skills/`, and `dist/plugin/server/stdio.js` all exist, and the manifest `version` matches `plugins/formio-ai/package.json`
 - **AND** `dist/plugin/server/stdio.mjs` does not exist
 
 #### Scenario: A stale vendored server fails the build
@@ -154,7 +154,7 @@ A `scripts/test-plugin.ts` script SHALL validate that `dist/plugin/` exists, tha
 
 ### Requirement: Plugin ships a README documenting environment variables
 
-The plugin source tree SHALL include `plugin/README.md` — copied by the build into `dist/plugin/README.md` and therefore published with `@formio/ai` — that documents every environment variable the bundled MCP server reads, marking each as required or optional and stating its default. At minimum the README SHALL list `FORMIO_PROJECT_URL` (optional, no default, and the weakest of the three project sources), `FORMIO_API_KEY` (optional, default `undefined`), and `FORMIO_LOGIN_FORM` (optional, default `{projectUrl}/user/login` — the resolved project URL, not the environment variable), and SHALL describe the API-key vs. JWT authentication modes selected by presence/absence of `FORMIO_API_KEY`.
+The plugin source tree SHALL include `plugins/formio-ai/README.md` — copied by the build into `dist/plugin/README.md` and therefore published with `@formio/ai` — that documents every environment variable the bundled MCP server reads, marking each as required or optional and stating its default. At minimum the README SHALL list `FORMIO_PROJECT_URL` (optional, no default, and the weakest of the three project sources), `FORMIO_API_KEY` (optional, default `undefined`), and `FORMIO_LOGIN_FORM` (optional, default `{projectUrl}/user/login` — the resolved project URL, not the environment variable), and SHALL describe the API-key vs. JWT authentication modes selected by presence/absence of `FORMIO_API_KEY`.
 
 #### Scenario: README is published with the plugin
 
@@ -164,7 +164,7 @@ The plugin source tree SHALL include `plugin/README.md` — copied by the build 
 #### Scenario: README stays in sync with server-config env vars
 
 - **WHEN** the plugin-build test runs
-- **THEN** it verifies `plugin/README.md` references every environment variable declared in the `server-config` capability (`FORMIO_PROJECT_URL`, `FORMIO_API_KEY`, `FORMIO_LOGIN_FORM`) and fails if any are missing
+- **THEN** it verifies `plugins/formio-ai/README.md` references every environment variable declared in the `server-config` capability (`FORMIO_PROJECT_URL`, `FORMIO_API_KEY`, `FORMIO_LOGIN_FORM`) and fails if any are missing
 
 ### Requirement: Example prompts demonstrate the skills library
 
@@ -186,23 +186,23 @@ Vitest suites under `packages/mcp-server/src/__tests__/` SHALL include `plugin-b
 
 ### Requirement: Build output carries every manifest, version-stamped
 
-`scripts/build-plugin.ts` SHALL copy all manifests into `dist/plugin/` and sync the `version` field of each from `plugin/package.json`: `.claude-plugin/plugin.json`, `plugin.json`, and `.cursor-plugin/plugin.json`. A manifest whose version drifts from the package is a release defect, because clients display it and marketplaces key updates on it.
+`scripts/build-plugin.ts` SHALL copy all manifests into `dist/plugin/` and sync the `version` field of each from `plugins/formio-ai/package.json`: `.claude-plugin/plugin.json`, `plugin.json`, and `.cursor-plugin/plugin.json`. A manifest whose version drifts from the package is a release defect, because clients display it and marketplaces key updates on it.
 
 #### Scenario: Versions are synced across manifests
 
 - **WHEN** `pnpm build:plugin` runs
-- **THEN** the `version` in each of `dist/plugin/.claude-plugin/plugin.json`, `dist/plugin/plugin.json`, and `dist/plugin/.cursor-plugin/plugin.json` equals the `version` in `plugin/package.json`
+- **THEN** the `version` in each of `dist/plugin/.claude-plugin/plugin.json`, `dist/plugin/plugin.json`, and `dist/plugin/.cursor-plugin/plugin.json` equals the `version` in `plugins/formio-ai/package.json`
 
 #### Scenario: The build verifies committed manifests instead of rewriting them
 
 - **WHEN** `pnpm build:plugin` runs
-- **THEN** the committed `plugin/{.claude-plugin,.cursor-plugin,}plugin.json` are byte-identical afterwards
-- **AND** the build exits non-zero naming `pnpm sync:versions` when any committed manifest's `version` disagrees with `plugin/package.json`
+- **THEN** the committed `plugins/formio-ai/{.claude-plugin,.cursor-plugin,}plugin.json` are byte-identical afterwards
+- **AND** the build exits non-zero naming `pnpm sync:versions` when any committed manifest's `version` disagrees with `plugins/formio-ai/package.json`
 - **AND** `pnpm sync:versions` (run by `changeset:version`) remains the only writer, with `pnpm sync:versions --check` performing the same verification without writing — a build runs during `prepublishOnly`, so a build that stamped versions would mutate tracked source outside any `changeset:version` run
 
 #### Scenario: A missing manifest fails the build loudly
 
-- **WHEN** one of the three manifests is absent from `plugin/` and `pnpm build:plugin` runs
+- **WHEN** one of the three manifests is absent from `plugins/formio-ai/` and `pnpm build:plugin` runs
 - **THEN** the build exits non-zero with an error naming the missing manifest path
 - **AND** it does NOT publish a bundle that silently omits a client's manifest
 - **AND** this is enforced by `assertManifestsPresent` in `scripts/build-plugin.ts`, observed through the build step every suite depends on, rather than by a test that removes a manifest from the shared source tree — which raced with the suites that read it
@@ -225,25 +225,25 @@ Vitest suites under `packages/mcp-server/src/__tests__/` SHALL include `plugin-b
 
 ### Requirement: Shipped npm metadata describes a multi-client bundle
 
-`plugin/package.json` is the metadata consumers see on npm, so it SHALL describe what the bundle actually is. Its `description` SHALL NOT present the package as a Claude Code plugin, and its `keywords` SHALL NOT name only Claude Code — the bundle carries manifests for multiple clients and a skills library any Agent Skills client can read.
+`plugins/formio-ai/package.json` is the metadata consumers see on npm, so it SHALL describe what the bundle actually is. Its `description` SHALL NOT present the package as a Claude Code plugin, and its `keywords` SHALL NOT name only Claude Code — the bundle carries manifests for multiple clients and a skills library any Agent Skills client can read.
 
 Its `files[]` SHALL list only directories that exist in the built tree and are meant to ship. `hooks` SHALL NOT appear, because the directory is deleted.
 
 #### Scenario: Description is not Claude-specific
 
-- **WHEN** `plugin/package.json` is read
+- **WHEN** `plugins/formio-ai/package.json` is read
 - **THEN** its `description` does not describe the package as a Claude Code plugin
 - **AND** it names the MCP server and the skills library
 
 #### Scenario: Keywords cover the clients the bundle targets
 
-- **WHEN** `plugin/package.json` `keywords` is read
+- **WHEN** `plugins/formio-ai/package.json` `keywords` is read
 - **THEN** it is not limited to Claude Code terms
 - **AND** it includes terms covering agent skills and the MCP server
 
 #### Scenario: files[] carries no deleted directory
 
-- **WHEN** `plugin/package.json` `files[]` is read
+- **WHEN** `plugins/formio-ai/package.json` `files[]` is read
 - **THEN** `hooks` is absent
 - **AND** every remaining entry exists in the built plugin tree
 
@@ -255,10 +255,10 @@ Its `files[]` SHALL list only directories that exist in the built tree and are m
 
 ### Requirement: The Claude Code manifest names the plugin icon
 
-`plugin/.claude-plugin/plugin.json` SHALL set `icon` to `./assets/formio-logo.png`, a square PNG of 512 to 2048 pixels per side and under 2 MB, which the Anthropic plugin directory reads for its listing.
+`plugins/formio-ai/.claude-plugin/plugin.json` SHALL set `icon` to `./assets/formio-logo.png`, a square PNG of 512 to 2048 pixels per side and under 2 MB, which the Anthropic plugin directory reads for its listing.
 
 #### Scenario: The icon is a square PNG in range
 
 - **WHEN** the file `icon` names is read
-- **THEN** it exists under `plugin/`, is a PNG, its width equals its height, each is between 512 and 2048 pixels, and it is smaller than 2 MB
+- **THEN** it exists under `plugins/formio-ai/`, is a PNG, its width equals its height, each is between 512 and 2048 pixels, and it is smaller than 2 MB
 

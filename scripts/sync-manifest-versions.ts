@@ -1,6 +1,6 @@
-// One version, four files. `plugin/package.json` is the source of truth (it is
+// One version, four files. `plugins/formio-ai/package.json` is the source of truth (it is
 // what changesets bumps); the three client manifests carry a copy because
-// `.claude-plugin/marketplace.json` installs the plugin from `./plugin` — the
+// `.claude-plugin/marketplace.json` installs the plugin from `./plugins/formio-ai` — the
 // repository tree, where the build's dist/ output never exists. A manifest with
 // no version there is what a client displays and keys updates on.
 //
@@ -8,10 +8,10 @@
 // synced manifests. The plugin build only *verifies* — a build is a read of the
 // source tree, and `prepublishOnly` runs it, so a build that stamped versions
 // would mutate committed manifests during a release and after any hand-edit of
-// plugin/package.json. `pnpm sync:versions --check` is that verification on its
+// plugins/formio-ai/package.json. `pnpm sync:versions --check` is that verification on its
 // own. plugin-manifests.test.ts fails when the four disagree.
 //
-// Each extension under extensions/ follows the same rule with its own
+// Each extension under plugins/formio-ai-<name>/ follows the same rule with its own
 // package.json, and the core marketplace's `npm` entry for it pins that version
 // (extension-release.test.ts). With no file arguments this script covers all of
 // them; `--marketplace=<file>` limits it to one marketplace's pins. Every
@@ -41,7 +41,7 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
-const PLUGIN_SRC = path.join(REPO_ROOT, 'plugin');
+const PLUGIN_SRC = path.join(REPO_ROOT, 'plugins/formio-ai');
 const PACKAGE_JSON = path.join(PLUGIN_SRC, 'package.json');
 
 export const SOURCE_MANIFESTS = [
@@ -55,7 +55,7 @@ function pluginVersion(): string {
 }
 
 /**
- * Returns the manifests whose version disagrees with plugin/package.json,
+ * Returns the manifests whose version disagrees with plugins/formio-ai/package.json,
  * without touching a byte. This is what the build calls: a build reports drift,
  * it does not repair it in committed source.
  */
@@ -70,7 +70,7 @@ export function findStaleManifestVersions(
 }
 
 /**
- * Throws when any manifest's version disagrees with plugin/package.json, naming
+ * Throws when any manifest's version disagrees with plugins/formio-ai/package.json, naming
  * the one command allowed to fix it. Called by the build in place of the write.
  */
 export function assertSourceManifestVersionsAgree(
@@ -79,7 +79,7 @@ export function assertSourceManifestVersionsAgree(
   const stale = findStaleManifestVersions(manifestPaths);
   if (stale.length > 0) {
     throw new Error(
-      `Manifest version drift against plugin/package.json (${pluginVersion()}): ` +
+      `Manifest version drift against plugins/formio-ai/package.json (${pluginVersion()}): ` +
         `${stale.map((file) => path.relative(REPO_ROOT, file)).join(', ')}\n` +
         'Run `pnpm sync:versions` to write it — the build does not modify committed source.'
     );
@@ -87,7 +87,7 @@ export function assertSourceManifestVersionsAgree(
 }
 
 /**
- * Writes plugin/package.json's version into every manifest that does not already
+ * Writes plugins/formio-ai/package.json's version into every manifest that does not already
  * carry it, and returns the paths it changed. Idempotent, so a repeat run cannot
  * dirty a clean tree.
  */

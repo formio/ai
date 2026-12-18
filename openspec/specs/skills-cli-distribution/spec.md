@@ -7,14 +7,14 @@ Defines the skills-CLI install route: the repository installable with one comman
 
 ### Requirement: The repository is installable with the skills CLI
 
-`npx skills add formio/ai` SHALL discover the Form.io skill library without any additional flag — no `--full-depth`, no explicit skill path. Discovery SHALL come from the plugin marketplace manifest at `.claude-plugin/marketplace.json`, whose entry SHALL declare a repository-relative `source` of `./plugin`; the `skills` CLI reads skill paths declared in a plugin marketplace manifest, and `plugin/skills/` is not one of the locations it searches by default.
+`npx skills add formio/ai` SHALL discover the Form.io skill library without any additional flag — no `--full-depth`, no explicit skill path. Discovery SHALL come from the plugin marketplace manifest at `.claude-plugin/marketplace.json`, whose entry SHALL declare a repository-relative `source` of `./plugins/formio-ai`; the `skills` CLI reads skill paths declared in a plugin marketplace manifest, and `plugins/formio-ai/skills/` is not one of the locations it searches by default.
 
 Before this change the same command discovered only the repository's internal `openspec-*` and `tdd-*` tooling, which is a defect visible to any developer who tries it.
 
 #### Scenario: Marketplace entry declares the plugin directory
 
 - **WHEN** `.claude-plugin/marketplace.json` is parsed
-- **THEN** its `formio-ai` entry has `source` equal to `./plugin`
+- **THEN** its `formio-ai` entry has `source` equal to `./plugins/formio-ai`
 
 #### Scenario: Only the Form.io library is offered for install
 
@@ -24,13 +24,13 @@ Before this change the same command discovered only the repository's internal `o
 
 #### Scenario: Every shipped skill is discoverable from the declared path
 
-- **WHEN** the `skills` path declared by `plugin/.cursor-plugin/plugin.json` is resolved from the plugin root
+- **WHEN** the `skills` path declared by `plugins/formio-ai/.cursor-plugin/plugin.json` is resolved from the plugin root
 - **THEN** every top-level skill in the library is an immediate child containing a `SKILL.md`
 - **AND** the nested `formio-angular-resources` sub-skill is reachable at `formio-angular/formio-angular-resources/SKILL.md`
 
 #### Scenario: No skill is exposed through a symlink
 
-- **WHEN** every `SKILL.md` under `plugin/skills/` is examined
+- **WHEN** every `SKILL.md` under `plugins/formio-ai/skills/` is examined
 - **THEN** no path component leading to it is a symbolic link
 
 ### Requirement: Skills install to the universal directory, not per client
@@ -39,7 +39,7 @@ Installation via the `skills` CLI SHALL land the library in the consumer project
 
 #### Scenario: No skill references a client-specific skills directory
 
-- **WHEN** every `SKILL.md` and reference document under `plugin/skills/` is searched for the literal strings `.claude/skills/`, `.cursor/skills/`, and `.github/skills/`
+- **WHEN** every `SKILL.md` and reference document under `plugins/formio-ai/skills/` is searched for the literal strings `.claude/skills/`, `.cursor/skills/`, and `.github/skills/`
 - **THEN** no live instruction depends on one — any occurrence is in an eval runbook describing how to reproduce a benchmark
 
 ### Requirement: Documentation leads with one command that works everywhere
@@ -80,9 +80,9 @@ The `skills` CLI installs skills only — the string `mcp` does not appear anywh
 
 The repository SHALL NOT track the OpenSpec-generated skill mirrors — `.claude/skills/openspec-*`, `.claude/skills/tdd-*`, and the `.cursor/skills/` and `.github/skills/` copies — because `skills` CLI discovery is additive across a repository's agent directories and cannot be filtered at install time. `.gitignore` SHALL cover those paths, and `CONTRIBUTING.md` SHALL tell contributors to regenerate them with the OpenSpec CLI, which is already a documented prerequisite.
 
-The `.claude/skills/formio-*` symlinks SHALL remain tracked: they are how this repository's own Claude Code sessions load the library, and the `skills` CLI ignores them because it does not follow symlinks during discovery. A core skill's symlink points into `plugin/skills/`; an extension skill's symlink points into `extensions/<name>/skills/`.
+The `.claude/skills/formio-*` symlinks SHALL remain tracked: they are how this repository's own Claude Code sessions load the library, and the `skills` CLI ignores them because it does not follow symlinks during discovery. A core skill's symlink points into `plugins/formio-ai/skills/`; an extension skill's symlink points into `plugins/formio-ai-<name>/skills/`.
 
-`npx skills add formio/ai` SHALL offer the core library only. `.claude-plugin/marketplace.json` in this repository SHALL list `formio-ai` as its only entry with a relative-path `source` (`./plugin`), and SHALL list each extension as its own plugin entry with an object `source` of type `npm`. The `skills` CLI reads only string `source` values and skips object ones (verified in `skills` 1.10.1), so the extension entries reach Claude Code's marketplace without returning an extension's description to every default skills-CLI install. A skills-CLI user installs an extension from its own install repository.
+`npx skills add formio/ai` SHALL offer the core library only. `.claude-plugin/marketplace.json` in this repository SHALL list `formio-ai` as its only entry with a relative-path `source` (`./plugins/formio-ai`), and SHALL list each extension as its own plugin entry with an object `source` of type `npm`. The `skills` CLI reads only string `source` values and skips object ones (verified in `skills` 1.10.1), so the extension entries reach Claude Code's marketplace without returning an extension's description to every default skills-CLI install. A skills-CLI user installs an extension from its own install repository.
 
 #### Scenario: No generated mirror is tracked
 
@@ -97,8 +97,8 @@ The `.claude/skills/formio-*` symlinks SHALL remain tracked: they are how this r
 #### Scenario: The dev symlinks survive
 
 - **WHEN** the repository's tracked files are listed
-- **THEN** `.claude/skills/formio-application` and its siblings are still tracked as symlinks into `plugin/skills/`
-- **AND** `.claude/skills/formio-uag` is tracked as a symlink into `extensions/uag/skills/`
+- **THEN** `.claude/skills/formio-application` and its siblings are still tracked as symlinks into `plugins/formio-ai/skills/`
+- **AND** `.claude/skills/formio-uag` is tracked as a symlink into `plugins/formio-ai-uag/skills/`
 
 #### Scenario: Contributors are told how to regenerate
 
@@ -108,7 +108,7 @@ The `.claude/skills/formio-*` symlinks SHALL remain tracked: they are how this r
 #### Scenario: Only the core plugin has a relative source
 
 - **WHEN** `.claude-plugin/marketplace.json` is parsed
-- **THEN** exactly one entry has a string `source`: `formio-ai`, with `source` `./plugin`
+- **THEN** exactly one entry has a string `source`: `formio-ai`, with `source` `./plugins/formio-ai`
 - **AND** every other entry is an extension whose `source` is an object of type `npm`
 
 #### Scenario: Skills CLI offers core only
@@ -118,9 +118,9 @@ The `.claude/skills/formio-*` symlinks SHALL remain tracked: they are how this r
 
 ### Requirement: Shipped markdown names no repository path
 
-No markdown file under `plugin/skills/` or `extensions/*/skills/` SHALL contain `plugin/skills/` or `extensions/`. A file another file must load, or a link between files of one skill, SHALL be a path relative to the file that names it, because an installed skill lives outside this repository's layout. A link between two core skills MAY be relative; a reference from an extension to a core skill SHALL be the skill's name.
+No markdown file under `plugins/formio-ai/skills/` or `plugins/formio-ai-*/skills/` SHALL contain `plugins/formio-ai`, `plugin/skills/` or `extensions/`. A file another file must load, or a link between files of one skill, SHALL be a path relative to the file that names it, because an installed skill lives outside this repository's layout. A link between two core skills MAY be relative; a reference from an extension to a core skill SHALL be the skill's name.
 
 #### Scenario: Repository prefix is refused
 
-- **WHEN** every markdown file under `plugin/skills/` and `extensions/*/skills/` is searched for `plugin/skills/` and `extensions/`
+- **WHEN** every markdown file under `plugins/formio-ai/skills/` and `plugins/formio-ai-*/skills/` is searched for `plugins/formio-ai`, `plugin/skills/` and `extensions/`
 - **THEN** no match is found

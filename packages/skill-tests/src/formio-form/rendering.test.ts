@@ -2,7 +2,7 @@
 // `Formio.createForm` are loosely typed in @formio/js; see
 // formio-sdk/utils-evaluator.test.ts for the convention.
 // Behavior tests for the examples in
-// plugin/skills/formio-form/references/rendering.md, javascript-api.md, and
+// plugins/formio-ai/skills/formio-form/references/rendering.md, javascript-api.md, and
 // options.md — run against the real @formio/js renderer in jsdom.
 
 import { describe, expect, it } from 'vitest';

@@ -1,5 +1,5 @@
 // Fixtures mirroring the examples shipped in
-// plugin/skills/formio-form/references/rendering.md — keep the two in sync.
+// plugins/formio-ai/skills/formio-form/references/rendering.md — keep the two in sync.
 
 export const contactFormDefinition: Record<string, unknown> = {
   display: 'form',

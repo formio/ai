@@ -142,11 +142,11 @@ describe('README extensions', () => {
     return text.slice(start, next === -1 ? undefined : start + heading.length + next);
   }
 
-  const pluginReadme = () => readFileSync(join(repoRoot, 'plugin/README.md'), 'utf8');
+  const pluginReadme = () => readFileSync(join(repoRoot, 'plugins/formio-ai/README.md'), 'utf8');
 
   it.each([
     ['README.md', readme],
-    ['plugin/README.md', pluginReadme],
+    ['plugins/formio-ai/README.md', pluginReadme],
   ])('%s keeps formio-uag out of the core skill table and lists the catalog', (_, read) => {
     const rows = read()
       .split('\n')
@@ -164,6 +164,6 @@ describe('README extensions', () => {
 
   it('links the UAG examples where they now live', () => {
     expect(readme()).not.toContain('./examples/agents/');
-    expect(readme()).toContain('./extensions/uag/examples/');
+    expect(readme()).toContain('./plugins/formio-ai-uag/examples/');
   });
 });

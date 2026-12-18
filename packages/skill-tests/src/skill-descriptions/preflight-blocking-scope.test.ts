@@ -23,7 +23,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { allSkillDocuments, allSkills, isUngated, repoRoot } from './helpers.js';
 
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
 function allMarkdown(): string[] {
   return allSkillDocuments().map((doc) => join(repoRoot, doc.path));

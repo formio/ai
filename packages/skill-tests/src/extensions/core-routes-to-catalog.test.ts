@@ -13,7 +13,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { descriptionOf, repoRoot } from '../skill-descriptions/helpers.js';
 
-const read = (path: string): string => readFileSync(join(repoRoot, 'plugin/skills', path), 'utf8');
+const read = (path: string): string =>
+  readFileSync(join(repoRoot, 'plugins/formio-ai/skills', path), 'utf8');
 
 describe('core skills route an extension’s part of a request to the catalog', () => {
   it.each(['formio-application', 'formio-form-builder'])(

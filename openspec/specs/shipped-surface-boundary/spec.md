@@ -5,9 +5,9 @@ Defines what may live in the tree a consumer installs: only what that consumer n
 ## Requirements
 ### Requirement: The shipped tree contains only what a consumer needs
 
-`npx skills add formio/ai` resolves the marketplace manifest's `source` of `./plugin` and copies that tree into the consumer's own project, so every file under `plugin/` is shipped product. `plugin/` SHALL therefore contain only files a developer needs in their project: the skills, the bundled server, the client manifests, and the consumer-facing metadata that accompanies them.
+`npx skills add formio/ai` resolves the marketplace manifest's `source` of `./plugins/formio-ai` and copies that tree into the consumer's own project, so every file under `plugins/formio-ai/` is shipped product. `plugins/formio-ai/` SHALL therefore contain only files a developer needs in their project: the skills, the bundled server, the client manifests, and the consumer-facing metadata that accompanies them.
 
-Repository tooling SHALL live outside `plugin/`. This covers anything whose audience is a maintainer of this library rather than a user of it — eval harnesses, graders, benchmark fixtures, and their runbooks.
+Repository tooling SHALL live outside `plugins/formio-ai/`. This covers anything whose audience is a maintainer of this library rather than a user of it — eval harnesses, graders, benchmark fixtures, and their runbooks.
 
 This boundary is one-directional and deliberate. **The repository's own ergonomics are explicitly not governed by it**: `CLAUDE.md`, `.claude/`, `.cursor/`, `.github/`, `openspec/`, and `docs/` may name and favour any client their maintainers prefer, because a contributor working on this repository is not the audience the boundary protects.
 
@@ -15,20 +15,20 @@ The repository SHALL contain a test enforcing the boundary by allowlist rather t
 
 #### Scenario: Top-level entries are an allowlist
 
-- **WHEN** the immediate children of `plugin/` are enumerated
+- **WHEN** the immediate children of `plugins/formio-ai/` are enumerated
 - **THEN** every one is in the declared allowlist
 - **AND** a child not on the list fails the test, naming it
 
 #### Scenario: No eval tooling anywhere beneath the shipped tree
 
-- **WHEN** `plugin/` is searched recursively
+- **WHEN** `plugins/formio-ai/` is searched recursively
 - **THEN** no directory named `evals` exists
 - **AND** no `grade.py`, `evals.json`, or benchmark fixture is present
 
 #### Scenario: Repository ergonomics are out of scope
 
 - **WHEN** the test runs
-- **THEN** it inspects nothing outside `plugin/`
+- **THEN** it inspects nothing outside `plugins/formio-ai/`
 - **AND** files under `.claude/`, `.cursor/`, `.github/`, `openspec/`, and `docs/` are neither read nor asserted against
 
 #### Scenario: Suite runs under pnpm test
@@ -39,7 +39,7 @@ The repository SHALL contain a test enforcing the boundary by allowlist rather t
 
 ### Requirement: Eval harnesses live outside the shipped tree
 
-Each skill's eval harness SHALL live at `packages/skill-tests/evals/<skill>/`, not at `plugin/skills/<skill>/evals/`. It sits beside the repository's other maintainer-facing test tree, in a package that is private and whose `tsconfig` and Vitest globs both scope to `src/`, so the harnesses are inert to type-checking, to the test run, and to publishing. The harness keeps its existing shape — `evals.json`, `grade.py`, `README.md`, and an optional `fixtures/` directory — and keeps writing to the gitignored `.eval-artifacts/<skill>/`.
+Each skill's eval harness SHALL live at `packages/skill-tests/evals/<skill>/`, not at `plugins/formio-ai/skills/<skill>/evals/`. It sits beside the repository's other maintainer-facing test tree, in a package that is private and whose `tsconfig` and Vitest globs both scope to `src/`, so the harnesses are inert to type-checking, to the test run, and to publishing. The harness keeps its existing shape — `evals.json`, `grade.py`, `README.md`, and an optional `fixtures/` directory — and keeps writing to the gitignored `.eval-artifacts/<skill>/`.
 
 `<skill>` is the skill's own name, so a nested sub-skill gets a flat harness directory rather than a path mirroring where the skill lives: `packages/skill-tests/evals/formio-react-resources/`, not `packages/skill-tests/evals/formio-react/formio-react-resources/`.
 
@@ -51,7 +51,7 @@ Each skill's eval harness SHALL live at `packages/skill-tests/evals/<skill>/`, n
 - **THEN** `packages/skill-tests/evals/formio-resource-planner/`, `packages/skill-tests/evals/formio-angular-resources/`, and `packages/skill-tests/evals/formio-react-resources/` each contain `evals.json`, `grade.py`, and `README.md`
 - **AND** `packages/skill-tests/evals/formio-angular-resources/fixtures/existing-workspace-seed/` is present
 - **AND** `packages/skill-tests/evals/formio-react-resources/fixtures/` contains a seed React workspace
-- **AND** none of `plugin/skills/formio-resource-planner/evals/`, `plugin/skills/formio-angular/formio-angular-resources/evals/`, or `plugin/skills/formio-react/formio-react-resources/evals/` exists
+- **AND** none of `plugins/formio-ai/skills/formio-resource-planner/evals/`, `plugins/formio-ai/skills/formio-angular/formio-angular-resources/evals/`, or `plugins/formio-ai/skills/formio-react/formio-react-resources/evals/` exists
 
 #### Scenario: Graders still resolve the artifacts directory
 

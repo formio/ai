@@ -5,5 +5,5 @@ coverage/
 *.md
 pnpm-lock.yaml
 # Written by `pnpm sync:plugin-server`; formatting them would break its --check.
-plugin/server/
-plugin/package-lock.json
+plugins/formio-ai/server/
+plugins/formio-ai/package-lock.json

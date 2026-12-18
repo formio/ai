@@ -65,7 +65,7 @@ describe('the shared preflight lets the client supply the directory', () => {
 });
 
 describe('no skill says to pass cwd on every call', () => {
-  const documents = markdownUnder(join(repoRoot, 'plugin/skills')).map((full) =>
+  const documents = markdownUnder(join(repoRoot, 'plugins/formio-ai/skills')).map((full) =>
     toPosixPath(relative(repoRoot, full))
   );
 

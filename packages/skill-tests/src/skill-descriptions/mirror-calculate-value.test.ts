@@ -4,7 +4,7 @@
 //   value = data.<parent>?.data?.<group> || value;
 //
 // Why both halves are required is explained once, in
-// plugin/skills/formio-resource-planner/references/template-json.md under
+// plugins/formio-ai/skills/formio-resource-planner/references/template-json.md under
 // "select — transitive group-access mirror" (verified against the renderer's
 // Component.doValueCalculation / calculateComponentValue). In short: without
 // `?.` the expression throws on every load where the parent is an unexpanded
@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { allSkillDocuments, repoRoot, skillDocument, type SkillDocument } from './helpers.js';
 
-const examplesDir = 'plugin/skills/formio-resource-planner/references/examples';
+const examplesDir = 'plugins/formio-ai/skills/formio-resource-planner/references/examples';
 
 function exampleTemplates(): SkillDocument[] {
   return readdirSync(join(repoRoot, examplesDir), { withFileTypes: true })
@@ -112,7 +112,10 @@ describe('transitive group-access mirror — calculateValue guard', () => {
 
   it('template-json.md explains why each half of the guard is required', () => {
     const body = readFileSync(
-      join(repoRoot, 'plugin/skills/formio-resource-planner/references/template-json.md'),
+      join(
+        repoRoot,
+        'plugins/formio-ai/skills/formio-resource-planner/references/template-json.md'
+      ),
       'utf8'
     );
     expect(body).toContain('emptyValue');

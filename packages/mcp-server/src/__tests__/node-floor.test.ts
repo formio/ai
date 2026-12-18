@@ -30,7 +30,7 @@ describe('the Node floor', () => {
 
   it('is the same in every workspace package', () => {
     for (const manifest of [
-      'plugin/package.json',
+      'plugins/formio-ai/package.json',
       'packages/mcp-server/package.json',
       'packages/skill-tests/package.json',
     ]) {

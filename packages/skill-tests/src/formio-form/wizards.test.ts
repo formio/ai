@@ -1,5 +1,5 @@
 // @ts-nocheck — loosely typed runtime instances; see rendering.test.ts.
-// Behavior tests for plugin/skills/formio-form/references/wizards.md —
+// Behavior tests for plugins/formio-ai/skills/formio-form/references/wizards.md —
 // wizard display mode, programmatic page navigation, conditional pages.
 
 import { describe, expect, it, vi } from 'vitest';

@@ -7,16 +7,16 @@ TBD - created by archiving change separate-uag-extension. Update Purpose after a
 
 ### Requirement: Each extension builds to its own distributable tree
 
-`pnpm build:extension <name>` SHALL copy `extensions/<name>/` to `dist/extensions/<name>/`, excluding `node_modules`, and stamp the version from its `package.json` into all three manifests. It SHALL fail when any manifest is missing, when the source manifests' versions disagree with `package.json`, or when an extension manifest declares `mcpServers`.
+`pnpm build:extension <name>` SHALL copy `plugins/formio-ai-<name>/` to `dist/extensions/<name>/`, excluding `node_modules`, and stamp the version from its `package.json` into all three manifests. It SHALL fail when any manifest is missing, when the source manifests' versions disagree with `package.json`, or when an extension manifest declares `mcpServers`.
 
 #### Scenario: Build stamps every manifest
 
 - **WHEN** `pnpm build:extension uag` runs
-- **THEN** `dist/extensions/uag/.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `plugin.json` each carry the `version` in `extensions/uag/package.json`
+- **THEN** `dist/extensions/uag/.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `plugin.json` each carry the `version` in `plugins/formio-ai-uag/package.json`
 
 #### Scenario: Missing manifest fails the build
 
-- **WHEN** `extensions/uag/.cursor-plugin/plugin.json` is absent
+- **WHEN** `plugins/formio-ai-uag/.cursor-plugin/plugin.json` is absent
 - **THEN** the build fails, naming it
 
 ### Requirement: Extensions are versioned and published like the core plugin
@@ -25,7 +25,7 @@ Every extension package SHALL be a pnpm workspace package versioned by Changeset
 
 #### Scenario: Extension-only change
 
-- **WHEN** a pull request edits only `extensions/uag/skills/`
+- **WHEN** a pull request edits only `plugins/formio-ai-uag/skills/`
 - **THEN** the release-coverage check requires a changeset naming `@formio/ai-uag`
 - **AND** does not require one for `@formio/ai`
 
@@ -73,7 +73,7 @@ Publishing `@formio/ai` SHALL NOT publish or sync any extension, and publishing 
 #### Scenario: The UAG entry
 
 - **WHEN** `.claude-plugin/marketplace.json` is parsed
-- **THEN** it has an entry `formio-ai-uag` whose `source` is type `npm` with `package` `@formio/ai-uag` and `version` equal to `extensions/uag/package.json`'s
+- **THEN** it has an entry `formio-ai-uag` whose `source` is type `npm` with `package` `@formio/ai-uag` and `version` equal to `plugins/formio-ai-uag/package.json`'s
 - **AND** its `dependencies` is `["formio-ai"]`
 
 #### Scenario: A missing entry fails the build
@@ -83,7 +83,7 @@ Publishing `@formio/ai` SHALL NOT publish or sync any extension, and publishing 
 
 #### Scenario: Pin drift fails the build
 
-- **WHEN** `extensions/uag/package.json` is bumped without running `pnpm sync:versions`
+- **WHEN** `plugins/formio-ai-uag/package.json` is bumped without running `pnpm sync:versions`
 - **THEN** `pnpm build:extension uag` fails, naming the marketplace entry
 
 ### Requirement: The sync runs with a dedicated token
@@ -106,5 +106,5 @@ The root `.claude-plugin/marketplace.json` the sync writes to an extension's ins
 
 #### Scenario: No dependency in an extension manifest
 
-- **WHEN** every `extensions/*/.claude-plugin/plugin.json` is parsed
+- **WHEN** every `plugins/formio-ai-*/.claude-plugin/plugin.json` is parsed
 - **THEN** none has a `dependencies` key

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 const read = (path: string): string => readFileSync(join(skillsRoot, path), 'utf8');
 
 function section(markdown: string, heading: string): string {
@@ -90,7 +90,7 @@ describe('formio-auth and formio-actions name installed paths', () => {
     '%s has no repository path, and its planner paths resolve',
     (_name, path) => {
       const text = readFileSync(path, 'utf8');
-      expect(text).not.toContain('plugin/skills/');
+      expect(text).not.toContain('plugins/formio-ai/skills/');
       const planner = [...text.matchAll(/`((?:\.\.\/)+formio-resource-planner\/[^`\s]+?)`/g)].map(
         (match) => match[1]
       );

@@ -1,6 +1,6 @@
 // @ts-nocheck — see utils-evaluator.test.ts for rationale.
 // Mirrors every example in
-// `plugin/skills/formio-sdk/references/utils-form-traversal.md` against a
+// `plugins/formio-ai/skills/formio-sdk/references/utils-form-traversal.md` against a
 // synthetic Form.io form definition. Pure logic — no network, no DOM.
 
 import { describe, expect, it } from 'vitest';

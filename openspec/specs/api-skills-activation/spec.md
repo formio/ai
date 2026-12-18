@@ -34,7 +34,7 @@ The router `SKILL.md` body SHALL contain guidance instructing Claude to prefer f
 
 #### Scenario: Router body carries the tool-preference guidance
 
-- **WHEN** `plugin/skills/formio-api/SKILL.md` is read
+- **WHEN** `plugins/formio-ai/skills/formio-api/SKILL.md` is read
 - **THEN** its body SHALL contain guidance to prefer first-party MCP tools over raw HTTP where both reach the same operation
 - **AND** that guidance SHALL name the tools it prefers, so a reader can tell which operations have one
 

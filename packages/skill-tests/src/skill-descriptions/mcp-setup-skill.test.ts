@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DESCRIPTION_BUDGET, allSkills, isUngated, repoRoot } from './helpers.js';
 
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 const setupSkillDir = join(skillsRoot, 'formio-mcp-setup');
 const setupSkillMd = join(setupSkillDir, 'SKILL.md');
 const descriptionSnapshot = join(

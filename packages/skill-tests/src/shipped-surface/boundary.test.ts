@@ -1,9 +1,9 @@
-// `plugin/` is copied into a consumer's own project by `npx skills add
+// `plugins/formio-ai/` is copied into a consumer's own project by `npx skills add
 // formio/ai`, so it is shipped product. This suite is an allowlist rather than a
 // denylist on purpose: a denylist catches the drift we already found, an
 // allowlist forces a decision about anything new.
 //
-// It asserts on `plugin/` and nothing else. This repository's own ergonomics —
+// It asserts on `plugins/formio-ai/` and nothing else. This repository's own ergonomics —
 // CLAUDE.md, .claude/, .cursor/, .github/, openspec/ — may favour whichever
 // client their maintainers prefer, and are deliberately out of scope.
 
@@ -13,7 +13,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const pluginRoot = join(repoRoot, 'plugin');
+const pluginRoot = join(repoRoot, 'plugins/formio-ai');
 
 // Every entry names who consumes it, so extending this list requires stating an
 // audience rather than just making a test pass.
@@ -34,7 +34,7 @@ const SHIPPED_ENTRIES: ReadonlyArray<[entry: string, consumer: string]> = [
   ['package-lock.json', 'Claude Code — installs the server dependencies at the versions CI tested'],
 ];
 
-// pnpm installs the plugin's dependencies here because plugin/ is a workspace
+// pnpm installs the plugin's dependencies here because plugins/formio-ai/ is a workspace
 // package. It is gitignored, so a clone never carries it, and the build excludes it.
 const LOCAL_ONLY = new Set(['node_modules']);
 
@@ -53,7 +53,7 @@ describe('the shipped tree is an allowlist', () => {
 
     expect(
       undeclared,
-      'a new entry under plugin/ ships to every consumer — declare it in SHIPPED_ENTRIES with who consumes it, or move it out'
+      'a new entry under plugins/formio-ai/ ships to every consumer — declare it in SHIPPED_ENTRIES with who consumes it, or move it out'
     ).toEqual([]);
   });
 
@@ -72,7 +72,7 @@ describe('the shipped tree is an allowlist', () => {
 });
 
 describe('no maintainer tooling ships', () => {
-  it('no evals directory exists anywhere beneath plugin/', () => {
+  it('no evals directory exists anywhere beneath plugins/formio-ai/', () => {
     const offenders = entriesUnder(pluginRoot)
       .filter((path) => path.split('/').includes('evals'))
       .map((path) => relative(repoRoot, path));
@@ -101,7 +101,7 @@ describe('the boundary is one-directional', () => {
   // Guards the rule itself: if someone widens this suite to police the
   // repository's own files, that is a scope change and should be a decision
   // rather than a drive-by edit.
-  it('asserts on plugin/ only', () => {
+  it('asserts on plugins/formio-ai/ only', () => {
     const source = readFileSync(fileURLToPath(import.meta.url), 'utf8');
     const body = source.slice(source.indexOf('describe('));
 

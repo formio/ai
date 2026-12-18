@@ -1,7 +1,7 @@
 // Shared helpers for the skill-description and conformance suites.
 //
-// The library has more than one skills root: the core library at plugin/skills/
-// and one per extension at extensions/<name>/skills/. skillRoots() lists them,
+// The library has more than one skills root: the core library at plugins/formio-ai/skills/
+// and one per extension at plugins/formio-ai-<name>/skills/. skillRoots() lists them,
 // core first.
 //
 // Enumeration scopes, deliberately distinct:
@@ -21,9 +21,11 @@ import { fileURLToPath } from 'node:url';
 import { SkillUnderTest } from './conformance.js';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-export const CORE_SKILLS_ROOT = 'plugin/skills';
+export const CORE_SKILLS_ROOT = 'plugins/formio-ai/skills';
 const skillsRoot = join(repoRoot, CORE_SKILLS_ROOT);
-const extensionsRoot = join(repoRoot, 'extensions');
+export const pluginsRoot = join(repoRoot, 'plugins');
+// The core plugin is plugins/formio-ai/; every extension is plugins/formio-ai-<name>/.
+export const EXTENSION_DIRECTORY_PREFIX = 'formio-ai-';
 
 export const DESCRIPTION_BUDGET = 1024;
 
@@ -46,10 +48,17 @@ function directoriesIn(dir: string): string[] {
   return readdirSync(dir).filter((entry) => statSync(join(dir, entry)).isDirectory());
 }
 
+/** Every extension's directory name under plugins/ (`formio-ai-uag`), sorted. */
+export function extensionDirectories(): string[] {
+  return directoriesIn(pluginsRoot)
+    .filter((dir) => dir.startsWith(EXTENSION_DIRECTORY_PREFIX))
+    .sort();
+}
+
 // Repository-relative, POSIX-separated: core first, then each extension's.
 export function skillRoots(): string[] {
-  const extensionRoots = directoriesIn(extensionsRoot)
-    .map((name) => `extensions/${name}/skills`)
+  const extensionRoots = extensionDirectories()
+    .map((dir) => `plugins/${dir}/skills`)
     .filter((root) => existsSync(join(repoRoot, root)));
   return [CORE_SKILLS_ROOT, ...extensionRoots];
 }
@@ -102,7 +111,7 @@ export function directoryNameOf(skillMdPath: string): string {
 
 // Every path this module reports is POSIX-separated, whatever the platform.
 // They are compared against literals written POSIX-style — the exemption list
-// below, and `startsWith('plugin/skills/...')` filters in the suites — and
+// below, and `startsWith('plugins/formio-ai/skills/...')` filters in the suites — and
 // path.relative returns the platform's separator, so on Windows those
 // comparisons silently stopped matching and the rules ran over documents they
 // were meant to exempt.
@@ -189,9 +198,11 @@ export interface SkillDocument {
 // its subject rather than a leak.
 //
 // Eval runbooks used to need an exemption too. They no longer live under
-// plugin/ — see packages/skill-tests/evals/<skill>/ and the shipped-surface boundary suite — so the
+// plugins/formio-ai/ — see packages/skill-tests/evals/<skill>/ and the shipped-surface boundary suite — so the
 // exemption was removed rather than kept as dead code.
-export const CLIENT_SPECIFIC_DOC_EXEMPTIONS = ['plugin/skills/formio-mcp-setup/SKILL.md'] as const;
+export const CLIENT_SPECIFIC_DOC_EXEMPTIONS = [
+  'plugins/formio-ai/skills/formio-mcp-setup/SKILL.md',
+] as const;
 
 function markdownPathsUnder(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

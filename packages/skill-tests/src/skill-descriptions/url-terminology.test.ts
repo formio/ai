@@ -130,7 +130,7 @@ describe('the shipped skills library obeys it', () => {
   it('binds the install documents too', () => {
     const docs = [
       'README.md',
-      'plugin/README.md',
+      'plugins/formio-ai/README.md',
       'packages/mcp-server/README.md',
       'llms-install.md',
       'CONTRIBUTING.md',

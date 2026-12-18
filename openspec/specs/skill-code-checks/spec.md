@@ -21,7 +21,7 @@ Defines the checks that keep skill text true to the code: examples against the i
 
 ### Requirement: Skill text names only registered tools and their real arguments
 
-A test SHALL read the tools the server registers, with their input schemas, and SHALL fail when a markdown file under `plugin/skills/` names a tool that is not registered, names an argument beside a tool that its input schema does not take, or documents an enum value a schema does not allow. It SHALL NOT require prose to list a tool's required arguments, which the schema already gives the agent.
+A test SHALL read the tools the server registers, with their input schemas, and SHALL fail when a markdown file under `plugins/formio-ai/skills/` names a tool that is not registered, names an argument beside a tool that its input schema does not take, or documents an enum value a schema does not allow. It SHALL NOT require prose to list a tool's required arguments, which the schema already gives the agent.
 
 #### Scenario: A misspelled tool fails
 

@@ -4,7 +4,7 @@ Defines the `formio-react-resources` sub-skill: the per-resource generator neste
 ## Requirements
 ### Requirement: Sub-skill layout and reference set
 
-`formio-react-resources` SHALL live at `plugin/skills/formio-react/formio-react-resources/` with `SKILL.md` plus a `references/` directory containing at least:
+`formio-react-resources` SHALL live at `plugins/formio-ai/skills/formio-react/formio-react-resources/` with `SKILL.md` plus a `references/` directory containing at least:
 
 - `interview-guide.md` — how to read the planner's `template.md` / `template.json` pair, the guard decisions, and the interview rounds
 - `phase-a-plan-template.md` — the Scaffolding Plan template, the pattern-to-file mapping, and the `frontend-design` rule

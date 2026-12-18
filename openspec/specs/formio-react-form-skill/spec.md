@@ -4,7 +4,7 @@ Defines the `formio-react-form` sub-skill: the React embedding implementor neste
 ## Requirements
 ### Requirement: Sub-skill layout
 
-The library SHALL provide `formio-react-form` at `plugin/skills/formio-react/formio-react-form/`, containing `SKILL.md` with frontmatter `name: formio-react-form` and a `references/` directory holding at least:
+The library SHALL provide `formio-react-form` at `plugins/formio-ai/skills/formio-react/formio-react-form/`, containing `SKILL.md` with frontmatter `name: formio-react-form` and a `references/` directory holding at least:
 
 - `mounting.md` — rendering a form with the `Form` component: source precedence, pre-fill, options, custom form classes
 - `control.md` — the event surface, the instance escape hatch, and reading and writing submission data from React
@@ -15,14 +15,14 @@ The library SHALL provide `formio-react-form` at `plugin/skills/formio-react/for
 
 The directory name SHALL equal the declared `name`. Reference documents carry no frontmatter and are loaded by path. `SKILL.md` SHALL state that it is a nested sub-skill loaded by path, not a separately-registered top-level skill.
 
-No eval harness is required for this sub-skill; it generates no artifact to grade. Should one be added later, it SHALL live at `packages/skill-tests/evals/formio-react-form/` per `shipped-surface-boundary`, never under `plugin/skills/`.
+No eval harness is required for this sub-skill; it generates no artifact to grade. Should one be added later, it SHALL live at `packages/skill-tests/evals/formio-react-form/` per `shipped-surface-boundary`, never under `plugins/formio-ai/skills/`.
 
 #### Scenario: Sub-skill files exist
 
 - **WHEN** the repository is inspected after the change is applied
-- **THEN** `plugin/skills/formio-react/formio-react-form/SKILL.md` exists with frontmatter `name: formio-react-form`
+- **THEN** `plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md` exists with frontmatter `name: formio-react-form`
 - **AND** each named reference exists and is non-empty
-- **AND** no `evals/` directory exists under `plugin/skills/formio-react/formio-react-form/`
+- **AND** no `evals/` directory exists under `plugins/formio-ai/skills/formio-react/formio-react-form/`
 
 ### Requirement: Trigger surface claims React-named embedding only
 
@@ -295,7 +295,7 @@ The sub-skill SHALL NOT mention `ReactComponent`. It is deprecated, and naming i
 
 #### Scenario: ReactComponent is absent
 
-- **WHEN** every file under `plugin/skills/formio-react/` is searched
+- **WHEN** every file under `plugins/formio-ai/skills/formio-react/` is searched
 - **THEN** the string `ReactComponent` appears nowhere
 
 ### Requirement: Legacy surfaces are not used

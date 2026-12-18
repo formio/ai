@@ -1,5 +1,5 @@
 // @ts-nocheck — loosely typed runtime instances; see rendering.test.ts.
-// Behavior tests for plugin/skills/formio-form/references/external-data.md —
+// Behavior tests for plugins/formio-ai/skills/formio-form/references/external-data.md —
 // fetching an external payload and setting it into the submission.
 // fetch is stubbed; no live server involved.
 
@@ -50,7 +50,7 @@ describe('external-data.md — load external data into the submission', () => {
 const externalDataDoc = readFileSync(
   join(
     resolve(dirname(fileURLToPath(import.meta.url)), '../../../..'),
-    'plugin/skills/formio-form/references/external-data.md'
+    'plugins/formio-ai/skills/formio-form/references/external-data.md'
   ),
   'utf8'
 );

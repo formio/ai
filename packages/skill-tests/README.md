@@ -1,12 +1,12 @@
 # @formio/skill-tests
 
-One-shot integration tests that verify the code examples shipped in the Form.io skill library at [`plugin/skills/`](../../plugin/skills/) actually work against the real Form.io SDK at runtime.
+One-shot integration tests that verify the code examples shipped in the Form.io skill library at [`plugins/formio-ai/skills/`](../../plugins/formio-ai/skills/) actually work against the real Form.io SDK at runtime.
 
 Unlike a documentation linter, these tests don't parse the markdown — they hand-import the same modules each example imports (`@formio/js`, `@formio/js/utils`), call the same functions with the same arguments, and assert the same outputs. When the SDK changes its export shape or a reference doc drifts from the underlying source, the relevant test fails with a clear pointer to the bad example.
 
 ## What's covered
 
-One Vitest file per reference doc under [`plugin/skills/formio-sdk/references/`](../../plugin/skills/formio-sdk/references/):
+One Vitest file per reference doc under [`plugins/formio-ai/skills/formio-sdk/references/`](../../plugins/formio-ai/skills/formio-sdk/references/):
 
 | Reference doc | Test file | Style |
 | --- | --- | --- |

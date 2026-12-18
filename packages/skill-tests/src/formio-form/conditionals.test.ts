@@ -1,5 +1,5 @@
 // @ts-nocheck — loosely typed runtime instances; see rendering.test.ts.
-// Behavior tests for plugin/skills/formio-form/references/conditionals.md —
+// Behavior tests for plugins/formio-ai/skills/formio-form/references/conditionals.md —
 // simple (`show`/`when`/`eq`) and JSON Logic (`conditional.json`) visibility.
 
 import { describe, expect, it, vi } from 'vitest';

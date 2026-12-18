@@ -1,4 +1,4 @@
-// Structural tests for the `formio-form` skill (plugin/skills/formio-form/).
+// Structural tests for the `formio-form` skill (plugins/formio-ai/skills/formio-form/).
 // These assert the authoring contract from the `formio-form-skill` spec:
 // directory layout, the three-clause description, canonical inclusion modes,
 // forbidden imports, the MCP Tool Preference section, and the dev symlink.
@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillDir = join(repoRoot, 'plugin/skills/formio-form');
+const skillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-form');
 const skillMdPath = join(skillDir, 'SKILL.md');
 const referencesDir = join(skillDir, 'references');
 
@@ -71,7 +71,7 @@ describe('formio-form directory layout', () => {
     expect(found.sort()).toEqual([...REFERENCE_DOCS].sort());
   });
 
-  it('.claude/skills/formio-form symlink resolves to plugin/skills/formio-form', () => {
+  it('.claude/skills/formio-form symlink resolves to plugins/formio-ai/skills/formio-form', () => {
     const link = join(repoRoot, '.claude/skills/formio-form');
     expect(lstatSync(link).isSymbolicLink()).toBe(true);
     expect(realpathSync(link)).toBe(realpathSync(skillDir));
@@ -207,7 +207,10 @@ describe('sibling skill descriptions route embed requests to formio-form', () =>
   const SIBLING_SKILLS = ['formio-sdk', 'formio-application', 'formio-angular'] as const;
 
   it.each(SIBLING_SKILLS)('%s Not for: clause names formio-form', (sibling) => {
-    const skillMd = readFileSync(join(repoRoot, `plugin/skills/${sibling}/SKILL.md`), 'utf8');
+    const skillMd = readFileSync(
+      join(repoRoot, `plugins/formio-ai/skills/${sibling}/SKILL.md`),
+      'utf8'
+    );
     const frontmatter = frontmatterOf(skillMd);
     expect(frontmatter).toContain('Not for:');
     const notFor = frontmatter.slice(frontmatter.indexOf('Not for:'));

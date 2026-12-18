@@ -5,12 +5,12 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-export const skillsRoot = join(repoRoot, 'plugin/skills');
+export const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
-/** Reads a file by its path under `plugin/skills/`. */
+/** Reads a file by its path under `plugins/formio-ai/skills/`. */
 export const readSkillFile = (path: string): string => readFileSync(join(skillsRoot, path), 'utf8');
 
-/** Reads a file by its path under `plugin/skills/<skill>/`. */
+/** Reads a file by its path under `plugins/formio-ai/skills/<skill>/`. */
 export const skillReader =
   (skill: string) =>
   (path: string): string =>

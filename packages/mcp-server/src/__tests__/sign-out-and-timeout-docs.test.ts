@@ -48,9 +48,9 @@ describe('the server READMEs document sign-out and the request timeout', () => {
 // A record holds its project and its deployment as a pair, and halves are never
 // combined across records, so no document may say a mapping borrows the
 // environment's value for a half it leaves out.
-describe('plugin/README.md follows the pair rule', () => {
+describe('plugins/formio-ai/README.md follows the pair rule', () => {
   it('does not say a mapping falls back to environment values for an omitted half', () => {
-    const offending = sentences(read('plugin/README.md')).filter(
+    const offending = sentences(read('plugins/formio-ai/README.md')).filter(
       (sentence) => /fall(s|ing)? back/i.test(sentence) && /environment/i.test(sentence)
     );
 

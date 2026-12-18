@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 const planner = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../../plugin/skills/formio-resource-planner'
+  '../../../../plugins/formio-ai/skills/formio-resource-planner'
 );
 const read = (path: string): string => readFileSync(join(planner, path), 'utf8');
 const CHANGE_PLAN = 'references/change-plan.md';
