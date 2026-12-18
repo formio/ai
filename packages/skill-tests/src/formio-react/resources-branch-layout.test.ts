@@ -1,20 +1,20 @@
-// Structural and body tests for the nested `formio-react-resources` sub-skill.
+// Structural and body tests for `formio-react`'s resources branch, the branch
+// document at formio-react/resources/RESOURCES.md.
 //
-// It is loaded by path from formio-react's CRUD branches, but clients other
-// than Claude Code discover skills by recursive scan — so its directory name
-// must match its declared name, and its description is held to the same budget
-// and the same trigger discipline as a top-level skill.
+// It is loaded by path from formio-react's CRUD branches and from
+// formio-application's extend path. It carries no frontmatter and no description:
+// `formio-react`'s own description claims its triggers (`skill-branch-documents`
+// spec).
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DESCRIPTION_BUDGET, descriptionOf } from '../skill-descriptions/helpers.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const parentDir = join(repoRoot, 'plugins/formio-ai/skills/formio-react');
-const subSkillDir = join(parentDir, 'formio-react-resources');
-const subSkillMd = join(subSkillDir, 'SKILL.md');
+const subSkillDir = join(parentDir, 'resources');
+const subSkillMd = join(subSkillDir, 'RESOURCES.md');
 const referencesDir = join(subSkillDir, 'references');
 
 const REFERENCES = [
@@ -27,20 +27,13 @@ const REFERENCES = [
   'worked-example.md',
 ] as const;
 
-const REQUIRED_TRIGGERS = ['React', '@formio/react'] as const;
-
-// Framework-agnostic extension phrasing belongs to formio-application, which
-// routes here once it has detected the framework.
-const BANNED_TRIGGERS = ['also track', 'add a way to see'] as const;
-
 const skill = () => readFileSync(subSkillMd, 'utf8');
-const description = () => descriptionOf('formio-react/formio-react-resources');
 const reference = (file: string) => readFileSync(join(referencesDir, file), 'utf8');
 
-describe('formio-react-resources layout', () => {
-  it('exists and declares a name matching its directory', () => {
+describe('the resources branch: layout', () => {
+  it('is a branch document without frontmatter', () => {
     expect(existsSync(subSkillMd)).toBe(true);
-    expect(skill()).toMatch(/^name:\s*formio-react-resources\s*$/m);
+    expect(skill().startsWith('---')).toBe(false);
   });
 
   it('ships all seven references, non-empty and frontmatter-free', () => {
@@ -53,27 +46,13 @@ describe('formio-react-resources layout', () => {
     }
   });
 
-  it('states it is loaded by path, not separately registered', () => {
-    expect(skill().toLowerCase()).toContain('loaded by path');
-    expect(skill().toLowerCase()).toContain('not a separately-registered top-level skill');
+  it('states it is a branch document its callers load by path', () => {
+    expect(skill().toLowerCase()).toContain('branch document');
+    expect(skill().toLowerCase()).toContain('load it by path');
   });
 });
 
-describe('formio-react-resources trigger surface', () => {
-  it.each(REQUIRED_TRIGGERS)('names %s in its triggers', (trigger) => {
-    expect(description()).toContain(trigger);
-  });
-
-  it.each(BANNED_TRIGGERS)('does not claim the framework-agnostic phrase %s', (phrase) => {
-    expect(description().toLowerCase()).not.toContain(phrase);
-  });
-
-  it('fits the description budget', () => {
-    expect(description().length).toBeLessThanOrEqual(DESCRIPTION_BUDGET);
-  });
-});
-
-describe('formio-react-resources inputs', () => {
+describe('the resources branch: inputs', () => {
   it('takes the planner pair and reads template.md first', () => {
     const body = skill();
     expect(body).toContain('template.md');
@@ -96,7 +75,7 @@ describe('formio-react-resources inputs', () => {
   });
 });
 
-describe('formio-react-resources feature shapes', () => {
+describe('the resources branch: feature shapes', () => {
   it('documents all four shapes', () => {
     const body = skill().toLowerCase();
     expect(body).toContain('simple');
@@ -110,7 +89,7 @@ describe('formio-react-resources feature shapes', () => {
   });
 });
 
-describe('formio-react-resources gates and checks', () => {
+describe('the resources branch: gates and checks', () => {
   it('gates Phase B on explicit approval even when told to just build it', () => {
     const body = skill();
     expect(body).toContain('just build it');
@@ -134,7 +113,7 @@ describe('formio-react-resources gates and checks', () => {
   });
 });
 
-describe('formio-react-resources plan template', () => {
+describe('the resources branch: plan template', () => {
   it('requires a route map naming routePath and form per resource', () => {
     const body = reference('phase-a-plan-template.md');
     expect(body).toContain('routePath');
@@ -150,7 +129,7 @@ describe('formio-react-resources plan template', () => {
 // options object carries rendered surfaces only and ignores unknown keys, so
 // that sample generated routes with no protection and nothing reported it.
 // Protection belongs above the subtree, at the protected layout route.
-describe('formio-react-resources protection is applied above the subtree', () => {
+describe('the resources branch: protection is applied above the subtree', () => {
   it('no resourceRoutes call passes a guard option', () => {
     // Only code fences — the prose deliberately names `guard` to ban it.
     const codeBlocks = (file: string) =>
@@ -183,7 +162,7 @@ describe('formio-react-resources protection is applied above the subtree', () =>
 // `read_all`, the server injects an owner clause into the list query before it
 // runs. A client-side clause is redundant when the access rules are set, and a
 // boundary that isn't one when they are not.
-describe('formio-react-resources treats my-records as server-side', () => {
+describe('the resources branch: treats my-records as server-side', () => {
   it('hierarchy.md names the server-side mechanisms and forbids the client filter', () => {
     const body = reference('hierarchy.md');
     expect(body).toContain('read_own');
@@ -218,7 +197,7 @@ describe('formio-react-resources treats my-records as server-side', () => {
 // forbids. It is forced: an instance built to carry the URL parses the host as
 // the project, so `https://host/myproject/...` authenticates against
 // `https://host`. Pinned so a later "cleanup" does not reintroduce that.
-describe('formio-react-resources documents the auth URL exception', () => {
+describe('the resources branch: documents the auth URL exception', () => {
   const contract = () => reference('kernel-contract.md');
 
   it('states the exception and scopes it to currentUser', () => {
@@ -254,7 +233,7 @@ describe('formio-react-resources documents the auth URL exception', () => {
 // React Router is not the only router in React. The kernel's domain logic is
 // router-agnostic by design; the routing code is the React Router
 // implementation and an example of what any data-capable router must supply.
-describe('formio-react-resources frames routing as an example of a contract', () => {
+describe('the resources branch: frames routing as an example of a contract', () => {
   it('app-integration states the split and names what another router must supply', () => {
     const body = reference('app-integration.md').toLowerCase();
     expect(body).toContain('not the only router');

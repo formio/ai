@@ -1,6 +1,6 @@
 # Build environments
 
-Angular's build itself needs no special configuration to render a form — no custom loader, no polyfill beyond what the workspace has. What the workspace does need is the two packages and the Bootstrap stylesheet, which are prerequisites rather than build settings and live in [the parent skill's prerequisites section](../SKILL.md) and [styling.md](./styling.md). Beyond those, one thing genuinely needs attention here: server rendering.
+Angular's build itself needs no special configuration to render a form — no custom loader, no polyfill beyond what the workspace has. What the workspace does need is the two packages and the Bootstrap stylesheet, which are prerequisites rather than build settings and live in [the embed branch's "Before you write a template" section](../EMBED.md) and [styling.md](./styling.md). Beyond those, one thing genuinely needs attention here: server rendering.
 
 ## Server rendering is the one hard limit
 

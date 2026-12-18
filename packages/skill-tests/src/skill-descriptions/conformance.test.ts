@@ -1,7 +1,8 @@
 // Library-wide Agent Skills specification conformance
 // (https://agentskills.io/specification), enforced over EVERY SKILL.md in the
-// library — nested sub-skills included, because every client other than Claude
-// Code discovers skills by recursive directory scan.
+// library. The library has no nested skills (`skill-branch-documents` spec); the
+// suite refuses one, because Codex registers a nested SKILL.md as a skill of its
+// own while other clients ignore it.
 //
 // Four rules: name charset, name/directory agreement, description length, and a
 // closed set of frontmatter keys.
@@ -13,6 +14,7 @@ import {
   allSkillDocuments,
   allSkills,
   directoryNameOf,
+  nestedSkillPaths,
   toPosixPath,
   topLevelSkills,
 } from './helpers.js';
@@ -36,12 +38,19 @@ describe('skill enumeration', () => {
     }
   });
 
-  it('finds the nested Angular resources sub-skill', () => {
-    const paths = allSkills().map((skill) => skill.path);
+  it('reports a SKILL.md below a top-level skill directory as nested', () => {
+    const roots = ['plugins/formio-ai/skills', 'plugins/formio-ai-uag/skills'];
+    const paths = [
+      'plugins/formio-ai/skills/formio-react/SKILL.md',
+      'plugins/formio-ai/skills/formio-react/embed/SKILL.md',
+      'plugins/formio-ai-uag/skills/formio-uag/SKILL.md',
+      'plugins/formio-ai-uag/skills/formio-uag/references/x/SKILL.md',
+    ];
 
-    expect(paths).toContain(
-      'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md'
-    );
+    expect(nestedSkillPaths(paths, roots)).toEqual([
+      'plugins/formio-ai/skills/formio-react/embed/SKILL.md',
+      'plugins/formio-ai-uag/skills/formio-uag/references/x/SKILL.md',
+    ]);
   });
 
   // The suite runs on whatever machine a contributor has. A POSIX-only split
@@ -70,11 +79,9 @@ describe('skill enumeration', () => {
   });
 
   it('records each skill directory name alongside its declared name', () => {
-    const subSkill = allSkills().find(
-      (skill) => skill.frontmatter.name === 'formio-angular-resources'
-    );
+    const skill = allSkills().find((entry) => entry.frontmatter.name === 'formio-angular');
 
-    expect(subSkill?.directoryName).toBe('formio-angular-resources');
+    expect(skill?.directoryName).toBe('formio-angular');
   });
 });
 
@@ -83,6 +90,10 @@ describe('the shipped library conforms', () => {
     const issues = allSkills().flatMap((skill) => skillConformanceIssues(skill));
 
     expect(issues.map((issue) => `${issue.path}: ${issue.rule} — ${issue.message}`)).toEqual([]);
+  });
+
+  it('has no SKILL.md below a top-level skill directory', () => {
+    expect(nestedSkillPaths()).toEqual([]);
   });
 });
 

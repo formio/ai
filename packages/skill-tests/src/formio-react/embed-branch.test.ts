@@ -1,4 +1,4 @@
-// The `formio-react-form` embedding sub-skill.
+// `formio-react`'s embed branch, the branch document at formio-react/embed/EMBED.md.
 //
 // Scope is mounting and wiring only: everything that lives in the form
 // DEFINITION stays owned by formio-form and is reached by link, because that
@@ -12,8 +12,8 @@ import { DESCRIPTION_BUDGET, descriptionOf } from '../skill-descriptions/helpers
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const parentMd = join(repoRoot, 'plugins/formio-ai/skills/formio-react/SKILL.md');
-const subSkillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-react/formio-react-form');
-const subSkillMd = join(subSkillDir, 'SKILL.md');
+const subSkillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-react/embed');
+const subSkillMd = join(subSkillDir, 'EMBED.md');
 const formSkillMd = join(repoRoot, 'plugins/formio-ai/skills/formio-form/SKILL.md');
 
 const REFERENCES = [
@@ -37,10 +37,10 @@ const skill = () => readFileSync(subSkillMd, 'utf8');
 const reference = (file: string) => readFileSync(join(subSkillDir, 'references', file), 'utf8');
 const allReferences = () => REFERENCES.map((file) => reference(file)).join('\n');
 
-describe('formio-react-form layout and triggers', () => {
-  it('exists with a name matching its directory', () => {
+describe('the React embed branch: layout and triggers', () => {
+  it('exists as a branch document without frontmatter', () => {
     expect(existsSync(subSkillMd)).toBe(true);
-    expect(skill()).toMatch(/^name:\s*formio-react-form\s*$/m);
+    expect(skill().startsWith('---')).toBe(false);
   });
 
   it('ships all six references, non-empty and frontmatter-free', () => {
@@ -53,23 +53,14 @@ describe('formio-react-form layout and triggers', () => {
     }
   });
 
-  it('claims React-named embed triggers only', () => {
-    const description = descriptionOf('formio-react/formio-react-form');
-    expect(description).toContain('React');
-    expect(description.length).toBeLessThanOrEqual(DESCRIPTION_BUDGET);
-    for (const sibling of ['formio-form', 'formio-react-resources', 'formio-form-builder']) {
-      expect(description).toContain(sibling);
-    }
-  });
-
-  it('states it is loaded by path and does not activate on its own', () => {
+  it('states it is a branch document its parent loads by path', () => {
     const body = skill().toLowerCase();
-    expect(body).toContain('loaded by path');
-    expect(body).toContain('not a separately-registered top-level skill');
+    expect(body).toContain('branch document');
+    expect(body).toMatch(/loads it by path|loaded by path/);
   });
 });
 
-describe('formio-react-form scope boundary', () => {
+describe('the React embed branch: scope boundary', () => {
   it.each(DEFINITION_TOPICS)('does not document %s', (topic) => {
     // Naming the topic while routing away is fine; documenting it is not.
     const offenders = REFERENCES.filter((file) => {
@@ -86,7 +77,7 @@ describe('formio-react-form scope boundary', () => {
   });
 });
 
-describe('formio-react-form mounting and control', () => {
+describe('the React embed branch: mounting and control', () => {
   it('documents source precedence and who fetches', () => {
     const body = reference('mounting.md');
     expect(body).toMatch(/`form`.{0,80}precedence|precedence.{0,80}`form`/s);
@@ -113,7 +104,7 @@ describe('formio-react-form mounting and control', () => {
   });
 });
 
-describe('formio-react-form lifecycle guidance', () => {
+describe('the React embed branch: lifecycle guidance', () => {
   it('puts actionable guidance before internals, and labels the internals', () => {
     const body = reference('lifecycle.md');
     const actionable = body.toLowerCase().indexOf('memoi');
@@ -146,7 +137,7 @@ describe('formio-react-form lifecycle guidance', () => {
   });
 });
 
-describe('formio-react-form environments', () => {
+describe('the React embed branch: environments', () => {
   it('names the Vite React plugin', () => {
     expect(reference('environments.md')).toContain('@vitejs/plugin-react');
   });
@@ -168,7 +159,7 @@ describe('formio-react-form environments', () => {
   });
 });
 
-describe('formio-react-form provider and anonymous embedding', () => {
+describe('the React embed branch: provider and anonymous embedding', () => {
   it('documents the provider and that the hook throws outside it', () => {
     const body = reference('provider.md');
     expect(body).toContain('FormioProvider');
@@ -190,7 +181,7 @@ describe('formio-react-form provider and anonymous embedding', () => {
   });
 });
 
-describe('formio-react-form styling', () => {
+describe('the React embed branch: styling', () => {
   // The renderer DOES ship CSS — `@formio/js/dist/formio.form.css` — and this
   // assertion previously required the doc to say the opposite. Bootstrap does not
   // substitute for it: it carries the `.formio-*` and `.choices*` rules, so a form
@@ -210,7 +201,7 @@ describe('formio-react-form styling', () => {
   });
 });
 
-describe('formio-react-form custom components', () => {
+describe('the React embed branch: custom components', () => {
   // A custom component is authored once against @formio/js and registered
   // through Formio.use — the same call every host uses. The deprecated
   // ReactComponent base class is not named at all: mentioning it, even as a
@@ -241,7 +232,7 @@ describe('formio-react-form custom components', () => {
   });
 });
 
-describe('formio-react-form form management is out of scope', () => {
+describe('the React embed branch: form management is out of scope', () => {
   it('names the components without documenting them', () => {
     const body = skill();
     expect(body).toContain('FormEdit');
@@ -249,15 +240,15 @@ describe('formio-react-form form management is out of scope', () => {
     expect(body.toLowerCase()).toMatch(/no form-management guidance|documents no form-management/);
   });
 
-  it('routes resource list work to the CRUD sub-skill', () => {
-    expect(skill()).toContain('formio-react-resources');
+  it('routes resource list work to the resources branch', () => {
+    expect(skill()).toContain('](../resources/RESOURCES.md)');
   });
 });
 
 describe('the parent dispatch table goes live', () => {
-  it('names formio-react-form and marks no row reserved', () => {
+  it('names the embed branch and marks no row reserved', () => {
     const body = readFileSync(parentMd, 'utf8');
-    expect(body).toContain('formio-react-form/SKILL.md');
+    expect(body).toContain('embed/EMBED.md');
     expect(body).not.toMatch(/Embed a form.*Reserved/);
   });
 
@@ -319,7 +310,7 @@ describe('formio-react-resources — submit latch', () => {
     readFileSync(
       join(
         dirname(fileURLToPath(import.meta.url)),
-        '../../../../plugins/formio-ai/skills/formio-react/formio-react-resources/references/resource-patterns.md'
+        '../../../../plugins/formio-ai/skills/formio-react/resources/references/resource-patterns.md'
       ),
       'utf8'
     );
@@ -344,7 +335,7 @@ describe('formio-react-resources — submit latch', () => {
 // A wizard is built as a wizard in the portal; the embed is agnostic to display.
 // What the React skill documents is the one React-specific concern — the
 // application driving the wizard's flow from its own UI.
-describe('formio-react-form wizard guidance is flow control, not display selection', () => {
+describe('the React embed branch: wizard guidance is flow control, not display selection', () => {
   const mounting = () => reference('mounting.md');
 
   it('states the embed is display-agnostic', () => {

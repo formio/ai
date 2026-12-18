@@ -108,11 +108,11 @@ describe('formio-react is a router, not a procedure', () => {
   it('names each branch chain in the table', () => {
     expect(body()).toContain('BOOTSTRAP.md');
     expect(body()).toContain('EXISTING.md');
-    expect(body()).toContain('formio-react-resources/SKILL.md');
+    expect(body()).toContain('resources/RESOURCES.md');
   });
 
   it('marks no dispatch row reserved', () => {
-    expect(body()).toContain('formio-react-form/SKILL.md');
+    expect(body()).toContain('embed/EMBED.md');
     expect(body()).not.toMatch(/Embed a form.*Reserved/);
   });
 

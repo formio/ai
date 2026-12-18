@@ -84,13 +84,6 @@ describe('descriptions name only registered skills', () => {
     const inputs = section(read('formio-application/SKILL.md'), '## Inputs you expect');
     expect(inputs).not.toMatch(/`formio-(angular|react)-resources`/);
   });
-
-  it.each([
-    ['formio-angular/formio-angular-form/SKILL.md', '`formio-angular`'],
-    ['formio-react/formio-react-form/SKILL.md', '`formio-react`'],
-  ])('%s routes CRUD screens through its registered parent', (path, parent) => {
-    expect(description(path)).toMatch(new RegExp(`CRUD screens \\(see ${parent}`));
-  });
 });
 
 describe('formio-mcp-setup routes Form.io login correctly', () => {
@@ -127,8 +120,8 @@ describe('one handoff contract, carrying no URL', () => {
     'formio-application/IMPORT.md',
     'formio-angular/SKILL.md',
     'formio-react/SKILL.md',
-    'formio-react/formio-react-resources/SKILL.md',
-    'formio-angular/formio-angular-resources/SKILL.md',
+    'formio-react/resources/RESOURCES.md',
+    'formio-angular/resources/RESOURCES.md',
   ])('%s links to the handoff reference', (path) => {
     expect(read(path)).toMatch(/Handoff context reference/);
   });
@@ -261,7 +254,7 @@ describe('workspacePath is defined once and honoured by every receiver', () => {
 
 describe('formio-react-resources runs every EXISTING.md step through the backfill', () => {
   it('names steps 1–4', () => {
-    const text = read('formio-react/formio-react-resources/SKILL.md');
+    const text = read('formio-react/resources/RESOURCES.md');
     expect(text).not.toMatch(/EXISTING\.md\)? steps 1–3/);
     expect(text).toMatch(/EXISTING\.md\)? steps 1–4/);
   });
@@ -269,15 +262,13 @@ describe('formio-react-resources runs every EXISTING.md step through the backfil
 
 describe('the angular-resources plan matches the workspace it extends', () => {
   it('the plan template covers a workspace not yet wired', () => {
-    const template = read(
-      'formio-angular/formio-angular-resources/references/phase-a-plan-template.md'
-    );
+    const template = read('formio-angular/resources/references/phase-a-plan-template.md');
     expect(template).toMatch(/not yet wired/);
     expect(template).toMatch(/config\.ts\s+NEW or VERIFY/);
   });
 
   it('the worked example modifies the root modules of an existing workspace', () => {
-    const example = read('formio-angular/formio-angular-resources/references/worked-example.md');
+    const example = read('formio-angular/resources/references/worked-example.md');
     expect(example).toMatch(/app-module\.ts\s+MODIFY/);
     expect(example).toMatch(/app-routing-module\.ts\s+MODIFY/);
   });

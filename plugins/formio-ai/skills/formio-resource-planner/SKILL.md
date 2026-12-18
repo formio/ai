@@ -82,7 +82,7 @@ Only when the user has approved the map, emit the artifact PAIR — always both,
 Each file is emitted in TWO forms at the same time:
 
 - **As a fenced block in the chat transcript** (`markdown` for `template.md`, `json` for `template.json`) — so the user sees both ASCII diagrams and the structure inline.
-- **As files on disk using the `Write` tool** — so downstream skills (like `formio-application`'s Import step, or `formio-angular/formio-angular-resources`) can pass real file paths.
+- **As files on disk using the `Write` tool** — so downstream skills (like `formio-application`'s Import step, or `formio-angular`'s resources branch) can pass real file paths.
 
 ### File-write rules
 

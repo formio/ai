@@ -111,7 +111,7 @@ Why `useHash: true`? Matches the angular-demo and sidesteps server-rewrite confi
 
 ### `authGuard` — the authentication guard (required for protected routes)
 
-`authGuard` is produced by the parent skill's AUTH phase at `src/app/auth/auth.guard.ts` (a functional `CanActivateFn` that awaits `FormioAuthService.ready`, then returns `true` if `auth.authenticated` else a `UrlTree` to `/auth/login`). See the parent `AUTH.md` → "`src/app/auth/auth.guard.ts`" for the file body. This sub-skill's job is to attach `canActivate: [authGuard]` to every resource route the Access Matrix marks unreachable by `anonymous`. If you are generating a routing module in a workspace where AUTH was skipped and no `auth.guard.ts` exists, flag the gap (the route is unprotected) rather than silently omitting the guard.
+`authGuard` is produced by the parent skill's AUTH phase at `src/app/auth/auth.guard.ts` (a functional `CanActivateFn` that awaits `FormioAuthService.ready`, then returns `true` if `auth.authenticated` else a `UrlTree` to `/auth/login`). See the parent `AUTH.md` → "`src/app/auth/auth.guard.ts`" for the file body. This branch's job is to attach `canActivate: [authGuard]` to every resource route the Access Matrix marks unreachable by `anonymous`. If you are generating a routing module in a workspace where AUTH was skipped and no `auth.guard.ts` exists, flag the gap (the route is unprotected) rather than silently omitting the guard.
 
 **Authentication vs. authorization — do not conflate them.** The guard enforces _authentication_ only (is anyone logged in). It does NOT enforce _authorization_ (which role / group) — that stays server-side and is allowed to 403. So: a group-access resource (e.g. Task gated by ProjectUser membership) STILL gets `canActivate: [authGuard]` because anonymous users have no access at all; the per-group narrowing is left to the backend. "Server enforces access" justifies skipping a role/group guard, never the authentication guard.
 
@@ -135,7 +135,7 @@ export const AppConfig: FormioAppConfig = {
 FormioAuthService,
 ```
 
-This sub-skill does not write either one. Verify they are present and move on; if the auth providers are missing, that is the parent's AUTH phase to run.
+This branch does not write either one. Verify they are present and move on; if the auth providers are missing, that is the parent's AUTH phase to run.
 
 **Do not import `AuthModule` into `AppModule`, and do not add it to any `imports` array.** It belongs exactly once, as the `loadChildren` target of the `/auth` route. `FormioAuth` declares no providers and no exports, so importing it gains nothing, while its `RouterModule.forChild(FormioAuthRoutes())` would contribute a second root-level `path: ''` route and make the lazy chunk eager. Both shipped Form.io applications (`formmanager`, `pro.formview.io`) wire it the lazy-only way. The parent's `AUTH.md` has the full reasoning under "Why `AuthModule` is NOT in `AppModule.imports`".
 
@@ -350,7 +350,7 @@ When mode is "existing workspace," before writing `app-module.ts` / `app-routing
 
 1. Read the existing file.
 2. Merge: add new `import` lines, add new entries to `imports: [...]`, `declarations: [...]`, `providers: [...]`, `routes: [...]`. Leave untouched everything you didn't add.
-3. If the file declares `FormioAppConfig` / `FormioResources` / `FormioAuthService` already, do NOT re-declare. Verify the existing `appUrl` matches what `project_get` reported for this workspace — if not, that is the split-brain the sub-skill's handoff-mode check covers: stop and ask which is correct, naming both pairs and where each came from. Do not ask the user to re-supply a URL; the report already carries it.
+3. If the file declares `FormioAppConfig` / `FormioResources` / `FormioAuthService` already, do NOT re-declare. Verify the existing `appUrl` matches what `project_get` reported for this workspace — if not, that is the split-brain the resources branch's handoff-mode check covers: stop and ask which is correct, naming both pairs and where each came from. Do not ask the user to re-supply a URL; the report already carries it.
 4. Same for `angular.json` styles — append, don't replace.
 5. Read the shell template (`src/app/app.html`, legacy `app.component.html`). If `<router-outlet>` is not inside a page-layout element that supplies horizontal gutters and a max content width, add one per the parent skill's `AUTH.md` → "Page layout contract" — it is the only thing that pads the library-rendered routes. Report it in the Phase A plan as a shell modification.
 

@@ -56,7 +56,7 @@ describe('the batching rule survives', () => {
     'plugins/formio-ai/skills/formio-form-builder/SKILL.md',
     'plugins/formio-ai/skills/formio-form-builder/INTENT.md',
     'plugins/formio-ai/skills/formio-resource-planner/SKILL.md',
-    'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md',
+    'plugins/formio-ai/skills/formio-angular/resources/RESOURCES.md',
   ];
 
   it.each(BATCHING_DOCUMENTS)('%s still says ask in one round', (path) => {
@@ -69,7 +69,7 @@ describe('the batching rule survives', () => {
     'plugins/formio-ai/skills/formio-application/SKILL.md',
     'plugins/formio-ai/skills/formio-form-builder/SKILL.md',
     'plugins/formio-ai/skills/formio-resource-planner/SKILL.md',
-    'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md',
+    'plugins/formio-ai/skills/formio-angular/resources/RESOURCES.md',
   ])('%s still forbids peppering', (path) => {
     const { body } = skillDocument(path);
 

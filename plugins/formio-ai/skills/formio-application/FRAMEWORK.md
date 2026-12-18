@@ -8,12 +8,12 @@ Routing is driven by this table. Rows are data; adding a framework is a table ed
 
 Exactly one row carries `Default: yes`. Each row's Detection signal tests **only for its own framework's presence** — a signal that excludes another framework (`react` AND no `angular.json`) collapses the multi-match case into a single match and makes the tie-break below unreachable.
 
-| Framework | Entry skill | Extend sub-skill (nested file path under Entry skill) | Detection signal | Default |
+| Framework | Entry skill | Extend branch (branch document under Entry skill) | Detection signal | Default |
 | --- | --- | --- | --- | --- |
-| Angular | `formio-angular` | `formio-angular-resources` — nested at `formio-angular/formio-angular-resources/SKILL.md` | `angular.json` in workspace root OR `@angular/core` listed in `package.json` dependencies | yes |
-| React | `formio-react` | `formio-react-resources` — nested at `formio-react/formio-react-resources/SKILL.md` | `react` listed in `package.json` dependencies | no |
+| Angular | `formio-angular` | `formio-angular`'s resources branch — `formio-angular/resources/RESOURCES.md` | `angular.json` in workspace root OR `@angular/core` listed in `package.json` dependencies | yes |
+| React | `formio-react` | `formio-react`'s resources branch — `formio-react/resources/RESOURCES.md` | `react` listed in `package.json` dependencies | no |
 
-**Important:** the "Extend sub-skill" column names a **nested file inside the Entry skill's directory**, not a separately-registered top-level skill. Not every client resolves a nested name on its own — the Step 4 modify-existing logic below loads the file by path (e.g., `../formio-angular/formio-angular-resources/SKILL.md`, relative to this file) and follows its instructions inline, the same way the Entry skill loads its own `SETUP.md` / `CONFIG.md` / `AUTH.md` companions. The name is preserved for documentation.
+**Important:** the "Extend branch" column names a **branch document inside the Entry skill's directory**, not a skill. The Step 4 modify-existing logic below loads the file by path (e.g., `../formio-angular/resources/RESOURCES.md`, relative to this file) and follows its instructions inline, the same way the Entry skill loads its own `SETUP.md` / `CONFIG.md` / `AUTH.md` companions.
 
 Routing reads only this table; every row is handled by the logic below.
 
@@ -49,24 +49,24 @@ Either way the UI gets a deliberate visual direction. Do NOT silently emit plain
 Detection path — inspect the workspace to find out which framework is already installed:
 
 1. For each row in the registry, check whether the Detection signal matches the workspace (file exists, dependency present, etc.).
-2. **Exactly one match:** load the file at that row's "Extend sub-skill" path (e.g., `../formio-angular/formio-angular-resources/SKILL.md` for Angular, relative to this file) and follow its instructions inline — do NOT attempt to invoke it by its frontmatter name as if it were a separate top-level skill. Pass the modify-existing payload in "Handoff context reference" below. The Extend sub-skill resolves the project with `project_get` and reconciles it against the workspace's own generated config — `FormioAppConfig` in `src/app/config.ts` for Angular, `src/config.ts` for React — so URLs are NOT in the handoff. The planner's change plan IS — the sub-skill needs `template.md` for intent and `changes.json` for the structured field shapes of the new resources.
+2. **Exactly one match:** load the file at that row's "Extend branch" path (e.g., `../formio-angular/resources/RESOURCES.md` for Angular, relative to this file) and follow its instructions inline. Pass the modify-existing payload in "Handoff context reference" below. The Extend branch resolves the project with `project_get` and reconciles it against the workspace's own generated config — `FormioAppConfig` in `src/app/config.ts` for Angular, `src/config.ts` for React — so URLs are NOT in the handoff. The planner's change plan IS — the branch needs `template.md` for intent and `changes.json` for the structured field shapes of the new resources.
 3. **Multiple matches** (a workspace carrying both `angular.json` and a `react` dependency): ask the user to pick in one question round, same shape as the build-new multi-framework case. Never resolve a multi-match by the table's row order — signal order must not decide which framework a user's existing application is treated as.
 
    The framework-preference question belongs to build-new only. On this branch the framework is a fact about the workspace, detected rather than asked; the multi-match tie-break is a different question with a different cause.
 
 4. **Zero matches:** the workspace does not have a recognized framework installed. Two sub-cases:
    - Workspace is empty — the user probably meant build-new. Bounce back to Step 1: "I don't see an existing app in this directory — did you mean to build a new one?"
-   - Workspace has non-framework code — tell the user we couldn't detect a supported framework, list the ones in the registry, and ask them to pick. Accept their pick but warn that the extend sub-skill may fail if the workspace does not meet its expectations.
+   - Workspace has non-framework code — tell the user we couldn't detect a supported framework, list the ones in the registry, and ask them to pick. Accept their pick but warn that the extend branch may fail if the workspace does not meet its expectations.
 
 ## Handoff context reference
 
 The one contract for what Step 3.5 and Step 4 hand on; every other file links here rather than restating it. **No payload carries a URL.** `workspacePath` is the `cwd` the Step 3 Preflight's `project_get` reported — the directory the import ran for, and on the build-new branch the directory the application is built in. Every receiver calls `project_get` with `cwd` set to that same directory, so it reads the same record rather than a copy of it — a copy would give the receiver two authorities and no way to tell which was stale.
 
-| | Build-new → Entry skill | Modify-existing → Extend sub-skill | Step 3.5 → `formio-auth` |
+| | Build-new → Entry skill | Modify-existing → Extend branch | Step 3.5 → `formio-auth` |
 | --- | --- | --- | --- |
 | Fields | `workspacePath`, `templateMdPath`, `templateJsonPath`, `importStatus`, `frontendDesignStatus` | `workspacePath`, `userRequest`, `templateMdPath`, `changesJsonPath`, `newResourceNames`, `frontendDesignStatus` | `templateMdPath` (its `Users & Auth` section is the requirements source), `workspacePath` |
 | URLs | none | none | none |
-| Resolves the project | the Entry skill's SETUP: `project_get` with `cwd` = `workspacePath` | the Extend sub-skill: `project_get` with `cwd` = `workspacePath`, reconciled against the workspace's own config | `formio-auth`'s preflight: `project_get` with `cwd` = `workspacePath` |
+| Resolves the project | the Entry skill's SETUP: `project_get` with `cwd` = `workspacePath` | the Extend branch: `project_get` with `cwd` = `workspacePath`, reconciled against the workspace's own config | `formio-auth`'s preflight: `project_get` with `cwd` = `workspacePath` |
 
 ### Build-new → Entry skill
 
@@ -82,7 +82,7 @@ The one contract for what Step 3.5 and Step 4 hand on; every other file links he
 
 The Entry skill uses this to load the template pair (both files on disk — `template.md` for intent, `template.json` for shape) and move quickly through its own phases. It does NOT skip SETUP: SETUP is where the project is resolved, with `project_get` for `workspacePath`, on every path.
 
-### Modify-existing → Extend sub-skill
+### Modify-existing → Extend branch
 
 ```
 {
@@ -95,4 +95,4 @@ The Entry skill uses this to load the template pair (both files on disk — `tem
 }
 ```
 
-The Extend sub-skill resolves the project with `project_get` for `workspacePath` and reconciles it against the workspace's own generated config — `src/app/config.ts` for Angular, `src/config.ts` for React, and each framework skill names its own — and interprets the user's request in framework-native terms, using `changesJsonPath` for the shapes of exactly the newly-added resources — in the template's own shape, so the planner's canonical JSON applies — and `template.md`'s change section for intent. Step 3 applied the change to the project with the granular tools before this handoff; `template.json` is an export of the newest version tag and is refreshed only when the project is versioned.
+The Extend branch resolves the project with `project_get` for `workspacePath` and reconciles it against the workspace's own generated config — `src/app/config.ts` for Angular, `src/config.ts` for React, and each framework skill names its own — and interprets the user's request in framework-native terms, using `changesJsonPath` for the shapes of exactly the newly-added resources — in the template's own shape, so the planner's canonical JSON applies — and `template.md`'s change section for intent. Step 3 applied the change to the project with the granular tools before this handoff; `template.json` is an export of the newest version tag and is refreshed only when the project is versioned.

@@ -1,12 +1,6 @@
----
-name: formio-react-resources
-description: >-
-  React sub-skill that generates Form.io resource CRUD screens — the resource kernel, routes, and parent/child resources over React Router data routers. Reached from `formio-react`, or by phrasing that names React or `@formio/react`: "add a React route for X", "regenerate the React `Participant` resource", "in my React app, wire `X`'s children to `Y`". Not for: creating the React app or a workspace with no `FormioProvider` (see `formio-react`); extension requests that never name React (see `formio-application`); data modelling (see `formio-resource-planner`); embedding one form (see `formio-form`).
----
-
 # Form.io Resource → React CRUD
 
-> **Nested sub-skill.** This file lives at `formio-react-resources/SKILL.md` inside the `formio-react` skill. Its `name` frontmatter exists so recursive-scan clients classify it correctly; callers reach it by path — this file is **loaded by path**, the way `formio-react` loads its own branch documents. It is not a separately-registered top-level skill — do not invoke it by frontmatter name.
+> **Branch document.** This is `formio-react`'s resources branch. Callers — `formio-react`'s two CRUD branches, or `formio-application`'s extend path — load it by path, the way `formio-react` loads its other branch documents.
 
 Turn an approved Resource Map into React Router routes backed by a small generated kernel: one config object per resource, hierarchical parent/child composition, and designed screens on top.
 

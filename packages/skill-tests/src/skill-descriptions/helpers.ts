@@ -10,10 +10,11 @@
 //     a core install lists.
 //   - extensionSkills() / extensionTopLevelSkills() — what extensions add.
 //   - allSkills() / allSkillDocuments() — every SKILL.md and every markdown file
-//     under every root, nested sub-skills included. Clients other than Claude
-//     Code discover skills by recursive scan, so the Agent Skills specification
-//     applies to all of them, and every library-wide rule reaches extensions
-//     through these.
+//     under every root, found by recursive scan. Every library-wide rule reaches
+//     extensions through these. The scan is recursive on purpose: a SKILL.md
+//     below a top-level skill directory is a defect (`skill-branch-documents`
+//     spec) — Codex registers it as a skill of its own and other clients ignore
+//     it — so nestedSkillPaths() reports any it finds.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -97,6 +98,57 @@ function skillMdPathsUnder(dir: string): string[] {
     }
     return entry.isFile() && entry.name === 'SKILL.md' ? [full] : [];
   });
+}
+
+/**
+ * Repository-relative paths of every SKILL.md below a top-level skill directory
+ * (`<root>/<name>/<more>/SKILL.md`). The library ships none: a skill's branches
+ * are documents its SKILL.md loads by path.
+ */
+export function nestedSkillPaths(
+  paths: readonly string[] = allSkills().map((skill) => skill.path),
+  roots: readonly string[] = skillRoots()
+): string[] {
+  return paths.filter((path) => {
+    const root = roots.find((candidate) => path.startsWith(`${candidate}/`));
+    if (!root) return false;
+    return path.slice(root.length + 1).split('/').length > 2;
+  });
+}
+
+/**
+ * Absolute paths of every branch document: `<root>/<skill>/<branch>/<BRANCH>.md`,
+ * a document a skill's SKILL.md loads by path (`skill-branch-documents` spec).
+ * It carries the parent's shared preflight prose — a caller may load it without
+ * its parent — so the suites that keep shared prose identical read it too.
+ */
+export function branchDocuments(): string[] {
+  return skillRoots().flatMap((root) =>
+    directoriesIn(join(repoRoot, root)).flatMap((skill) =>
+      directoriesIn(join(repoRoot, root, skill))
+        .map((branch) => join(repoRoot, root, skill, branch, `${branch.toUpperCase()}.md`))
+        .filter((file) => existsSync(file))
+    )
+  );
+}
+
+/**
+ * Every document an agent can be sent to directly, repository-relative and
+ * POSIX-separated: each SKILL.md, then each branch document a caller loads by
+ * path. Every one of them carries the shared preflight, so the suites that
+ * enforce the preflight read all of them.
+ */
+export function entryDocuments(): string[] {
+  return [
+    ...allSkills().map((skill) => skill.path),
+    ...branchDocuments().map((file) => toPosixPath(relative(repoRoot, file))),
+  ];
+}
+
+/** True when a repository-relative path lies inside one of the named skills. */
+export function isInSkill(path: string, skills: readonly string[]): boolean {
+  const segments = path.split(/[/\\]/);
+  return skills.some((skill) => segments.includes(skill));
 }
 
 // Both separators, not the platform's: the enumerated paths come from path.join,

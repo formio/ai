@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DESCRIPTION_BUDGET, allSkills, isUngated, repoRoot } from './helpers.js';
+import { DESCRIPTION_BUDGET, allSkills, entryDocuments, isUngated, repoRoot } from './helpers.js';
 
 const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 const setupSkillDir = join(skillsRoot, 'formio-mcp-setup');
@@ -28,8 +28,9 @@ function body(path: string): string {
   return readFileSync(path, 'utf8').replace(/^---\n[\s\S]*?\n---/, '');
 }
 
+// Every SKILL.md and branch document: each carries the shared preflight.
 function skillMdPaths(): string[] {
-  return allSkills().map((skill) => join(repoRoot, skill.path));
+  return entryDocuments().map((path) => join(repoRoot, path));
 }
 
 describe('formio-mcp-setup skill', () => {

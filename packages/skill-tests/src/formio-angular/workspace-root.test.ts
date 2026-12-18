@@ -104,7 +104,7 @@ describe('every file-writing phase roots its paths at the captured workspace roo
     const subSkill = readFileSync(
       join(
         repoRoot,
-        'plugins/formio-ai/skills/formio-angular/formio-angular-resources/references/app-integration.md'
+        'plugins/formio-ai/skills/formio-angular/resources/references/app-integration.md'
       ),
       'utf8'
     );

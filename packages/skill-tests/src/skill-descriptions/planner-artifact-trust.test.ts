@@ -27,7 +27,7 @@ const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 const READING_DOCS = [
   'formio-angular/SKILL.md',
   'formio-angular/AUTH.md',
-  'formio-angular/formio-angular-resources/SKILL.md',
+  'formio-angular/resources/RESOURCES.md',
 ];
 
 function read(path: string): string {
@@ -86,7 +86,7 @@ describe('formio-angular describes the pair as the pipeline artifact it is', () 
 // constraining, because "extract it and write it into the file" is otherwise an
 // instruction to paste arbitrary authored text into the user's source.
 describe('values that reach generated code are constrained by shape', () => {
-  it.each(['formio-angular/AUTH.md', 'formio-angular/formio-angular-resources/SKILL.md'])(
+  it.each(['formio-angular/AUTH.md', 'formio-angular/resources/RESOURCES.md'])(
     '%s requires the extracted value to look like what it claims to be',
     (doc) => {
       const text = read(doc);

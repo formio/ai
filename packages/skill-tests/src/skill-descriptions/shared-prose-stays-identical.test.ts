@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allSkills, isUngated, repoRoot } from './helpers.js';
+import { allSkills, branchDocuments, isUngated, repoRoot } from './helpers.js';
 import { comparable, shingles, words } from './prose-similarity.js';
 import { ProseEntry, driftReport, findDrift } from './prose-drift.js';
 
@@ -32,9 +32,13 @@ const PROSE_MIN_LENGTH = 120;
  * the same sentences in a different arrangement rather than two different paragraphs.
  */
 
-/** The skill's own directory name, which is how everyone refers to it. */
-function label(skillMdPath: string): string {
-  return dirname(skillMdPath).split('/').pop() ?? skillMdPath;
+/**
+ * The skill's own directory name, which is how everyone refers to it; a branch
+ * document is labelled `<skill>/<branch>`.
+ */
+function label(path: string): string {
+  const segments = dirname(path).split('/');
+  return path.endsWith('/SKILL.md') ? (segments.pop() ?? path) : segments.slice(-2).join('/');
 }
 
 function prose(skillMdPath: string): string[] {
@@ -46,12 +50,13 @@ function prose(skillMdPath: string): string[] {
     .filter((paragraph) => !paragraph.startsWith('```'));
 }
 
-// Every SKILL.md at any depth, under every skills root. A one-level walk missed the
-// nested sub-skill at formio-angular/formio-angular-resources/, which carries ten
-// byte-identical copies of this very prose and could therefore drift from all eleven
-// siblings freely; a core-only walk would let an extension's copy drift the same way.
+// Every SKILL.md under every skills root, and every branch document. A branch
+// document carries the same preflight prose as its parent — a caller such as
+// formio-application loads the resources branch without its parent — so leaving
+// branch documents out would let those copies drift freely; a core-only walk would
+// let an extension's copy drift the same way.
 function everySkillMd(): string[] {
-  return allSkills().map((skill) => join(repoRoot, skill.path));
+  return [...allSkills().map((skill) => join(repoRoot, skill.path)), ...branchDocuments()];
 }
 
 describe('prose duplicated across skills is duplicated exactly', () => {

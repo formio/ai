@@ -1,4 +1,4 @@
-// The `formio-angular-form` embedding sub-skill.
+// `formio-angular`'s embed branch, the branch document at formio-angular/embed/EMBED.md.
 //
 // Scope is mounting and wiring only: everything that lives in the form
 // DEFINITION stays owned by formio-form and is reached by link, because that
@@ -30,8 +30,8 @@ import { DESCRIPTION_BUDGET, descriptionOf } from '../skill-descriptions/helpers
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const parentMd = join(repoRoot, 'plugins/formio-ai/skills/formio-angular/SKILL.md');
-const subSkillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-angular/formio-angular-form');
-const subSkillMd = join(subSkillDir, 'SKILL.md');
+const subSkillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-angular/embed');
+const subSkillMd = join(subSkillDir, 'EMBED.md');
 const formSkillMd = join(repoRoot, 'plugins/formio-ai/skills/formio-form/SKILL.md');
 
 const REFERENCES = [
@@ -57,10 +57,10 @@ const skill = () => readFileSync(subSkillMd, 'utf8');
 const reference = (file: string) => readFileSync(join(subSkillDir, 'references', file), 'utf8');
 const allReferences = () => REFERENCES.map((file) => reference(file)).join('\n');
 
-describe('formio-angular-form layout and triggers', () => {
-  it('exists with a name matching its directory', () => {
+describe('the Angular embed branch: layout and triggers', () => {
+  it('exists as a branch document without frontmatter', () => {
     expect(existsSync(subSkillMd)).toBe(true);
-    expect(skill()).toMatch(/^name:\s*formio-angular-form\s*$/m);
+    expect(skill().startsWith('---')).toBe(false);
   });
 
   it('ships all eight references, non-empty and frontmatter-free', () => {
@@ -77,29 +77,14 @@ describe('formio-angular-form layout and triggers', () => {
     expect(existsSync(join(subSkillDir, 'references/choosing.md'))).toBe(false);
   });
 
-  it('claims Angular-named embed triggers only', () => {
-    const description = descriptionOf('formio-angular/formio-angular-form');
-    expect(description).toContain('Angular');
-    expect(description.length).toBeLessThanOrEqual(DESCRIPTION_BUDGET);
-    for (const sibling of ['formio-form', 'formio-angular-resources', 'formio-form-builder']) {
-      expect(description).toContain(sibling);
-    }
-  });
-
-  it('does not advertise a component choice in its description', () => {
-    const description = descriptionOf('formio-angular/formio-angular-form');
-    expect(description).not.toContain('@formio/angular/embed');
-    expect(description.toLowerCase()).not.toMatch(/choos|which component/);
-  });
-
-  it('states it is loaded by path and does not activate on its own', () => {
+  it('states it is a branch document its parent loads by path', () => {
     const body = skill().toLowerCase();
-    expect(body).toContain('loaded by path');
-    expect(body).toContain('not a separately-registered top-level skill');
+    expect(body).toContain('branch document');
+    expect(body).toMatch(/loads it by path|loaded by path/);
   });
 });
 
-describe('formio-angular-form scope boundary', () => {
+describe('the Angular embed branch: scope boundary', () => {
   it.each(DEFINITION_TOPICS)('does not document %s', (topic) => {
     // Naming the topic while routing away is fine; documenting it is not.
     const offenders = REFERENCES.filter((file) => {
@@ -158,7 +143,7 @@ describe('one Angular component, named without an alternative', () => {
   });
 });
 
-describe('formio-angular-form mounting', () => {
+describe('the Angular embed branch: mounting', () => {
   it('documents who saves the submission, keyed on src versus url', () => {
     const body = reference('mounting.md');
     expect(body).toMatch(/\[src\]/);
@@ -192,7 +177,7 @@ describe('formio-angular-form mounting', () => {
   });
 });
 
-describe('formio-angular-form control', () => {
+describe('the Angular embed branch: control', () => {
   it('warns that (ready) emits the component, not the renderer instance', () => {
     const body = reference('control.md');
     expect(body).toContain('formioReady');
@@ -211,7 +196,7 @@ describe('formio-angular-form control', () => {
   });
 });
 
-describe('formio-angular-form lifecycle guidance', () => {
+describe('the Angular embed branch: lifecycle guidance', () => {
   it('puts actionable guidance before internals, and labels the internals', () => {
     const body = reference('lifecycle.md');
     const actionable = body.toLowerCase().indexOf('# part one');
@@ -248,7 +233,7 @@ describe('formio-angular-form lifecycle guidance', () => {
   });
 });
 
-describe('formio-angular-form change detection', () => {
+describe('the Angular embed branch: change detection', () => {
   it('covers both modes rather than assuming one', () => {
     const body = reference('change-detection.md');
     expect(body).toContain('zone.js');
@@ -271,7 +256,7 @@ describe('formio-angular-form change detection', () => {
   });
 });
 
-describe('formio-angular-form configuration', () => {
+describe('the Angular embed branch: configuration', () => {
   it('documents the one FormioAppConfig', () => {
     const body = reference('config.md');
     expect(body).toContain('FormioAppConfig');
@@ -314,7 +299,7 @@ describe('formio-angular-form configuration', () => {
   });
 });
 
-describe('formio-angular-form environments', () => {
+describe('the Angular embed branch: environments', () => {
   it('rules out the server render pass and gives the Angular-native remedy', () => {
     const body = reference('environments.md');
     expect(body.toLowerCase()).toMatch(/server[- ]render|ssr/);
@@ -323,7 +308,7 @@ describe('formio-angular-form environments', () => {
   });
 });
 
-describe('formio-angular-form styling', () => {
+describe('the Angular embed branch: styling', () => {
   // The component INLINES the renderer stylesheet into its own component styles
   // with ViewEncapsulation.None, which is what gets those rules to DOM the
   // renderer built imperatively. The consequence readers miss is the timing:
@@ -355,7 +340,7 @@ describe('formio-angular-form styling', () => {
 // The second path, and the reason it is better than the component choice it
 // replaced: it is honestly labelled. You are writing renderer code, you own the
 // lifecycle, and the renderer's own skills document what you are holding.
-describe('formio-angular-form renderer-directly escape hatch', () => {
+describe('the Angular embed branch: renderer-directly escape hatch', () => {
   it('names the renderer call and where it goes', () => {
     const body = reference('renderer-directly.md');
     expect(body).toContain('Formio.createForm');
@@ -394,7 +379,7 @@ describe('formio-angular-form renderer-directly escape hatch', () => {
   });
 });
 
-describe('formio-angular-form custom components', () => {
+describe('the Angular embed branch: custom components', () => {
   it('routes authoring to the renderer and shows Formio.use at module scope', () => {
     const body = skill();
     expect(body).toContain('Formio.use(');
@@ -403,7 +388,7 @@ describe('formio-angular-form custom components', () => {
   });
 });
 
-describe('formio-angular-form form management is out of scope', () => {
+describe('the Angular embed branch: form management is out of scope', () => {
   it('names the surfaces without documenting them', () => {
     const body = skill();
     expect(body).toContain('form-builder');
@@ -411,16 +396,16 @@ describe('formio-angular-form form management is out of scope', () => {
     expect(body.toLowerCase()).toMatch(/no form-management guidance|documents no form-management/);
   });
 
-  it('routes resource list work to the CRUD sub-skill', () => {
-    expect(skill()).toContain('formio-angular-resources');
+  it('routes resource list work to the resources branch', () => {
+    expect(skill()).toContain('](../resources/RESOURCES.md)');
   });
 });
 
 describe('the parent dispatches to the embed branch', () => {
   const body = () => readFileSync(parentMd, 'utf8');
 
-  it('names formio-angular-form in a dispatch table', () => {
-    expect(body()).toContain('formio-angular-form/SKILL.md');
+  it('names the embed branch in a dispatch table', () => {
+    expect(body()).toContain('embed/EMBED.md');
   });
 
   it('keeps the embed branch out of the five-phase application chain', () => {

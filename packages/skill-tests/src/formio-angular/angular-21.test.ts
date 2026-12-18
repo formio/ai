@@ -27,7 +27,7 @@ function everyMarkdownUnder(dir: string): string[] {
 describe('an installed zone.js outside the peer range is surfaced, not forced', () => {
   for (const [label, rel] of [
     ['BOOTSTRAP existing-workspace path', 'BOOTSTRAP.md'],
-    ['embed branch', 'formio-angular-form/SKILL.md'],
+    ['embed branch', 'embed/EMBED.md'],
   ] as const) {
     it(`${label} checks zone.js against the peer it reads`, () => {
       const body = doc(rel);
@@ -42,7 +42,7 @@ describe('an installed zone.js outside the peer range is surfaced, not forced', 
 // embed branch installs into a workspace it did not scaffold.
 describe('the embed branch checks the installed Angular against the peer range', () => {
   it('reads @angular/core and the peer range before installing', () => {
-    const body = doc('formio-angular-form/SKILL.md');
+    const body = doc('embed/EMBED.md');
     expect(body).toMatch(/npm view @formio\/angular peerDependencies/);
     expect(body).toMatch(/`@angular\/core`[^.]*outside[^.]*peer range/);
   });
@@ -120,13 +120,13 @@ describe('the CLI fallback and Step 6 describe Angular 21 as it is', () => {
   });
 
   it('only repeats styles on a test target that has its own array', () => {
-    for (const rel of ['BOOTSTRAP.md', 'formio-angular-form/references/styling.md']) {
+    for (const rel of ['BOOTSTRAP.md', 'embed/references/styling.md']) {
       expect(doc(rel), rel).toMatch(/test` target[^.]*only (when|if) it has its own `styles`/);
     }
   });
 
   it('accepts the pre-Angular-20 module file names', () => {
-    for (const rel of ['SKILL.md', 'BOOTSTRAP.md', 'formio-angular-resources/SKILL.md']) {
+    for (const rel of ['SKILL.md', 'BOOTSTRAP.md', 'resources/RESOURCES.md']) {
       expect(doc(rel), rel).toContain('app.module.ts');
     }
   });

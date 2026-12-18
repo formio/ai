@@ -67,11 +67,11 @@ Vite's React template enables StrictMode, and it stays enabled. It double-invoke
 
 ## 7. Stash the design brief
 
-Stash a `FRONTEND_DESIGN_BRIEF` describing the chosen design language, for the resources sub-skill to prepend when it consults `frontend-design`.
+Stash a `FRONTEND_DESIGN_BRIEF` describing the chosen design language, for the resources branch to prepend when it consults `frontend-design`.
 
 The brief's normative content is the requirement set in [`formio-angular/BOOTSTRAP.md`](../formio-angular/BOOTSTRAP.md) Step 7d: a page shell that owns horizontal gutters and max content width so no screen adds its own page padding, one spacing rhythm, one color source, accessible focus and labels, no parallel token system, and a standing instruction not to restyle the renderer's own field markup. That document writes those requirements in Angular and Bootstrap 5 vocabulary because that is what it installs — keep the requirements verbatim and substitute this stack's own vocabulary, with the shell wrapping `<Outlet />` rather than `<router-outlet>`.
 
-**When `frontendDesignStatus` is `'declined'`**, the orchestrator already offered `frontend-design` and the user chose to proceed without it. The brief is then the design direction itself rather than a prompt prefix: apply it inline, do NOT re-prompt for the skill, and disclose on every later UI approval gate that the output was generated without `frontend-design` consultation so the user can review it critically. That is the `frontend-design consulted: waived` line in `formio-react-resources`' Phase A plan.
+**When `frontendDesignStatus` is `'declined'`**, the orchestrator already offered `frontend-design` and the user chose to proceed without it. The brief is then the design direction itself rather than a prompt prefix: apply it inline, do NOT re-prompt for the skill, and disclose on every later UI approval gate that the output was generated without `frontend-design` consultation so the user can review it critically. That is the `frontend-design consulted: waived` line in the resources branch's Phase A plan.
 
 ## Gate
 

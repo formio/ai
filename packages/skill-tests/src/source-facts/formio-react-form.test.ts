@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { skillReader } from './skill-text.js';
 
-const read = skillReader('formio-react/formio-react-form');
+const read = skillReader('formio-react/embed');
 
 describe('provider.md', () => {
   const doc = read('references/provider.md');

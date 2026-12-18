@@ -1,4 +1,4 @@
-// formio-angular-resources extends an existing Angular workspace, wiring
+// formio-angular's resources branch (resources/RESOURCES.md) extends an existing Angular workspace, wiring
 // FormioAppConfig into one that lacks it. It never creates a workspace — that is
 // formio-angular's application branch — and it never asks for a URL, because
 // project_get resolves both. Its round-1 questions and Phase B used to offer both.
@@ -9,10 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const subSkillDir = join(
-  repoRoot,
-  'plugins/formio-ai/skills/formio-angular/formio-angular-resources'
-);
+const subSkillDir = join(repoRoot, 'plugins/formio-ai/skills/formio-angular/resources');
 const read = (rel: string): string => readFileSync(join(subSkillDir, rel), 'utf8');
 
 const markdownUnder = (dir: string): string[] =>
@@ -32,7 +29,7 @@ function roundOne(text: string, heading: string): string {
 
 describe('formio-angular-resources asks no URL question', () => {
   it('the batching rule names no URL and no new-workspace choice', () => {
-    const batching = read('SKILL.md')
+    const batching = read('RESOURCES.md')
       .split('\n')
       .find((line) => line.startsWith('- **Batch your questions.**'));
     expect(batching).toBeDefined();
@@ -44,7 +41,7 @@ describe('formio-angular-resources asks no URL question', () => {
   });
 
   it.each([
-    ['SKILL.md', '### 1. Confirm workspace context'],
+    ['RESOURCES.md', '### 1. Confirm workspace context'],
     ['references/interview-guide.md', '## Round 1'],
   ])('%s round 1 asks for the workspace root and no URL', (file, heading) => {
     const round = roundOne(read(file), heading);
@@ -57,7 +54,7 @@ describe('formio-angular-resources asks no URL question', () => {
 
 describe('formio-angular-resources creates no workspace', () => {
   it.each([
-    'SKILL.md',
+    'RESOURCES.md',
     'references/interview-guide.md',
     'references/phase-a-plan-template.md',
     'references/worked-example.md',
@@ -70,7 +67,7 @@ describe('formio-angular-resources creates no workspace', () => {
   });
 
   it('routes only a missing workspace to formio-angular, and wires an existing one', () => {
-    const round = roundOne(read('SKILL.md'), '### 1. Confirm workspace context');
+    const round = roundOne(read('RESOURCES.md'), '### 1. Confirm workspace context');
     expect(round).toMatch(/`formio-angular`/);
     expect(round).toMatch(/never creates a workspace/);
     expect(round).not.toMatch(/not yet wired, stop/);
@@ -86,13 +83,13 @@ describe('formio-angular-resources creates no workspace', () => {
 
 describe('formio-angular-resources cites the orchestrator as it is', () => {
   it('names no retired orchestrator Step 5', () => {
-    const text = read('SKILL.md');
+    const text = read('RESOURCES.md');
     expect(text).not.toMatch(/orchestrator Step 5/);
     expect(text).not.toMatch(/formio-application`? Step 5/);
   });
 
   it("links to FRAMEWORK.md's handoff reference rather than restating the orchestrator contract", () => {
-    expect(read('SKILL.md')).toContain(
+    expect(read('RESOURCES.md')).toContain(
       '../../formio-application/FRAMEWORK.md#handoff-context-reference'
     );
   });

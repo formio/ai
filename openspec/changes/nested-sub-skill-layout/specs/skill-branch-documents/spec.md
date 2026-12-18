@@ -1,0 +1,51 @@
+## ADDED Requirements
+
+### Requirement: A skill's branches are documents it loads by path
+
+A top-level skill that serves several branches SHALL hold each branch that needs more than one document in a directory named for the branch, containing an upper-case branch document named for that branch (`embed/EMBED.md`, `resources/RESOURCES.md`) and the branch's `references/`. The parent `SKILL.md` SHALL load the branch document by relative path. A branch document SHALL carry no YAML frontmatter.
+
+#### Scenario: Framework branches are branch documents
+
+- **WHEN** `plugins/formio-ai/skills/formio-angular/` and `plugins/formio-ai/skills/formio-react/` are listed
+- **THEN** each holds `embed/EMBED.md` and `resources/RESOURCES.md`
+- **AND** neither branch document begins with a YAML frontmatter block
+
+#### Scenario: The parent loads the branch by path
+
+- **WHEN** `formio-angular/SKILL.md` and `formio-react/SKILL.md` are read
+- **THEN** each links `./embed/EMBED.md` and `./resources/RESOURCES.md`
+
+### Requirement: No skill is nested inside another
+
+No file named `SKILL.md` SHALL exist below a top-level skill directory in any skills root — the core library's or an extension's. A top-level skill directory is `<skills root>/<name>/`; its `SKILL.md` is the only one in its tree.
+
+#### Scenario: A nested SKILL.md fails the suite
+
+- **WHEN** a file `plugins/formio-ai/skills/formio-react/embed/SKILL.md` is added
+- **THEN** the test suite fails, naming that path
+
+#### Scenario: The former sub-skill names are gone
+
+- **WHEN** every skills root is searched for directories named `formio-angular-form`, `formio-angular-resources`, `formio-react-form` or `formio-react-resources`
+- **THEN** none is found
+
+### Requirement: A branch's security boundary lives in the parent skill, once
+
+When a branch document governs an execution surface, the parent `SKILL.md` SHALL carry the `## Security` section for it, and branch documents SHALL carry none. When the surface is the Form.io renderer, the parent's section SHALL state the core rule in its own words, cover only what its framework adds, and direct the agent by relative link to `formio-form`'s `## Security` section before writing embed code. No paragraph of it SHALL be identical or nearly identical to one of `formio-form`'s.
+
+#### Scenario: The parent carries the embed boundary
+
+- **WHEN** `formio-react/SKILL.md` and `formio-angular/SKILL.md` are read
+- **THEN** each has a `## Security` section that states, in its own words, that a form definition is executable code and renders only from a project you control
+- **AND** it covers only what that framework's mounting adds
+- **AND** it links `../formio-form/SKILL.md` and tells the agent to read that skill's `## Security` section before writing embed code
+
+#### Scenario: Branch documents carry no security section
+
+- **WHEN** `formio-react/embed/EMBED.md` and `formio-angular/embed/EMBED.md` are read
+- **THEN** neither has a `## Security` section
+
+#### Scenario: No copied paragraphs
+
+- **WHEN** the shared-prose suite compares each framework parent's `## Security` section with `formio-form`'s
+- **THEN** no paragraph is reported as identical or nearly identical

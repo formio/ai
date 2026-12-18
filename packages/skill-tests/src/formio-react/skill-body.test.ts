@@ -247,6 +247,6 @@ describe('formio-react EXISTING', () => {
   it('hands off with the branch and the inspection findings', () => {
     const text = body();
     expect(text).toContain("branch: 'existing'");
-    expect(text).toContain('formio-react-resources/SKILL.md');
+    expect(text).toContain('resources/RESOURCES.md');
   });
 });

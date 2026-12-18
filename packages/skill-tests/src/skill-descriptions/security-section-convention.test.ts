@@ -16,8 +16,10 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const SKILLS_WITH_AN_EXECUTION_SURFACE = [
   'plugins/formio-ai/skills/formio-sdk/SKILL.md',
   'plugins/formio-ai/skills/formio-form/SKILL.md',
-  'plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md',
-  'plugins/formio-ai/skills/formio-angular/formio-angular-form/SKILL.md',
+  // The framework skills' embed branches mount the renderer; each SKILL.md states
+  // its own boundary and points at formio-form's (`skill-branch-documents` spec).
+  'plugins/formio-ai/skills/formio-react/SKILL.md',
+  'plugins/formio-ai/skills/formio-angular/SKILL.md',
   'plugins/formio-ai-uag/skills/formio-uag/SKILL.md',
 ];
 

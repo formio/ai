@@ -102,12 +102,12 @@ describe('the extend handoff carries the change plan', () => {
     expect(framework).not.toMatch(/delta template\.json/);
   });
 
-  it.each([
-    'formio-angular/formio-angular-resources/SKILL.md',
-    'formio-react/formio-react-resources/SKILL.md',
-  ])('%s reads new resource shapes from changesJsonPath', (path) => {
-    expect(read(path)).toMatch(/`changesJsonPath`/);
-  });
+  it.each(['formio-angular/resources/RESOURCES.md', 'formio-react/resources/RESOURCES.md'])(
+    '%s reads new resource shapes from changesJsonPath',
+    (path) => {
+      expect(read(path)).toMatch(/`changesJsonPath`/);
+    }
+  );
 });
 
 // Review of #101. Updates to existing forms carry machine names exactly as new

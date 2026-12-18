@@ -12,7 +12,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { UNGATED_SKILLS, allSkills, repoRoot, toPosixPath } from './helpers.js';
+import { UNGATED_SKILLS, entryDocuments, isInSkill, repoRoot, toPosixPath } from './helpers.js';
 
 const PREFLIGHT_LEAD = '**Available tools are not a configured project.**';
 
@@ -45,13 +45,13 @@ const RETIRED = [
 ];
 
 describe('the shared preflight lets the client supply the directory', () => {
-  const gated = allSkills().filter((skill) => !EXEMPT.includes(skill.directoryName));
+  const gated = entryDocuments().filter((path) => !isInSkill(path, EXEMPT));
 
   it('has gated skills to check', () => {
     expect(gated.length).toBeGreaterThan(1);
   });
 
-  it.each(gated.map((skill) => skill.path))(
+  it.each(gated)(
     '%s calls project_get without cwd and passes cwd only when cwdSource is server',
     (path) => {
       const preflight = preflightOf(path);

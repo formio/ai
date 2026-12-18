@@ -85,8 +85,8 @@ A single monolithic "Form.io skill" would be loaded in full for every request, w
 | **Orchestrator** | [`formio-application`](./plugins/formio-ai/skills/formio-application/SKILL.md) | The whole "build/extend an app" pipeline: intent → plan → import → framework handoff. |
 | **Orchestrator** | [`formio-form-builder`](./plugins/formio-ai/skills/formio-form-builder/SKILL.md) | The whole "build one form" pipeline: intent → schema → save → optional embed. Plus the edit lane for an existing form. |
 | **Planner** | [`formio-resource-planner`](./plugins/formio-ai/skills/formio-resource-planner/SKILL.md) | The data model. Interviews, classifies each entity as Resource or Form, and emits the `template.md` + `template.json` pair. Calls no MCP tool. |
-| **Framework implementor** | [`formio-angular`](./plugins/formio-ai/skills/formio-angular/SKILL.md) | Angular apps via `@formio/angular`. A router over two branches: five gated phases for an application, or a single-form embed; delegates to `formio-angular-resources` and `formio-angular-form`. |
-| **Framework implementor** | [`formio-react`](./plugins/formio-ai/skills/formio-react/SKILL.md) | React apps (Vite + React Router data routers) via `@formio/react`. A router over three branches; delegates to `formio-react-resources` and `formio-react-form`. |
+| **Framework implementor** | [`formio-angular`](./plugins/formio-ai/skills/formio-angular/SKILL.md) | Angular apps via `@formio/angular`. A router over two branches: five gated phases for an application, or a single-form embed; loads its `resources/RESOURCES.md` and `embed/EMBED.md` branch documents. |
+| **Framework implementor** | [`formio-react`](./plugins/formio-ai/skills/formio-react/SKILL.md) | React apps (Vite + React Router data routers) via `@formio/react`. A router over three branches; loads its `resources/RESOURCES.md` and `embed/EMBED.md` branch documents. |
 | **Embedding** | [`formio-form`](./plugins/formio-ai/skills/formio-form/SKILL.md) | Framework-agnostic embedding with `@formio/js`, and **all** definition-level behavior — conditionals, calculated values, custom validation, cascading selects, wizard page logic — whatever the host framework. |
 | **Reference** | [`formio-schema`](./plugins/formio-ai/skills/formio-schema/SKILL.md) | Form.io JSON document shapes: projects, forms/resources, submissions, components. |
 | **Reference** | [`formio-actions`](./plugins/formio-ai/skills/formio-actions/SKILL.md) | Per-form server-side behavior: Save, Login, Role Assignment, Group Assignment, Email, Webhook — anatomy, handlers, methods, priorities, conditions. |
@@ -96,7 +96,7 @@ A single monolithic "Form.io skill" would be loaded in full for every request, w
 | **Catalog** | [`formio-extensions`](./plugins/formio-ai/skills/formio-extensions/SKILL.md) | Requests for a capability installed separately, as an [extension](./plugins/README.md). Hands the request to the extension's skill when it is installed, and gives the install command when it is not. |
 | **Bootstrap** | [`formio-mcp-setup`](./plugins/formio-ai/skills/formio-mcp-setup/SKILL.md) | Connecting the MCP server to whichever client is running, and capturing the project URL. The single remedy every other skill offers when the tools are absent. |
 
-Nested sub-skills — [`formio-angular-resources`](./plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md), [`formio-angular-form`](./plugins/formio-ai/skills/formio-angular/formio-angular-form/SKILL.md), [`formio-react-resources`](./plugins/formio-ai/skills/formio-react/formio-react-resources/SKILL.md), [`formio-react-form`](./plugins/formio-ai/skills/formio-react/formio-react-form/SKILL.md) — are **loaded by file path** by their parent, not activated by name. They do the per-resource and per-form generation work.
+Branch documents — Angular's [`resources/RESOURCES.md`](./plugins/formio-ai/skills/formio-angular/resources/RESOURCES.md) and [`embed/EMBED.md`](./plugins/formio-ai/skills/formio-angular/embed/EMBED.md), React's [`resources/RESOURCES.md`](./plugins/formio-ai/skills/formio-react/resources/RESOURCES.md) and [`embed/EMBED.md`](./plugins/formio-ai/skills/formio-react/embed/EMBED.md) — are **loaded by file path** by their parent skill (and the resources branches by `formio-application`'s extend path); they are not skills and are never activated by name. They do the per-resource and per-form generation work.
 
 ## How a skill gets loaded
 
@@ -116,7 +116,7 @@ flowchart TD
     F --> H["Navigate by scope → load one<br/>reference file under references/"]
 
     G --> I["Invoke another <b>skill</b> for a concern it owns<br/><i>planner · schema · actions · auth</i>"]
-    G2 --> J["Load a nested <b>sub-skill</b> by path<br/><i>*-resources · *-form</i>"]
+    G2 --> J["Load a <b>branch document</b> by path<br/><i>resources · embed</i>"]
 ```
 
 Three distinct mechanisms are in play, and the difference matters when you read a skill:
@@ -132,12 +132,12 @@ Three distinct mechanisms are in play, and the difference matters when you read 
 | "build me a CRM", "spin up a help desk", "an app to track inspections" | `formio-application` | [A](#flow-a--build-an-application) |
 | "also track invoices in my app", "add a way to see per-agent stats" | `formio-application` (delta mode) | [B](#flow-b--extend-an-application-you-already-have) |
 | "build it in Angular", "React front-end for this project" | `formio-angular` / `formio-react` directly | A, from the framework phase onward |
-| "add an Angular module for `Ticket`", "add a React route for `Deal`" | the `*-resources` sub-skill, by name | B, resources phase only |
+| "add an Angular module for `Ticket`", "add a React route for `Deal`" | `formio-angular` / `formio-react`, straight to its resources branch | B, resources phase only |
 | "build a contact form", "a multi-page intake wizard", "a FHIR patient form" | `formio-form-builder` | [C](#flow-c--build-a-form-or-wizard) |
 | "add a phone field to my registration form" | `formio-form-builder` (edit lane) | C, shortened |
 | "embed this form on my page", "pre-fill this form", "hide a field when X" | `formio-form` | [D](#flow-d--embed-a-form-in-an-existing-page-or-app) |
-| "embed a Form.io form in React" | `formio-react` → `formio-react-form` | D, React mounting |
-| "embed a Form.io form in Angular", "render a form in my Angular app" | `formio-angular` → `formio-angular-form` | D, Angular mounting |
+| "embed a Form.io form in React" | `formio-react` → its embed branch | D, React mounting |
+| "embed a Form.io form in Angular", "render a form in my Angular app" | `formio-angular` → its embed branch | D, Angular mounting |
 | "add Form.io CRUD to my React app", "wire this project into my existing React app" | `formio-react` (existing branch) | [H](#flow-h--add-formio-to-an-application-that-already-exists) |
 | "design the resources for a library system" (no app) | `formio-resource-planner` | A, planning only |
 | "create a Patient resource", "export my project", "list every form" | `formio-api` + the MCP tools | [E](#flow-e--change-a-project-directly) |
@@ -224,7 +224,7 @@ Nothing irreversible happens without a stop. The gates are deliberately placed w
 | Import preview | `project_import` | The first write to a live project. It cites both resolved URLs, a plain-language template summary, the same-machine-name overwrite warning, and the advice to run `project_export` first as a snapshot. |
 | SAVE | `form_create` / `form_update` | Same reason, one form at a time. The edit lane shows what will change before writing. |
 | Each framework phase | scaffolding, config, auth surface, resource files | Without them, one "build it in React" would scaffold a workspace, write configuration, and generate a whole auth surface with no stopping point. |
-| Scaffolding plan | emitting per-resource files | The resource sub-skills show what they intend to generate before generating it. |
+| Scaffolding plan | emitting per-resource files | The resources branches show what they intend to generate before generating it. |
 | Data-router migration | changing an existing React app's routing | Routing is shared infrastructure the whole app depends on. It is never migrated silently. |
 
 One exception to the "every phase gates" rule: Angular's SETUP gate is standalone-only. Arriving by handoff, the URLs were already approved at the import step, so SETUP confirms them in one line and advances rather than re-asking.
@@ -244,7 +244,7 @@ sequenceDiagram
     participant FIO as Form.io Server
     participant Auth as formio-auth
     participant FW as formio-angular / formio-react
-    participant Res as *-resources sub-skill
+    participant Res as resources branch
 
     U->>App: “build me a help desk”
     Note over App: Step 1 — INTENT<br/>build-new vs extend. No URLs asked for here.
@@ -301,11 +301,11 @@ flowchart LR
     I --> P["PLAN — <b>delta</b><br/>only the new resources,<br/>fields, and actions"]
     P --> IM["IMPORT — additive merge<br/>project_get runs here too:<br/>a cloned workspace has URLs in<br/>its own config and nothing on record"]
     IM --> D{"Match each registry row's<br/>detection signal against<br/>the workspace"}
-    D -->|"angular.json or @angular/core"| A["formio-angular-resources"]
-    D -->|"react in package.json"| R["formio-react-resources"]
+    D -->|"angular.json or @angular/core"| A["formio-angular resources branch"]
+    D -->|"react in package.json"| R["formio-react resources branch"]
     D -->|"more than one row matches"| Q["ask which one — never resolved<br/>by registry row order"]
     D -->|"no row matches, directory is empty"| BN["bounce back to INTENT:<br/>‘did you mean build a new one?’"]
-    D -->|"no row matches, other code present"| Q2["list the registry, ask,<br/>and warn the sub-skill may not fit"]
+    D -->|"no row matches, other code present"| Q2["list the registry, ask,<br/>and warn the branch may not fit"]
     A --> Out["new modules / routes,<br/>wired into the running app"]
     R --> Out
     Q --> Out
@@ -314,7 +314,7 @@ flowchart LR
 
 Detection comes from the registry's "detection signal" column — the workspace itself answers which framework it is, so you are not asked again. Each row's signal tests only for its own framework's presence, which is why a workspace holding both `angular.json` and a `react` dependency is a question rather than a coin toss.
 
-The extend sub-skill receives the delta resource names plus your feature request verbatim, so it can translate your domain words into framework primitives. It does **not** receive the URLs: it reads them from the workspace's own generated config (`src/app/config.ts` for Angular, `src/config.ts` for React), because that file is what the running app actually uses.
+The extend branch receives the delta resource names plus your feature request verbatim, so it can translate your domain words into framework primitives. It does **not** receive the URLs: it reads them from the workspace's own generated config (`src/app/config.ts` for Angular, `src/config.ts` for React), because that file is what the running app actually uses.
 
 **This flow assumes an app this library built.** Adding Form.io to a React application that already exists and has no Form.io wiring is a different flow — see [Flow H](#flow-h--add-formio-to-an-application-that-already-exists).
 
@@ -329,7 +329,7 @@ sequenceDiagram
     participant Sch as formio-schema
     participant Act as formio-actions
     participant MCP as @formio/mcp
-    participant Emb as formio-form / formio-react-form / formio-angular-form
+    participant Emb as formio-form / a framework embed branch
 
     U->>FB: “build a college application wizard”
     FB->>U: Step 1 INTENT (batched) — webform, wizard, or PDF form? embed afterward?
@@ -362,8 +362,8 @@ flowchart TD
     U["“embed this form in my app”"] --> Q{"What kind of question?"}
     Q -->|"a conditional, a calculated value,<br/>a validation rule, a cascading select,<br/>wizard page logic"| Def["<b>formio-form answers it</b><br/>identical in every framework"]
     Q -->|"mounting code"| H{"Inspect the host"}
-    H -->|"package.json lists react"| RJ["hand off to formio-react's embed branch<br/>→ formio-react-form · the Form component"]
-    H -->|"package.json lists @angular/core"| AN["hand off to formio-angular's embed branch<br/>→ formio-angular-form · the &lt;formio&gt; component"]
+    H -->|"package.json lists react"| RJ["hand off to formio-react's embed branch<br/>→ embed/EMBED.md · the Form component"]
+    H -->|"package.json lists @angular/core"| AN["hand off to formio-angular's embed branch<br/>→ embed/EMBED.md · the &lt;formio&gt; component"]
     H -->|"plain page / undetectable"| VJ["Formio.createForm against a DOM element"]
     U --> E{"Does the form exist yet?"}
     E -->|"form_get misses"| FB["route to formio-form-builder first,<br/>then resume embedding with the saved URL"]
@@ -462,7 +462,7 @@ flowchart TD
     Ask -->|"declined"| Stop["Stop and say what is blocked"]
     Ask -->|"approved"| B
     G -->|"data router"| B["<b>3. Backfill only what is missing</b><br/>no provider → CONFIG.md · no auth surface → AUTH.md<br/>already present → left alone"]
-    B --> H["<b>4. Hand off</b> to formio-react-resources<br/>with branch: 'existing' and the inspection findings"]
+    B --> H["<b>4. Hand off</b> to formio-react's resources branch<br/>with branch: 'existing' and the inspection findings"]
     H --> Gate["Approval gate: what was found,<br/>what will be backfilled,<br/>what will be left alone"]
     Gate --> Out["generated routes that integrate with<br/>the app's own auth, layout, and design language"]
 ```
@@ -507,13 +507,13 @@ Patching a generated file in place from inside a later phase is specifically avo
 
 ## Flow J — reaching a skill directly
 
-Naming a framework or a sub-skill skips the orchestrator, and the skills are built to be entered that way without losing their guardrails.
+Naming a framework skips the orchestrator, and the skills are built to be entered that way without losing their guardrails.
 
 | How you arrive | What runs |
 | --- | --- |
 | "build it in Angular" / "use `@formio/react`", with an approved `template.md` + `template.json` in scope | The framework skill's own phase chain, from SETUP. It still confirms the project with `project_get` rather than trusting anything handed in. |
 | The same, against a partially-wired workspace | Pre-flight inspects, then only the phases whose outputs are missing run. A skipped phase is announced, never skipped silently. |
-| "add an Angular module for `Ticket`" / "add a React route for `Deal`" | The `*-resources` sub-skill alone, expecting `FormioAppConfig` / `FormioProvider` already wired. |
+| "add an Angular module for `Ticket`" / "add a React route for `Deal`" | The framework skill's resources branch alone, expecting `FormioAppConfig` / `FormioProvider` already wired. |
 | A bare "build me an app" with no plan and no framework named | The framework skill declines the job and points you at `formio-application`, which runs the planner and the import first. The chain cannot usefully proceed without a plan: BOOTSTRAP sizes the workspace against it, AUTH renders its login and registration forms, and Resources generates from it. |
 | Prompting the MCP tools with no skill at all | Every tool still works; you give up the conventions the skill library encodes, not the capability. |
 
@@ -555,7 +555,7 @@ flowchart LR
 
 The seams are deliberate, so extension is additive:
 
-- **A new framework** — write the implementor skill, then add a row to [`formio-application/FRAMEWORK.md`](./plugins/formio-ai/skills/formio-application/FRAMEWORK.md)'s registry table — entry skill, extend sub-skill path, detection signal, and a `Default` cell set to `no`. The orchestrator needs no other change; adding a framework is a row. The new skill has to accept the two existing handoff payloads unchanged, because the orchestrator does not adapt per framework:
+- **A new framework** — write the implementor skill, then add a row to [`formio-application/FRAMEWORK.md`](./plugins/formio-ai/skills/formio-application/FRAMEWORK.md)'s registry table — entry skill, extend branch path, detection signal, and a `Default` cell set to `no`. The orchestrator needs no other change; adding a framework is a row. The new skill has to accept the two existing handoff payloads unchanged, because the orchestrator does not adapt per framework:
 
   ```
   // build-new → entry skill
@@ -563,12 +563,12 @@ The seams are deliberate, so extension is additive:
     importStatus: 'succeeded' | 'skipped' | 'failed-user-chose-continue',
     frontendDesignStatus: 'available' | 'declined' }
 
-  // modify-existing → extend sub-skill (no URLs: read them from the workspace's own config)
+  // modify-existing → extend branch (no URLs: read them from the workspace's own config)
   { workspacePath, userRequest, templateMdPath, templateJsonPath,
     newResourceNames, frontendDesignStatus }
   ```
 
-  `formio-react` extends the second payload with `branch: 'greenfield' | 'existing'` and, on the existing branch, its inspection findings — an addition its own sub-skill consumes, not something the orchestrator supplies.
+  `formio-react` extends the second payload with `branch: 'greenfield' | 'existing'` and, on the existing branch, its inspection findings — an addition its own resources branch consumes, not something the orchestrator supplies.
 - **A new Form.io product** — an extension under [`plugins/`](./plugins/README.md#adding-an-extension): a plugin of its own, reached from the core through one registry row in `formio-extensions`, so the core's always-loaded descriptions do not grow with every product.
 - **A new capability area** — a new reference skill with a three-clause description whose "not for" clause disambiguates it from its neighbors, plus an `## MCP Tool Preference` section.
 - **A new MCP tool** — register it through `registerAllTools` in `packages/mcp/`, then reference it from the skills that should prefer it over raw HTTP.

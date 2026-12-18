@@ -142,12 +142,15 @@ describe('pnpm build:plugin', () => {
     }
   });
 
-  it('1.7 ships the Angular resources sub-skill at its spec-conformant path', () => {
-    const subSkill = path.join(SKILLS_DIR, 'formio-angular/formio-angular-resources/SKILL.md');
+  it('1.7 ships the Angular resources branch as a branch document, not a nested skill', () => {
+    const branch = path.join(SKILLS_DIR, 'formio-angular/resources/RESOURCES.md');
 
-    expect(fs.existsSync(subSkill)).toBe(true);
-    expect(fs.existsSync(path.join(SKILLS_DIR, 'formio-angular/resources'))).toBe(false);
-    expect(fs.readFileSync(subSkill, 'utf8')).toMatch(/^name: formio-angular-resources$/m);
+    expect(fs.existsSync(branch)).toBe(true);
+    expect(fs.existsSync(path.join(SKILLS_DIR, 'formio-angular/resources/SKILL.md'))).toBe(false);
+    expect(fs.existsSync(path.join(SKILLS_DIR, 'formio-angular/formio-angular-resources'))).toBe(
+      false
+    );
+    expect(fs.readFileSync(branch, 'utf8').startsWith('---')).toBe(false);
   });
 
   it('1.8 answers tools/list including project_set with an empty environment', () => {

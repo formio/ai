@@ -34,7 +34,7 @@ export const AppConfig: FormioAppConfig = {
 
 Notes on why this shape:
 
-- `appUrl` is the project API root — this is where forms and submissions live. The `FormioResource` module in the sub-skill appends `/<form-path>` to this URL.
+- `appUrl` is the project API root — this is where forms and submissions live. The `FormioResource` module the resources branch generates appends `/<form-path>` to this URL.
 - `apiUrl` is the platform deployment — this is where the SDK fetches tenant metadata, role definitions, and (if relevant) platform-level SSO configuration.
 - `FormioAppConfig` is a TypeScript interface exported by `@formio/angular`; using the type ensures compile-time failure if the SDK later adds required fields.
 - Exporting `AppConfig` (capital A) matches the demo; the parent skill registers it by that exact name.

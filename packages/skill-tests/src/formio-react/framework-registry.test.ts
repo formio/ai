@@ -25,7 +25,7 @@ describe('the registry carries a React row', () => {
     const react = registryRows().find((row) => row.startsWith('| React '));
     expect(react, 'a React row must exist').toBeDefined();
     expect(react).toContain('`formio-react`');
-    expect(react).toContain('formio-react/formio-react-resources/SKILL.md');
+    expect(react).toContain('formio-react/resources/RESOURCES.md');
   });
 
   it('detects React by its own dependency alone', () => {
