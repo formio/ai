@@ -1,7 +1,7 @@
 ---
 name: formio-api
 description: >-
-  Form.io REST API reference — every endpoint across platform admin, project admin, runtime (end-user), and PDF scopes. Use when the user asks to call, script, inspect, or document a Form.io REST endpoint — projects, stages, teams, forms, revisions, actions, roles, registration and login, submissions, reports, PDFs, status — or about the `x-jwt-token` header and base URL vs project URL. Not for: building an app (see `formio-application`); planning a data model (see `formio-resource-planner`); Form.io JSON schemas (see `formio-schema`); the JavaScript SDK — `Formio.*`, `new Formio(...)`, `Utils.*` (see `formio-sdk`).
+  Form.io REST API reference — every endpoint across platform, project, runtime (end-user), and PDF scopes. Use when the user asks to call, script, or document a Form.io REST endpoint — projects, stages, forms, actions, roles, login, submissions, reports, PDFs — or about the `x-jwt-token` header or base vs project URL. Not for: building an app (see `formio-application`); planning a data model (see `formio-resource-planner`); JSON schemas (see `formio-schema`); the JavaScript SDK (see `formio-sdk`).
 ---
 
 # Form.io API Skills

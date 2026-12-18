@@ -15,26 +15,30 @@
 // Angular's own scaffolding commands in BOOTSTRAP.md are a different subject —
 // they install Angular, not this server — and are not covered here.
 
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CORE_SKILLS_ROOT, allSkillDocuments, isUngated, repoRoot } from './helpers.js';
+import { CORE_CHECK_PARAGRAPH } from '../extensions/core-check.js';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const skillsRoot = join(repoRoot, CORE_SKILLS_ROOT);
 
+// Every markdown file under every skills root, core and extensions.
 function allMarkdown(): string[] {
-  const collect = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) return collect(full);
-      return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
-    });
-  return collect(skillsRoot);
+  return allSkillDocuments().map((doc) => join(repoRoot, doc.path));
 }
 
 function read(path: string): string {
   return readFileSync(path, 'utf8');
+}
+
+// An extension installs without the core library, so its core-check paragraph is
+// the one place outside the setup skill that names the core install route. Only
+// that exact paragraph is exempt, and only in an extension.
+function withoutCoreCheck(path: string, text: string): string {
+  return relative(repoRoot, path).startsWith('extensions/')
+    ? text.split(CORE_CHECK_PARAGRAPH).join('')
+    : text;
 }
 
 function nonSetupDocs(): string[] {
@@ -42,8 +46,26 @@ function nonSetupDocs(): string[] {
 }
 
 function offenders(paths: string[], predicate: (text: string) => boolean): string[] {
-  return paths.filter((path) => predicate(read(path))).map((path) => relative(repoRoot, path));
+  return paths
+    .filter((path) => predicate(withoutCoreCheck(path, read(path))))
+    .map((path) => relative(repoRoot, path));
 }
+
+// The catalog is the one core skill that names how to install an extension: it
+// exists to send the user there. Every other skill hands extension work to it.
+describe('only the catalog names an extension install route', () => {
+  const EXTENSION_ROUTE = /npx skills add formio\/(?!ai\b)|formio-ai-[a-z]+@formio/;
+
+  it('the catalog names one', () => {
+    const catalog = read(join(skillsRoot, 'formio-extensions/SKILL.md'));
+    expect(catalog).toMatch(EXTENSION_ROUTE);
+  });
+
+  it('no other skill does', () => {
+    const others = allMarkdown().filter((path) => !path.includes('/formio-extensions/'));
+    expect(offenders(others, (text) => EXTENSION_ROUTE.test(text))).toEqual([]);
+  });
+});
 
 describe('no skill but the setup skill carries a Form.io install command', () => {
   it('none tells the user to run the skills installer', () => {
@@ -79,14 +101,13 @@ describe('no skill but the setup skill carries a Form.io install command', () =>
 
 // The fallback quote this once guarded — what to say when the tools are absent AND
 // `formio-mcp-setup` is not installed either — is gone. `npx skills add formio/ai`
-// installs the library as a unit, so a gated skill that is present never has the setup
-// skill missing beside it, and eleven copies of a message for that state cost more
-// attention than the state was worth.
+// installs the core library as a unit, so a core skill that is present never has the
+// setup skill missing beside it, and eleven copies of a message for that state cost
+// more attention than the state was worth. An extension, which installs on its own,
+// covers that state once, in its core-check paragraph.
 describe('the replacement still tells the user what to do', () => {
   const gatedSkillMd = () =>
-    allMarkdown().filter(
-      (path) => path.endsWith('SKILL.md') && !path.includes('/formio-mcp-setup/')
-    );
+    allMarkdown().filter((path) => path.endsWith('SKILL.md') && !isUngated(path));
 
   it('covers the sixteen gated skills', () => {
     expect(gatedSkillMd()).toHaveLength(16);

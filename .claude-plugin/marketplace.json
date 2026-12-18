@@ -9,6 +9,16 @@
       "name": "formio-ai",
       "description": "Form.io MCP server + skill library covering every endpoint in the Form.io API, with form JSON schema guidance for generating and editing Form.io forms and resources.",
       "source": "./plugin"
+    },
+    {
+      "name": "formio-ai-uag",
+      "description": "Agentic forms with the Form.io Universal Agent Gateway (UAG) 2.0 — an extension of formio-ai, which it installs alongside.",
+      "source": {
+        "source": "npm",
+        "package": "@formio/ai-uag",
+        "version": "0.0.0"
+      },
+      "dependencies": ["formio-ai"]
     }
   ]
 }

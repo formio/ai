@@ -43,6 +43,10 @@ Do not ask the user "do you want to plan first?" — the planner is an internal 
 
 Modify-existing skips nothing: it checks the version, plans, applies, and resolves the project configuration in the Preflight like every other branch, and once the feature is finished it versions the project ([`CHANGE.md`](./CHANGE.md) → "Finishing — version the project"). A workspace carries its URLs in its own `FormioAppConfig`, but that file is not the mapping the tools resolve against — a clone on a fresh machine has the former and not the latter.
 
+## A part no core skill owns
+
+Before Step 2 plans anything, check the request for a part no core skill owns — AI agents that fill in, triage, score or decide its forms, for example. Load `formio-extensions` for that part first. An extension installed for it can need to shape the first build itself, putting its own pieces into the template before the import, so it has to be reached before the planner runs; and when none is installed, the user learns its install route before the project is built without it. The rest of the request still runs here.
+
 ## Edge cases
 
 - **User chose modify-existing but the working directory is empty.** There is no existing app to extend. Bounce back with a short message: "I don't see an existing app in this directory — did you mean to build a new one?" and re-prompt Step 1.

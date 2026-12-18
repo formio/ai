@@ -1,7 +1,7 @@
 ---
 name: formio-schema
 description: >-
-  Form.io JSON schema reference — the shapes of projects, forms and resources, and submissions. Use when constructing, editing, or interpreting Form.io JSON: form definitions from `form_get` / `form_create` / `form_update`, components (textfield, select, datagrid, panel), wizards, conditional logic, validation, submission bodies (`data`, `access`, `metadata`), and project templates for `project_import` / `project_export`. Not for: REST endpoints (see `formio-api`); server-side actions (see `formio-actions`); planning a new app's resources (see `formio-resource-planner`); orchestrating an app build (see `formio-application`).
+  Form.io JSON schema reference — the shapes of projects, forms and resources, and submissions. Use when constructing, editing, or interpreting Form.io JSON: form definitions from the `form_*` tools, components, wizards, conditional logic, validation, submission bodies, and project templates for `project_import`. Not for: REST endpoints (see `formio-api`); server-side actions (see `formio-actions`); planning an app's resources (see `formio-resource-planner`).
 
 
 license: MIT

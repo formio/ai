@@ -26,6 +26,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pendingReleases, PLUGIN_PACKAGE, SERVER_PACKAGE } from './ensure-plugin-follows-server.js';
+import { extensionDir, extensionNames, extensionPackage } from './extensions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
@@ -69,6 +70,14 @@ export const OWNERSHIP: ReadonlyArray<{ package: string; owns: (file: string) =>
     package: PLUGIN_PACKAGE,
     owns: (file) => file.startsWith('plugin/') && !file.endsWith('CHANGELOG.md'),
   },
+  // Each extension publishes its own directory as its own package, so a change
+  // there needs that package's changeset — an `@formio/ai` one releases the core
+  // plugin and leaves the extension where it was.
+  ...extensionNames().map((name) => ({
+    package: extensionPackage(extensionDir(name)).name,
+    owns: (file: string) =>
+      file.startsWith(`extensions/${name}/`) && !file.endsWith('CHANGELOG.md'),
+  })),
 ];
 
 /**

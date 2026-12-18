@@ -1,12 +1,9 @@
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { allSkills, isUngated, repoRoot } from './helpers.js';
 import { comparable, shingles, words } from './prose-similarity.js';
 import { ProseEntry, driftReport, findDrift } from './prose-drift.js';
-
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
 
 /**
  * The preflight prose is duplicated on purpose and must stay byte-identical.
@@ -49,17 +46,12 @@ function prose(skillMdPath: string): string[] {
     .filter((paragraph) => !paragraph.startsWith('```'));
 }
 
-// Every SKILL.md at any depth. A one-level walk missed the nested sub-skill at
-// formio-angular/formio-angular-resources/, which carries ten byte-identical copies
-// of this very prose and could therefore drift from all eleven siblings freely.
-function everySkillMd(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      return everySkillMd(full);
-    }
-    return entry.name === 'SKILL.md' ? [full] : [];
-  });
+// Every SKILL.md at any depth, under every skills root. A one-level walk missed the
+// nested sub-skill at formio-angular/formio-angular-resources/, which carries ten
+// byte-identical copies of this very prose and could therefore drift from all eleven
+// siblings freely; a core-only walk would let an extension's copy drift the same way.
+function everySkillMd(): string[] {
+  return allSkills().map((skill) => join(repoRoot, skill.path));
 }
 
 describe('prose duplicated across skills is duplicated exactly', () => {
@@ -71,9 +63,7 @@ describe('prose duplicated across skills is duplicated exactly', () => {
   // carries the shared preflight paragraph byte-identical to the other ten. An edit to
   // that paragraph could land in ten files, miss the planner, and leave this guard green,
   // which is the exact failure the file was written to catch.
-  const skills = everySkillMd(skillsRoot).filter(
-    (skillMdPath) => !skillMdPath.includes('/formio-mcp-setup/')
-  );
+  const skills = everySkillMd().filter((skillMdPath) => !isUngated(skillMdPath));
 
   it('has gated skills to compare', () => {
     expect(skills.length).toBeGreaterThan(1);

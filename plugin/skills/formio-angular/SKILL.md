@@ -1,7 +1,7 @@
 ---
 name: formio-angular
 description: >-
-  Angular implementor: build or extend an Angular app around a Form.io project with `@formio/angular` (setup, bootstrap, config, auth, resources), or embed one form in an Angular page. Claims only Angular-named requests. Use when the user says "build it in Angular", "Angular front-end for this Form.io project", "use `@formio/angular`", "wire up `FormioAppConfig`", "embed a Form.io form in Angular", or "render a form in my Angular app". Not for: a new app whose data model is not yet planned, Angular-named or not (see `formio-application`); framework-agnostic embedding (see `formio-form`); planning a data model (see `formio-resource-planner`); React work (see `formio-react`).
+  Angular implementor: build or extend an Angular app on a Form.io project with `@formio/angular` (setup, config, auth, resources), or embed one form in an Angular page. Claims only Angular-named requests. Use when the user says "build it in Angular", "use `@formio/angular`", "wire up `FormioAppConfig`", or "embed a Form.io form in Angular". Not for: a new app whose data model is not yet planned, Angular-named or not (see `formio-application`); framework-agnostic embedding (see `formio-form`).
 ---
 
 # Form.io + Angular — Framework Implementor

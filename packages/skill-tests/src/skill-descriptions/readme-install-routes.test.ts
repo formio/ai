@@ -129,3 +129,41 @@ describe('agent-facing and contributor docs', () => {
     expect(text).toMatch(/openspec/i);
   });
 });
+
+// Extensions install separately (`skill-extensions` spec): the README lists them
+// apart from the core skill table, each with its own install command, and the
+// core table names the catalog skill that routes to them instead.
+describe('README extensions', () => {
+  function section(text: string, heading: string): string {
+    const start = text.indexOf(heading);
+    if (start === -1) return '';
+    const level = heading.match(/^#+/)?.[0] ?? '##';
+    const next = text.slice(start + heading.length).search(new RegExp(`\\n#{2,${level.length}} `));
+    return text.slice(start, next === -1 ? undefined : start + heading.length + next);
+  }
+
+  const pluginReadme = () => readFileSync(join(repoRoot, 'plugin/README.md'), 'utf8');
+
+  it.each([
+    ['README.md', readme],
+    ['plugin/README.md', pluginReadme],
+  ])('%s keeps formio-uag out of the core skill table and lists the catalog', (_, read) => {
+    const rows = read()
+      .split('\n')
+      .filter((line) => /^\| `formio-[a-z-]+` \|/.test(line));
+    expect(rows.some((row) => row.startsWith('| `formio-uag` |'))).toBe(false);
+    expect(rows.some((row) => row.startsWith('| `formio-extensions` |'))).toBe(true);
+  });
+
+  it('lists formio-uag as an extension with its own install commands', () => {
+    const extensions = section(readme(), '### Extensions');
+    expect(extensions).toContain('`formio-uag`');
+    expect(extensions).toContain('npx skills add formio/uag');
+    expect(extensions).toContain('/plugin install formio-ai-uag@formio');
+  });
+
+  it('links the UAG examples where they now live', () => {
+    expect(readme()).not.toContain('./examples/agents/');
+    expect(readme()).toContain('./extensions/uag/examples/');
+  });
+});

@@ -12,24 +12,17 @@
 // means the rules have to exist somewhere readable with no server present — one
 // canonical document, and no second copy anywhere else.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { allSkillDocuments, repoRoot } from './helpers.js';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const skillsRoot = join(repoRoot, 'plugin/skills');
 
 const CANONICAL = 'formio-mcp-setup/references/project-urls.md';
 
 function allMarkdown(): string[] {
-  const collect = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) return collect(full);
-      return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
-    });
-  return collect(skillsRoot);
+  return allSkillDocuments().map((doc) => join(repoRoot, doc.path));
 }
 
 function read(path: string): string {

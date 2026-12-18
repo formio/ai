@@ -1,7 +1,7 @@
 ---
 name: formio-resource-planner
 description: >-
-  Plans a Form.io application's resources, fields, and access model, then emits a ready-to-import `template.json` — a Resource Map for approval, then the full template of roles, resources, forms, and actions. Interview-driven. Use when the user asks to design, model, or plan the resources, schema, data model, or permissions — "design the resources for...", "plan the schema for...", "model <domain> in Form.io". Not for: building the app itself — "build me a task manager" (see `formio-application`, which runs this planner); one standalone form (see `formio-form-builder`); SSO, Custom JWT, 2FA, or RBAC tuning beyond default roles (see `formio-auth`).
+  Plans a Form.io application's resources, fields, and access model, then emits a ready-to-import `template.json` once a Resource Map is approved. Use when the user asks to design, model, or plan the resources, schema, data model, or permissions — "plan the schema for...", "model <domain> in Form.io". Not for: building the app itself — "build me a task manager" (see `formio-application`, which runs this planner); one standalone form (see `formio-form-builder`); SSO, Custom JWT, or RBAC beyond default roles (see `formio-auth`).
 ---
 
 # Form.io Resource Planner

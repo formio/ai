@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the `formio-form` skill: the library's embed-a-form entry point — its three-clause description and embed-only triggers, the two canonical inclusion modes, the reference document each concern lives in, strict URL terminology, and the handoff to `formio-form-builder` for a form that does not exist yet.
+
 ## Requirements
+
 ### Requirement: New skill `formio-form` exists as the library's embed-a-form entry point
 
 The skills library SHALL contain a new skill at `plugin/skills/formio-form/SKILL.md` with frontmatter `name: formio-form`. The skill directory SHALL contain a `references/` directory with exactly the following reference documents, none of which begin with a YAML frontmatter block:
@@ -417,3 +419,11 @@ The combined renderer-options example in `references/options.md` SHALL NOT set `
 - **WHEN** every `@formio/js@<n>` CDN URL in `references/setup.md` is collected
 - **THEN** each carries the same pinned version or the `<version>` slot
 
+### Requirement: formio-form hands agent work to formio-uag
+
+`formio-form`'s `SKILL.md` SHALL carry a section that keeps rendering for a person in `formio-form` and hands a form that fills itself in, a chat, or use by an AI agent to `formio-uag`.
+
+#### Scenario: Prefill from a description
+
+- **WHEN** an embed request asks for the form to fill itself in from what the person describes
+- **THEN** the agent hands that part to `formio-uag`

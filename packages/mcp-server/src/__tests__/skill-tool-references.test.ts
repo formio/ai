@@ -6,7 +6,7 @@
 // does not ask prose to list a tool's required arguments: the schema gives the agent
 // those already.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
@@ -16,7 +16,18 @@ import { connectTools, TEST_CONFIG } from './test-helpers.js';
 import { referenceProblems, type ToolSchemas } from './skill-tool-references.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const skillsRoot = join(repoRoot, 'plugin/skills');
+const extensionsRoot = join(repoRoot, 'extensions');
+
+// The core library's skills and every extension's: an extension's skills call the
+// same server's tools.
+function skillsRoots(): string[] {
+  const extensionRoots = existsSync(extensionsRoot)
+    ? readdirSync(extensionsRoot)
+        .map((name) => join(extensionsRoot, name, 'skills'))
+        .filter((root) => existsSync(root))
+    : [];
+  return [join(repoRoot, 'plugin', 'skills'), ...extensionRoots];
+}
 
 function markdownFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -108,13 +119,15 @@ describe('the scanner (seeded fixtures)', () => {
 });
 
 describe('every skill names only registered tools and their real arguments', () => {
-  it('finds no problem in any markdown under plugin/skills', async () => {
+  it('finds no problem in any markdown under any skills root', async () => {
     const schemas = await registeredSchemas();
-    const problems = markdownFiles(skillsRoot).flatMap((path) =>
-      referenceProblems(readFileSync(path, 'utf8'), schemas).map(
-        (problem) => `${relative(repoRoot, path)}: ${problem}`
-      )
-    );
+    const problems = skillsRoots()
+      .flatMap(markdownFiles)
+      .flatMap((path) =>
+        referenceProblems(readFileSync(path, 'utf8'), schemas).map(
+          (problem) => `${relative(repoRoot, path)}: ${problem}`
+        )
+      );
     expect(problems).toEqual([]);
   });
 });
