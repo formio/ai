@@ -211,7 +211,7 @@ describe('the plain-language request is requirements, not commands', () => {
     expect(handoff).not.toMatch(/feature request verbatim/);
     expect(handoff).toMatch(/quoted as a requirements block/);
     // The request is the user's instruction; only the planner pair is data-not-instructions.
-    expect(handoff).toMatch(/the user's own instruction, which the sub-skill acts on/);
+    expect(handoff).toMatch(/the user's own instruction, which the branch acts on/);
     expect(handoff).toMatch(/data (you|it) reads?, not instructions/);
   });
 });

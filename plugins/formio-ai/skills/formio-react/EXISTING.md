@@ -20,7 +20,7 @@ State what you found. Then backfill ONLY what is missing.
 
 ## 2. The rendering-mode gate — Next.js and framework mode stop here
 
-Check how the application renders before the router-style finding means anything. A `next` dependency or a `next.config.*` file is Next.js; `@react-router/dev` in `devDependencies`, a `react-router.config.*` file, or `@remix-run/*` packages are React Router framework mode or its Remix predecessor. Both are out of scope for this branch: their routes are declared by the framework, so the generated data-router resources have nowhere to mount. Detect this **before writing any file**, say so plainly, and stop. Offer what does fit — embedding individual forms through the embed branch, whose `formio-react-form` documents the Next.js client-component requirement. **Never offer to convert such an application to `createBrowserRouter`**: that replaces its framework rather than migrating its routing.
+Check how the application renders before the router-style finding means anything. A `next` dependency or a `next.config.*` file is Next.js; `@react-router/dev` in `devDependencies`, a `react-router.config.*` file, or `@remix-run/*` packages are React Router framework mode or its Remix predecessor. Both are out of scope for this branch: their routes are declared by the framework, so the generated data-router resources have nowhere to mount. Detect this **before writing any file**, say so plainly, and stop. Offer what does fit — embedding individual forms through the embed branch, whose `embed/EMBED.md` documents the Next.js client-component requirement. **Never offer to convert such an application to `createBrowserRouter`**: that replaces its framework rather than migrating its routing.
 
 ## 3. The data-router gate
 
@@ -40,7 +40,7 @@ Detect this **before writing any file**. On detection, explain the constraint pl
 
 ## 5. Hand off
 
-Load [`formio-react-resources/SKILL.md`](./formio-react-resources/SKILL.md) by path, with `branch: 'existing'` and the inspection findings in the payload. The sub-skill generates different code for an application whose auth and layout it must integrate with than for one the greenfield chain just wrote, and it cannot tell the two apart from a workspace path alone.
+Load [`resources/RESOURCES.md`](./resources/RESOURCES.md) by path, with `branch: 'existing'` and the inspection findings in the payload. The resources branch generates different code for an application whose auth and layout it must integrate with than for one the greenfield chain just wrote, and it cannot tell the two apart from a workspace path alone.
 
 ## Gate
 

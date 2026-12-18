@@ -70,7 +70,7 @@ describe('the missing-plan path bails out before it writes anything', () => {
   });
 
   it('the no-plan remedy names the orchestrator that owns planning and import', () => {
-    for (const rel of ['AUTH.md', 'formio-angular-resources/SKILL.md']) {
+    for (const rel of ['AUTH.md', 'resources/RESOURCES.md']) {
       expect(doc(rel), rel).toContain('formio-application');
     }
   });
@@ -245,7 +245,7 @@ describe('every value a later phase consumes is stashed by the phase that has it
 // extend path's scoping signals.
 describe('the resources handoff contract agrees with itself', () => {
   const expectedInputs = () => {
-    const body = doc('formio-angular-resources/SKILL.md');
+    const body = doc('resources/RESOURCES.md');
     const start = body.indexOf('- `workspacePath`');
     const block = body.slice(start, body.indexOf('\n\n', start));
     return [...block.matchAll(/^- `([A-Za-z]+)`/gm)].map((match) => match[1]);
@@ -253,7 +253,7 @@ describe('the resources handoff contract agrees with itself', () => {
 
   const handoffSection = () => {
     const body = doc('SKILL.md');
-    const start = body.indexOf('## Handoff contract with the Resources sub-skill');
+    const start = body.indexOf('## Handoff contract with the Resources branch');
     return body.slice(start, body.indexOf('\n## ', start + 10));
   };
 
@@ -278,12 +278,12 @@ describe('the resources handoff contract agrees with itself', () => {
 // The workspaceRoot rule is stated once and repeated in every document that runs
 // a command or writes a file — except the two that write the most.
 describe('the workspaceRoot discipline reaches the documents that write files', () => {
-  it.each([
-    'formio-angular-resources/SKILL.md',
-    'formio-angular-resources/references/resource-module-patterns.md',
-  ])('%s names workspaceRoot', (rel) => {
-    expect(doc(rel)).toContain('workspaceRoot');
-  });
+  it.each(['resources/RESOURCES.md', 'resources/references/resource-module-patterns.md'])(
+    '%s names workspaceRoot',
+    (rel) => {
+      expect(doc(rel)).toContain('workspaceRoot');
+    }
+  );
 
   it('no document runs a bare ng build or ng serve', () => {
     // Every shell line must carry its own directory, because a cd earlier in the
@@ -300,17 +300,17 @@ describe('the workspaceRoot discipline reaches the documents that write files', 
 // The embed branch runs none of BOOTSTRAP, which is the only place the SDK gets
 // installed — and one of its references said no setup was needed at all.
 describe('the embed branch establishes its own prerequisites', () => {
-  const embed = (rel: string) => doc(join('formio-angular-form', rel));
+  const embed = (rel: string) => doc(join('embed', rel));
 
   it('SKILL.md checks for the packages and installs them when absent', () => {
-    const body = embed('SKILL.md');
+    const body = embed('EMBED.md');
     expect(body).toContain('@formio/js');
     expect(body).toMatch(/package\.json/);
     expect(body.toLowerCase()).toMatch(/install/);
   });
 
   it('it carries the lockfile warning, since the workspace is somebody else’s', () => {
-    expect(embed('SKILL.md').toLowerCase()).toMatch(/lockfile/);
+    expect(embed('EMBED.md').toLowerCase()).toMatch(/lockfile/);
   });
 
   it('environments.md no longer says a working workspace needs nothing extra', () => {
@@ -318,7 +318,7 @@ describe('the embed branch establishes its own prerequisites', () => {
   });
 
   it('it says how to find the form URL it calls its only input', () => {
-    expect(embed('SKILL.md')).toContain('form_list');
+    expect(embed('EMBED.md')).toContain('form_list');
   });
 
   it('at least one document shows the component being imported', () => {
@@ -335,7 +335,7 @@ describe('the embed branch establishes its own prerequisites', () => {
 // styling.md was rewritten for the one-component world and closed every place to
 // put the renderer stylesheet — while renderer-directly.md requires adding it.
 describe('the direct-renderer path has somewhere to put the stylesheet', () => {
-  const embed = (rel: string) => doc(join('formio-angular-form', rel));
+  const embed = (rel: string) => doc(join('embed', rel));
 
   it('styling.md carries an explicit exception for the direct-renderer path', () => {
     const body = embed('references/styling.md');
@@ -373,9 +373,7 @@ describe('the two branches are distinguishable at the entry point', () => {
   });
 
   it('the thinner-mounting pointer does not promise what renderer-directly refuses', () => {
-    expect(doc('formio-angular-form/SKILL.md')).not.toMatch(
-      /Where a genuinely thinner mounting is wanted/
-    );
+    expect(doc('embed/EMBED.md')).not.toMatch(/Where a genuinely thinner mounting is wanted/);
   });
 });
 
@@ -453,7 +451,7 @@ describe('the parent phase summaries agree with the phase documents', () => {
 // `project-user` and `user/login`, verified against the eval fixture. The example
 // demonstrated the mistake the rule exists to prevent.
 describe('the resources sub-skill never conflates a resource name with a form path', () => {
-  const sub = (rel: string) => doc(join('formio-angular-resources', rel));
+  const sub = (rel: string) => doc(join('resources', rel));
 
   it('the worked example shows both columns rather than one ambiguous one', () => {
     const body = sub('references/worked-example.md');
@@ -568,14 +566,10 @@ describe('BOOTSTRAP honors the workspace’s configured save prefix', () => {
   });
 
   it('the resources sub-skill does not tell the agent not to pin, and imports through the tool', () => {
-    expect(doc('formio-angular-resources/references/app-integration.md')).not.toMatch(
-      /Do not pin versions/
-    );
-    expect(doc('formio-angular-resources/references/app-integration.md')).toMatch(
-      /committed lockfile/
-    );
+    expect(doc('resources/references/app-integration.md')).not.toMatch(/Do not pin versions/);
+    expect(doc('resources/references/app-integration.md')).toMatch(/committed lockfile/);
     // The library-wide ban on hand-rolled requests applies to the Next-steps block too.
     expect(offenders((body) => /x-jwt-token: \$JWT/.test(body))).toEqual([]);
-    expect(doc('formio-angular-resources/SKILL.md')).toContain('`project_import` tool');
+    expect(doc('resources/RESOURCES.md')).toContain('`project_import` tool');
   });
 });

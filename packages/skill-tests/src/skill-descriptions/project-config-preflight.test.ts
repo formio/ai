@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { UNGATED_SKILLS, allSkillDocuments, allSkills, repoRoot } from './helpers.js';
+import { UNGATED_SKILLS, allSkillDocuments, entryDocuments, repoRoot } from './helpers.js';
 
 const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
@@ -26,7 +26,7 @@ const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 const EXEMPT = [...UNGATED_SKILLS, 'formio-resource-planner'];
 
 function allSkillMd(): string[] {
-  return allSkills().map((skill) => join(repoRoot, skill.path));
+  return entryDocuments().map((path) => join(repoRoot, path));
 }
 
 function probingSkillMd(): string[] {
@@ -46,7 +46,7 @@ function offenders(paths: string[], predicate: (text: string) => boolean): strin
 }
 
 describe('every tool-calling skill probes the project configuration', () => {
-  it('covers fifteen skills — the eighteen SKILL.md files minus the three exemptions', () => {
+  it('covers fifteen documents — the eighteen entry documents minus the three exemptions', () => {
     expect(allSkillMd()).toHaveLength(18);
     expect(probingSkillMd()).toHaveLength(15);
   });
@@ -315,7 +315,7 @@ describe('authoring the SDK URL calls is gated on project_get', () => {
   it('leaves prose that only names the methods ungated', () => {
     const proseOnly = [
       'formio-angular/AUTH.md',
-      'formio-angular/formio-angular-resources/references/app-integration.md',
+      'formio-angular/resources/references/app-integration.md',
     ];
 
     for (const doc of proseOnly) {
@@ -438,9 +438,9 @@ describe('the FormioAppConfig aliases are documented and gated', () => {
 // a fresh machine, a re-pointed project, or a hand edit leaves it disagreeing with
 // the mapping every build-time tool call resolves.
 describe('the Angular sub-skill treats project_get as the authority', () => {
-  const subSkill = () => read(join(skillsRoot, 'formio-angular/formio-angular-resources/SKILL.md'));
+  const subSkill = () => read(join(skillsRoot, 'formio-angular/resources/RESOURCES.md'));
   const interviewGuide = () =>
-    read(join(skillsRoot, 'formio-angular/formio-angular-resources/references/interview-guide.md'));
+    read(join(skillsRoot, 'formio-angular/resources/references/interview-guide.md'));
 
   it('names project_get in both the flow and its interview guide', () => {
     expect(subSkill()).toContain('project_get');

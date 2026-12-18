@@ -7,7 +7,7 @@ import { type Example, extractExamples } from './extract.js';
 
 export const SKILLS_ROOT = join(PACKAGE_ROOT, '..', '..', 'plugins', 'formio-ai', 'skills');
 
-export const CHECKED_SKILLS = ['formio-sdk', 'formio-form', 'formio-react/formio-react-form'];
+export const CHECKED_SKILLS = ['formio-sdk', 'formio-form', 'formio-react/embed'];
 
 /** Packages whose imports are checked; their subpaths (`@formio/js/utils`) count. */
 export const CHECKED_PACKAGES = ['@formio/js', '@formio/core', '@formio/react'];

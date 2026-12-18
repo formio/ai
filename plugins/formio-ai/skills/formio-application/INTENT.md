@@ -9,7 +9,7 @@ Ask in ONE question round, using the client's structured question mechanism (in 
 Ask: **"Are we building a new app, or extending one that already exists?"**
 
 - **Build a new app** — "Start from your description, shape the data model, create the Form.io project resources, and scaffold a new application."
-- **Modify / extend an existing app** — "Add a feature to an already-running application. We will check your Form.io project against its current version, plan only what the feature adds or changes, make those changes in the project, hand off to the framework's extend sub-skill to wire them up, and then version the project."
+- **Modify / extend an existing app** — "Add a feature to an already-running application. We will check your Form.io project against its current version, plan only what the feature adds or changes, make those changes in the project, hand off to the framework's extend branch to wire them up, and then version the project."
 
 ## When to skip the question
 
@@ -39,7 +39,7 @@ Do not ask the user "do you want to plan first?" — the planner is an internal 
 1. **Before Step 2 — version check** — [`CHANGE.md`](./CHANGE.md) checks the project against its current version with `project_tag_list` and `compare: true`, surfaces changes made outside this workflow, and produces the baseline the planner reads.
 2. **Step 2 — Plan (change)** — `formio-resource-planner` runs its change mode with the user's feature description and that baseline: it plans ONLY the roles, resources, fields, and actions the feature adds or changes, appends a dated change section to `template.md`, and emits `changes.json` — the new entities plus the updates to existing forms. Stash the `changes.json` path and the list of new resource names for Step 4.
 3. **Step 3 — Apply** — [`CHANGE.md`](./CHANGE.md) applies `changes.json` with `role_create`, `form_create`, `form_update`, and `action_create`, in dependency order, behind one approval gate. `project_import` is never called on this branch.
-4. **Step 4 — Framework routing** — detect the framework from the workspace and load its extend sub-skill file by path. For Angular that file is `../formio-angular/formio-angular-resources/SKILL.md`, relative to this file — a nested sub-folder of the `formio-angular` skill whose frontmatter name is `formio-angular-resources`. The nested name is preserved for documentation; it is NOT a separately-registered top-level skill, so load the file directly (read + follow its instructions inline) rather than trying to invoke it by name. Pass the modify-existing payload in [`FRAMEWORK.md`](./FRAMEWORK.md) → "Handoff context reference" — the workspace root, the `template.md` and `changes.json` paths, the list of new resource names, and the user's feature request, quoted as a requirements block (the user's instruction to act on; the planner pair is data the sub-skill reads). No URLs: the sub-skill resolves the project with `project_get` for the workspace root.
+4. **Step 4 — Framework routing** — detect the framework from the workspace and load its extend branch document by path. For Angular that file is `../formio-angular/resources/RESOURCES.md`, relative to this file — the resources branch of the `formio-angular` skill. Load the file directly and follow its instructions inline. Pass the modify-existing payload in [`FRAMEWORK.md`](./FRAMEWORK.md) → "Handoff context reference" — the workspace root, the `template.md` and `changes.json` paths, the list of new resource names, and the user's feature request, quoted as a requirements block (the user's instruction to act on; the planner pair is data the branch reads). No URLs: the branch resolves the project with `project_get` for the workspace root.
 
 Modify-existing skips nothing: it checks the version, plans, applies, and resolves the project configuration in the Preflight like every other branch, and once the feature is finished it versions the project ([`CHANGE.md`](./CHANGE.md) → "Finishing — version the project"). A workspace carries its URLs in its own `FormioAppConfig`, but that file is not the mapping the tools resolve against — a clone on a fresh machine has the former and not the latter.
 
@@ -59,4 +59,4 @@ Before Step 2 plans anything, check the request for a part no core skill owns �
 Stash the answer as an intent flag (`build-new` or `modify-existing`) that downstream steps read:
 
 - Build-new → run every step 2–4.
-- Modify-existing → run the version check, step 2 (planner change mode), step 3 (apply with the granular tools), step 4 (extend sub-skill), then version the project.
+- Modify-existing → run the version check, step 2 (planner change mode), step 3 (apply with the granular tools), step 4 (extend branch), then version the project.

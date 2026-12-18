@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { UNGATED_SKILLS, allSkills, repoRoot } from './helpers.js';
+import { UNGATED_SKILLS, entryDocuments, isInSkill, repoRoot } from './helpers.js';
 
 // The handoff target carries no preflight, and the planner calls no MCP tool.
 const EXEMPT = [...UNGATED_SKILLS, 'formio-resource-planner'];
@@ -24,13 +24,13 @@ function writingToolsNamedIn(path: string): string[] | undefined {
 }
 
 describe('the shared preflight names its writing tools', () => {
-  const gated = allSkills().filter((skill) => !EXEMPT.includes(skill.directoryName));
+  const gated = entryDocuments().filter((path) => !isInSkill(path, EXEMPT));
 
   it('has gated skills to check', () => {
     expect(gated.length).toBeGreaterThan(1);
   });
 
-  it.each(gated.map((skill) => skill.path))('%s carries the WRITES sentence', (path) => {
+  it.each(gated)('%s carries the WRITES sentence', (path) => {
     expect(
       writingToolsNamedIn(path),
       `${path} has no "Before the first call that WRITES (…)" sentence`
@@ -39,7 +39,7 @@ describe('the shared preflight names its writing tools', () => {
 
   it('names the same writing tools in every copy', () => {
     const sets = new Set(
-      gated.map((skill) => (writingToolsNamedIn(skill.path) ?? []).slice().sort().join(', '))
+      gated.map((path) => (writingToolsNamedIn(path) ?? []).slice().sort().join(', '))
     );
     expect([...sets]).toHaveLength(1);
   });

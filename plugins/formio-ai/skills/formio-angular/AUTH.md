@@ -2,7 +2,7 @@
 
 > **`FormioAppConfig` renames both URLs.** `appUrl` is the **Project URL** — the project this application reads and writes, and the one value anyone supplies. `apiUrl` is the **Base URL** — the deployment hosting it, which is normally derived from the Project URL rather than supplied. Take both from `project_get` (called with `cwd` set to the workspace root) when the Form.io MCP tools are callable by you, and otherwise ask the user for them — see [`project-urls.md`](../formio-mcp-setup/references/project-urls.md). Never compose, derive, or hand-type either one yourself.
 
-This document is loaded by the parent `formio-angular` skill during Phase 4. It is **not** a standalone skill — no frontmatter, no independent trigger. The parent reads it after CONFIG has been approved and before delegating to the resource sub-skill.
+This document is loaded by the parent `formio-angular` skill during Phase 4. It is **not** a standalone skill — no frontmatter, no independent trigger. The parent reads it after CONFIG has been approved and before delegating to the resources branch.
 
 **Every path in this document is relative to `workspaceRoot`** — the absolute path Pre-flight captured and SETUP stashed. Read and write them as `<workspaceRoot>/src/app/auth/auth.module.ts`, never against wherever the shell happens to stand. Shell working directories persist between commands in an agent session, and BOOTSTRAP's own commands are written `cd "<workspaceRoot>" && <command>`, which does not carry into this phase — so a bare relative path read here can land in a different tree, report that the file is missing, and write the whole Form.io wiring into a tree nobody will look in.
 
@@ -55,7 +55,7 @@ If the `formio-resource-planner` artifact pair is in scope, derive the auth conf
 
 ### `FormioAuthConfig.login.form` / `.register.form` MUST equal `template.json.<form>.path`
 
-Same rule as `FormioResourceConfig.form` in the Resources sub-skill: the `form` string inside `FormioAuthConfig` is a **URL path segment**, not a machine name. `@formio/angular/auth` appends `'/' + config.login.form` (and `.register.form`) to the project URL to build the form-load request, so the value MUST match the `path` property of the corresponding form inside `template.json` byte-for-byte. Default Form.io projects create the login form at `user/login` and the register form at `user/register` (the user-resource slug + a nested path), and the planner writes those values into `template.json.forms[*].path` — copy them from there. Do NOT substitute the form's `name` / `machineName` (e.g. `userLogin`, `userRegister`) — those are unrelated identifiers and will 404 at runtime.
+Same rule as `FormioResourceConfig.form` in the resources branch: the `form` string inside `FormioAuthConfig` is a **URL path segment**, not a machine name. `@formio/angular/auth` appends `'/' + config.login.form` (and `.register.form`) to the project URL to build the form-load request, so the value MUST match the `path` property of the corresponding form inside `template.json` byte-for-byte. Default Form.io projects create the login form at `user/login` and the register form at `user/register` (the user-resource slug + a nested path), and the planner writes those values into `template.json.forms[*].path` — copy them from there. Do NOT substitute the form's `name` / `machineName` (e.g. `userLogin`, `userRegister`) — those are unrelated identifiers and will 404 at runtime.
 
 ## No-artifact-pair fallback
 
@@ -75,7 +75,7 @@ If there is no `template.md` / `template.json` pair available, pause at the star
 
 **The shell layout wrapper is NOT skipped on this path.** Only the auth wiring is unknown without the artifact pair; the page-layout requirement is independent of it. Still write `src/app/app.html` (or `src/app/app.component.html`) with the required page-layout wrapper around `<router-outlet>` per "Page layout contract" below — omit only the auth-state conditionals from the nav chrome — because this remains the phase that owns that wrapper and an app that skips it here ships with a bare `<router-outlet>`.
 
-Do not proceed to the Resources phase in a way that assumes authenticated access if AUTH was skipped — surface the skip clearly in the handoff to the Resources sub-skill (`./formio-angular-resources/SKILL.md`, a sub-folder of this skill — NOT a separately-registered top-level skill) so resource modules that require auth flag the gap.
+Do not proceed to the Resources phase in a way that assumes authenticated access if AUTH was skipped — surface the skip clearly in the handoff to the resources branch (`./resources/RESOURCES.md`) so resource modules that require auth flag the gap.
 
 ## `src/app/auth/auth.module.ts` template
 
@@ -155,7 +155,7 @@ Either way the `loadChildren` route is no longer lazy, because the module is alr
 
 The rule, and it is the shape both shipped Form.io applications use: **`AuthModule` appears exactly once in the application, as the `loadChildren` target of the `/auth` route.** Never in an `imports` array.
 
-**Why `FormioAuthRoutes()` matters.** Without it, the `AuthModule` pulls in the auth components but does NOT map any URL to the login/register form — so `router.navigate(['/auth/login'])` from `app.ts` (or `app.component.ts` on legacy naming) resolves to an empty outlet and the user sees a blank page. `FormioAuthRoutes()` returns a pre-built `Routes` array — a single `path: ''` route whose children are `login` → `FormioAuthLoginComponent`, `register` → `FormioAuthRegisterComponent`, `resetpass` → `FormioResetPassComponent`, and an empty path redirecting to `login`. That is why mounting it via `RouterModule.forChild(...)` is required, not optional. **There is no `logout` route in that array.** Logging out is a method call — `FormioAuthService.logout()` — so the nav binds `(click)="auth.logout()"` rather than a `routerLink`. An application that wants a `/auth/logout` URL has to contribute its own component route beside `FormioAuthRoutes()`; the Resources sub-skill's `app-integration.md` shows that variant. Do not link to `/auth/logout` unless you added it. Customization (override login/register components, tweak the redirect target) is handled by passing an options object to the function — see the optional "Customizing the login and register components" section below.
+**Why `FormioAuthRoutes()` matters.** Without it, the `AuthModule` pulls in the auth components but does NOT map any URL to the login/register form — so `router.navigate(['/auth/login'])` from `app.ts` (or `app.component.ts` on legacy naming) resolves to an empty outlet and the user sees a blank page. `FormioAuthRoutes()` returns a pre-built `Routes` array — a single `path: ''` route whose children are `login` → `FormioAuthLoginComponent`, `register` → `FormioAuthRegisterComponent`, `resetpass` → `FormioResetPassComponent`, and an empty path redirecting to `login`. That is why mounting it via `RouterModule.forChild(...)` is required, not optional. **There is no `logout` route in that array.** Logging out is a method call — `FormioAuthService.logout()` — so the nav binds `(click)="auth.logout()"` rather than a `routerLink`. An application that wants a `/auth/logout` URL has to contribute its own component route beside `FormioAuthRoutes()`; the resources branch's `app-integration.md` shows that variant. Do not link to `/auth/logout` unless you added it. Customization (override login/register components, tweak the redirect target) is handled by passing an options object to the function — see the optional "Customizing the login and register components" section below.
 
 **Worked example** — default user resource with planner-emitted `template.json.forms` containing `{ name: 'userLogin', path: 'user/login' }` and `{ name: 'userRegister', path: 'user/register' }`:
 
@@ -177,7 +177,7 @@ Notes on why this shape:
 - **Keep the `satisfies FormioAuthConfig` annotation.** `useValue` is typed `any`, so without it a misspelled key (`logn`) or a wrong-typed value compiles cleanly and fails at runtime as a 404 on sign-in. Note the limit: two valid paths in each other's slots are both `string`, so `satisfies` accepts them. It closes the typo class; the path-vs-name rules above remain the only defence against a well-formed wrong value. `satisfies` restores the check without turning the literal into a separate exported const.
 - `login.form` and `register.form` are **URL path segments**, not machine names. The auth module issues requests against `appUrl + '/' + login.form` (and similarly for register), so the value MUST equal the `path` property of the corresponding form inside `template.json`. On a default user-resource setup the planner records `user/login` and `user/register`; on custom setups (e.g., `User resource: member`) the paths follow the custom resource slug. Never substitute the form's `name` / `machineName` (e.g. `userLogin`) — that produces a 404 on sign-in.
 - `FormioAuthService` is a service the rest of the application consumes to read the current user, log out, and gate routes. It must be registered as a provider within the base `app` module.
-- The role list from `template.json.roles` does not appear in this file directly — roles are enforced at the API level and by route guards in individual resource modules. The Resources sub-skill (nested at `./formio-angular-resources/SKILL.md` under this skill — load the file, do NOT invoke a top-level skill) consumes the role list when it wires per-resource guards.
+- The role list from `template.json.roles` does not appear in this file directly — roles are enforced at the API level and by route guards in individual resource modules. The resources branch (`./resources/RESOURCES.md`) consumes the role list when it wires per-resource guards.
 
 ## `src/app/app-module.ts` edits
 
@@ -320,7 +320,7 @@ Notes:
 - `appName` exists because the shell template below interpolates it as the navbar brand. `ng new` enables `strictTemplates`, so every property the shell reads must be declared on this class or the build fails with `NG9: Property '<name>' does not exist on type 'App'`. Seed it with the application name from the Resource Map (or the workspace's project name) — do not leave the placeholder in the emitted file.
 - `standalone: false` matches the `angular-demo` convention. If the workspace was scaffolded standalone, flip this with whatever setting CONFIG / BOOTSTRAP already applied to match the rest of the generated code — consistency with the other modules is what matters.
 - `onLogin` fires on interactive logins only. If you want a returning user with a cached JWT to also be redirected on app boot, subscribe to `onUser` instead (or in addition) — `onUser` fires whenever the user object is resolved from the server, covering both paths.
-- The target route on login is `'/'` — the app shell. If the user has a specific home/dashboard route (e.g. `/home`, `/dashboard`), use that instead. Do NOT derive it from the user's role here; role-based landing pages are a later concern handled by route guards + per-role redirects inside the Resources sub-skill.
+- The target route on login is `'/'` — the app shell. If the user has a specific home/dashboard route (e.g. `/home`, `/dashboard`), use that instead. Do NOT derive it from the user's role here; role-based landing pages are a later concern handled by route guards + per-role redirects inside the resources branch.
 - The target route on logout is `'/auth/login'` — the `@formio/angular/auth` `AuthModule` mounts its login form under the `auth` path via the `AppRoutingModule` edit above, so this matches what the form flow expects.
 - Inject `FormioAuthService` as `public` so the template can read `auth.authenticated` / `auth.user` for conditional rendering (nav chrome, "logged in as …" labels) without an extra getter.
 - Need to gate something on "auth has finished booting"? `await this.auth.ready` in an async method, or use `.then(...)` on the Promise — it resolves exactly once, after the JWT-restore attempt completes. Wire it into an `APP_INITIALIZER` factory if you need the whole app to wait.
@@ -335,7 +335,7 @@ Before overwriting an existing root component:
 
 ## `src/app/app.html` (or `src/app/app.component.html` on legacy naming) — shell layout (REQUIRED) + auth-aware nav chrome (recommended)
 
-Two different things live in this file, with two different obligation levels. The **shell layout wrapper** around `<router-outlet>` is REQUIRED — without it every routed page in the app renders flush against the viewport edges (see "Page layout contract" immediately below). This is the phase that owns the wrapper: the Resources sub-skill's two repair paths (its `app-integration.md` §10 existing-workspace read and its Phase B closing check) are backstops for a workspace this phase never touched, not a substitute for writing it here. The **auth-aware nav chrome** is recommended — strongly advised, but an app without it still lays out correctly.
+Two different things live in this file, with two different obligation levels. The **shell layout wrapper** around `<router-outlet>` is REQUIRED — without it every routed page in the app renders flush against the viewport edges (see "Page layout contract" immediately below). This is the phase that owns the wrapper: the resources branch's two repair paths (its `app-integration.md` §10 existing-workspace read and its Phase B closing check) are backstops for a workspace this phase never touched, not a substitute for writing it here. The **auth-aware nav chrome** is recommended — strongly advised, but an app without it still lays out correctly.
 
 ### Page layout contract
 
@@ -351,7 +351,7 @@ The shell's `<router-outlet>` wrapper is the only layout boundary that applies t
 
 The shell wraps `<router-outlet>` in a single page-layout element that supplies the app's horizontal gutters, max content width, and top spacing. The wrapper element and its position are fixed; its classes are not — express them in the design language this workspace actually carries.
 
-**Which design language, at this point in the flow.** Read it off the workspace rather than asking: whatever BOOTSTRAP Step 5 wired into `angular.json`'s `styles` array (Bootstrap 5 by default), as recorded in the Step 7d `FRONTEND_DESIGN_BRIEF`. The Resources sub-skill asks its own design-language question later (its `references/interview-guide.md` round 1, direct invocation only), and that answer can differ from what is installed. When it does, the sub-skill re-expresses this wrapper and the navbar container in the newly-selected language as part of switching the stylesheet — a shell left in the old language's classes after its stylesheet is swapped out has no gutters at all, which is the failure this contract exists to prevent. Do not pre-empt that question here, and do not leave the wrapper unwritten waiting for it.
+**Which design language, at this point in the flow.** Read it off the workspace rather than asking: whatever BOOTSTRAP Step 5 wired into `angular.json`'s `styles` array (Bootstrap 5 by default), as recorded in the Step 7d `FRONTEND_DESIGN_BRIEF`. The resources branch asks its own design-language question later (its `references/interview-guide.md` round 1, direct invocation only), and that answer can differ from what is installed. When it does, the resources branch re-expresses this wrapper and the navbar container in the newly-selected language as part of switching the stylesheet — a shell left in the old language's classes after its stylesheet is swapped out has no gutters at all, which is the failure this contract exists to prevent. Do not pre-empt that question here, and do not leave the wrapper unwritten waiting for it.
 
 ```html
 <!-- nav chrome above (see "Auth-aware nav chrome" below) -->
@@ -380,7 +380,7 @@ Give the navbar the same inner container and gutters as the content wrapper — 
 <nav class="navbar navbar-expand navbar-light bg-light">
   <div class="container-xxl px-3 px-md-4">
     <a class="navbar-brand" routerLink="/">{{ appName }}</a>
-    <!-- Resource links land here — the Resources sub-skill adds one <li> per browsable resource. -->
+    <!-- Resource links land here — the resources branch adds one <li> per browsable resource. -->
     <ul class="navbar-nav me-auto"></ul>
     <ul class="navbar-nav">
       @if (auth.authenticated) {
@@ -411,7 +411,7 @@ Notes:
 - `{{ appName }}` reads the `appName` property declared on the root component above. Under `strictTemplates` (the `ng new` default) any property this template interpolates that the class does not declare is a build error, not an empty string — so if you rename the brand binding, add the matching property in the same edit.
 - The `<main>` wrapper is the page-layout element the contract above requires, shown here in its Bootstrap 5 realization because that is the default stack. Swap the classes — never the element or its position — for a different design language.
 - The navbar's inner `container-xxl px-3 px-md-4` is the SAME container and padding as the `<main>` wrapper, which is what makes the brand line up with the content below it. Padding the `<nav>` element itself instead does not: `container-xxl` caps the content at its max width and centers it, so above that width (1400px viewport and up for `container-xxl`) a full-bleed navbar's brand sits far to the left of the content it is supposed to align with. Bootstrap's `.navbar > .container-*` is already `display: flex` with `justify-content: space-between`, so `me-auto` / `ms-auto` still behave as usual.
-- The empty left-hand `<ul class="navbar-nav me-auto">` is the insertion point the Resources sub-skill fills with one `<li>` per browsable resource; keep it even when it starts out empty.
+- The empty left-hand `<ul class="navbar-nav me-auto">` is the insertion point the resources branch fills with one `<li>` per browsable resource; keep it even when it starts out empty.
 - The template talks to `auth` directly because the component injected it as `public` above — no extra bindings, no extra getters.
 - `(click)="auth.logout()"` does NOT need to navigate; `FormioAuthService.logout()` clears the JWT and emits `onLogout`, which the `ngOnInit` subscription above catches and routes to `/auth/login`.
 - `routerLinkActive="active"` is Bootstrap-friendly because Bootstrap 5's `.nav-link.active` styling is already in the stylesheet BOOTSTRAP installed.
@@ -482,8 +482,8 @@ export const authGuard: CanActivateFn = async () => {
 Notes:
 
 - **`await auth.ready` is load-bearing.** Without it, a returning user with a valid cached JWT gets bounced to `/auth/login` on a cold deep-link, because the guard runs before the token-restore promise resolves. `auth.ready` resolves exactly once, after the JWT-restore attempt — gating on it makes the guard correct for both fresh and returning sessions. It is the same promise documented in the event-surface section above.
-- This is a **functional** guard (`CanActivateFn` + `inject`), the current Angular idiom — not the legacy class-based `CanActivate` interface. It is mounted by adding `canActivate: [authGuard]` to a route (see the routing edits below and the Resources sub-skill's `app-integration.md`).
-- The guard enforces **authentication only** (is there a logged-in user at all). It does NOT enforce **authorization** (which role / which group) — that stays server-side and is allowed to 403. See the Resources sub-skill for the authentication-vs-authorization split and which routes get the guard.
+- This is a **functional** guard (`CanActivateFn` + `inject`), the current Angular idiom — not the legacy class-based `CanActivate` interface. It is mounted by adding `canActivate: [authGuard]` to a route (see the routing edits below and the resources branch's `app-integration.md`).
+- The guard enforces **authentication only** (is there a logged-in user at all). It does NOT enforce **authorization** (which role / which group) — that stays server-side and is allowed to 403. See the resources branch for the authentication-vs-authorization split and which routes get the guard.
 - Redirect target is `/auth/login` — the same path the logout subscription uses, mounted by the `/auth` lazy route below.
 
 ### Wiring the guard onto routes
@@ -506,7 +506,7 @@ const routes: Routes = [
 ];
 ```
 
-Per-resource routing inside each feature module is owned by the Resources sub-skill (`./formio-angular-resources/SKILL.md`) — it applies the same `canActivate: [authGuard]` rule there. This file only establishes the guard file and the app-shell wiring.
+Per-resource routing inside each feature module is owned by the resources branch (`./resources/RESOURCES.md`) — it applies the same `canActivate: [authGuard]` rule there. This file only establishes the guard file and the app-shell wiring.
 
 ## The approval gate — preview then approve
 
@@ -549,15 +549,15 @@ Files to edit
       around <router-outlet>, expressed in the selected design language
     + auth-aware nav chrome using the framework's conditional rendering and auth.logout()
 
-Proceed with these writes? (Resources is next — load the nested sub-skill file `./formio-angular-resources/SKILL.md` under this skill.)
+Proceed with these writes? (Resources is next — load the resources branch, `./resources/RESOURCES.md`.)
 ```
 
-Wait for explicit approval. If the user declines, stop — do not write partial state, do not delegate to the sub-skill. The parent skill's `## When to reset to an earlier phase` rule applies if the user wants to re-run SETUP or CONFIG with corrections.
+Wait for explicit approval. If the user declines, stop — do not write partial state, do not delegate to the resources branch. The parent skill's `## When to reset to an earlier phase` rule applies if the user wants to re-run SETUP or CONFIG with corrections.
 
 ## After approval
 
 Write `auth.module.ts` and edit `app-module.ts`. Then tell the user what was written and what the next phase is:
 
-> Wrote `src/app/auth/auth.module.ts` (with `FormioAuthRoutes()` mounted via `RouterModule.forChild`) and `src/app/auth/auth.guard.ts` (the `authGuard` `CanActivateFn`), updated `src/app/app-module.ts`, added the `/auth` lazy-load route plus `canActivate: [authGuard]` on the authenticated app-shell routes in `src/app/app-routing-module.ts`, wired `src/app/app.ts` (or `src/app/app.component.ts`) to subscribe to `FormioAuthService.onLogin` / `onRegister` / `onLogout` (redirect to `/` on login/register, to `/auth/login` on logout), and updated `src/app/app.html` (or `src/app/app.component.html`) with the required page-layout wrapper around `<router-outlet>` plus auth-aware nav chrome. Loading `./formio-angular-resources/SKILL.md` (the nested Resources sub-skill of this skill) for per-resource NgModule scaffolding.
+> Wrote `src/app/auth/auth.module.ts` (with `FormioAuthRoutes()` mounted via `RouterModule.forChild`) and `src/app/auth/auth.guard.ts` (the `authGuard` `CanActivateFn`), updated `src/app/app-module.ts`, added the `/auth` lazy-load route plus `canActivate: [authGuard]` on the authenticated app-shell routes in `src/app/app-routing-module.ts`, wired `src/app/app.ts` (or `src/app/app.component.ts`) to subscribe to `FormioAuthService.onLogin` / `onRegister` / `onLogout` (redirect to `/` on login/register, to `/auth/login` on logout), and updated `src/app/app.html` (or `src/app/app.component.html`) with the required page-layout wrapper around `<router-outlet>` plus auth-aware nav chrome. Loading `./resources/RESOURCES.md` (the resources branch) for per-resource NgModule scaffolding.
 
-Hand off to the sub-skill with the context described in the parent `SKILL.md`'s "Handoff contract with the Resources sub-skill (`./formio-angular-resources/SKILL.md`)" section. The sub-skill is a sub-folder of this skill — load that file directly, do NOT attempt to invoke a top-level skill named `formio-angular-resources`.
+Hand off to the resources branch with the context described in the parent `SKILL.md`'s "Handoff contract with the Resources branch (`./resources/RESOURCES.md`)" section.

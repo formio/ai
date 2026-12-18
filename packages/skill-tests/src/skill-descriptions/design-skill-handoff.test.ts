@@ -51,7 +51,7 @@ describe('the frontend-design handoff contract', () => {
   it.each([
     FRAMEWORK_MD,
     'plugins/formio-ai/skills/formio-application/SKILL.md',
-    'plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md',
+    'plugins/formio-ai/skills/formio-angular/resources/RESOURCES.md',
   ])('%s enumerates both values', (path) => {
     const { body } = skillDocument(path);
 

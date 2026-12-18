@@ -18,7 +18,13 @@
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CORE_SKILLS_ROOT, allSkillDocuments, isUngated, repoRoot } from './helpers.js';
+import {
+  CORE_SKILLS_ROOT,
+  allSkillDocuments,
+  entryDocuments,
+  isUngated,
+  repoRoot,
+} from './helpers.js';
 import { CORE_CHECK_PARAGRAPH } from '../extensions/core-check.js';
 
 const skillsRoot = join(repoRoot, CORE_SKILLS_ROOT);
@@ -107,9 +113,11 @@ describe('no skill but the setup skill carries a Form.io install command', () =>
 // covers that state once, in its core-check paragraph.
 describe('the replacement still tells the user what to do', () => {
   const gatedSkillMd = () =>
-    allMarkdown().filter((path) => path.endsWith('SKILL.md') && !isUngated(path));
+    entryDocuments()
+      .map((path) => join(repoRoot, path))
+      .filter((path) => !isUngated(path));
 
-  it('covers the sixteen gated skills', () => {
+  it('covers the sixteen gated documents — twelve skills and four branch documents', () => {
     expect(gatedSkillMd()).toHaveLength(16);
   });
 

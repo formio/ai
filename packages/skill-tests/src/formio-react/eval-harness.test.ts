@@ -16,9 +16,7 @@ describe('formio-react-resources eval harness', () => {
       expect(existsSync(join(harness, file)), `${file} must exist`).toBe(true);
     }
     expect(
-      existsSync(
-        join(repoRoot, 'plugins/formio-ai/skills/formio-react/formio-react-resources/evals')
-      )
+      existsSync(join(repoRoot, 'plugins/formio-ai/skills/formio-react/resources/evals'))
     ).toBe(false);
   });
 

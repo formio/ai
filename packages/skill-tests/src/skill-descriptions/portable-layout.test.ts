@@ -105,8 +105,6 @@ describe('the marketplace-declared path exposes the whole library', () => {
   });
 
   it('resolves the nested Angular sub-skill from that path', () => {
-    expect(
-      existsSync(join(pluginDir, 'skills/formio-angular/formio-angular-resources/SKILL.md'))
-    ).toBe(true);
+    expect(existsSync(join(pluginDir, 'skills/formio-angular/resources/RESOURCES.md'))).toBe(true);
   });
 });

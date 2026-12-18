@@ -21,7 +21,7 @@
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allSkillDocuments, allSkills, isUngated, repoRoot } from './helpers.js';
+import { allSkillDocuments, entryDocuments, isUngated, repoRoot } from './helpers.js';
 
 const skillsRoot = join(repoRoot, 'plugins/formio-ai/skills');
 
@@ -33,8 +33,8 @@ function allMarkdown(): string[] {
 // when no tools exist, and it is the one skill allowed to give install and
 // reload instructions. formio-extensions calls no tool (UNGATED_SKILLS).
 function gatedSkillMd(): string[] {
-  return allSkills()
-    .map((skill) => join(repoRoot, skill.path))
+  return entryDocuments()
+    .map((path) => join(repoRoot, path))
     .filter((path) => !isUngated(path));
 }
 
@@ -47,7 +47,7 @@ function offenders(paths: string[], predicate: (text: string) => boolean): strin
 }
 
 describe('the preflight blocks the tool call, not the turn', () => {
-  it('covers the sixteen gated skills', () => {
+  it('covers the sixteen gated documents — twelve skills and four branch documents', () => {
     expect(gatedSkillMd()).toHaveLength(16);
   });
 

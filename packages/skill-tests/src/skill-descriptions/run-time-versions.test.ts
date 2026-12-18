@@ -39,7 +39,7 @@ describe('formio-react reads versions at run time', () => {
   });
 
   it('environments.md picks the plugin-react major from its Vite peer', () => {
-    const text = read('formio-react/formio-react-form/references/environments.md');
+    const text = read('formio-react/embed/references/environments.md');
     expect(text).toMatch(/npm view @vitejs\/plugin-react[^\n]*peerDependencies/);
     expect(text).not.toMatch(/@vitejs\/plugin-react@\^\d/);
     expect(text).not.toMatch(/add -D @vitejs\/plugin-react\s*$/m);
@@ -49,7 +49,7 @@ describe('formio-react reads versions at run time', () => {
 describe('formio-angular reads versions at run time', () => {
   const angular = join(skills, 'formio-angular');
 
-  it.each(['formio-angular/BOOTSTRAP.md', 'formio-angular/formio-angular-form/SKILL.md'])(
+  it.each(['formio-angular/BOOTSTRAP.md', 'formio-angular/embed/EMBED.md'])(
     '%s reads the zone.js peer instead of stating a range',
     (path) => {
       const text = read(path);

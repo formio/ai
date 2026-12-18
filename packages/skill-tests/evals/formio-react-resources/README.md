@@ -1,4 +1,4 @@
-# `formio-react-resources` eval harness
+# `formio-react-resources` eval harness (the resources branch of `formio-react`)
 
 Measures whether a change to the skill improved or regressed what it generates. Same loop as the other harnesses; the add-ons for this one are in "React specifics" below.
 
@@ -23,7 +23,7 @@ iteration-N/
 ## The loop
 
 1. **Seed.** `mkdir -p` each `eval-<id>-<name>/{with_skill,without_skill}/outputs`. For eval 3 only, copy `fixtures/existing-workspace-seed/` to each arm's `outputs/workspace/`. The other four start from an empty workspace directory.
-2. **Run.** Spawn one subagent per eval and arm with that eval's `prompt` — the with-skill arm reads `plugins/formio-ai/skills/formio-react/formio-react-resources/SKILL.md` first, the baseline arm is told not to consult `.claude/skills/`. Each writes into its arm's `outputs/`:
+2. **Run.** Spawn one subagent per eval and arm with that eval's `prompt` — the with-skill arm reads `plugins/formio-ai/skills/formio-react/resources/RESOURCES.md` first, the baseline arm is told not to consult `.claude/skills/`. Each writes into its arm's `outputs/`:
    - `phase-a-plan.md` — the plan emitted before approval
    - `workspace/` — the generated files
    - `inspection-report.md` — eval 3 only, the pre-modification inspection

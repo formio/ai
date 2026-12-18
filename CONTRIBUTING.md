@@ -78,14 +78,14 @@ Skills live at `plugins/formio-ai/skills/<skill>/SKILL.md` (frontmatter `descrip
 
 `FRAMEWORK.md` ships to every installation, so the steps for adding a framework live here rather than there. For a new framework skill (here, Vue):
 
-1. Author the skill at `plugins/formio-ai/skills/formio-vue/` — its `SKILL.md`, sub-skills, and sibling documents — independent of the registry.
+1. Author the skill at `plugins/formio-ai/skills/formio-vue/` — its `SKILL.md`, branch documents, and sibling documents — independent of the registry.
 2. In the same change, add one row to the registry in `plugins/formio-ai/skills/formio-application/FRAMEWORK.md`, with all five cells. The `Default` cell is `no`: exactly one row carries `Default: yes`, and changing which one is a separate decision from adding a framework. Write the detection signal to test only for the new framework's own presence.
 
    ```
-   | Vue | formio-vue | formio-vue-resources — nested at formio-vue/formio-vue-resources/SKILL.md | `vue` listed in `package.json` dependencies | no |
+   | Vue | `formio-vue` | `formio-vue`'s resources branch — `formio-vue/resources/RESOURCES.md` | `vue` listed in `package.json` dependencies | no |
    ```
 
-3. Check that the new Entry skill and Extend sub-skill accept the payloads in `FRAMEWORK.md` → "Handoff context reference" — no URLs; each resolves the project with `project_get` for `workspacePath`. If they don't, change the new framework skill; the orchestrator does not adapt.
+3. Check that the new Entry skill and Extend branch accept the payloads in `FRAMEWORK.md` → "Handoff context reference" — no URLs; each resolves the project with `project_get` for `workspacePath`. If they don't, change the new framework skill; the orchestrator does not adapt.
 4. Run `pnpm test` — `packages/skill-tests/src/formio-react/framework-registry.test.ts` covers the registry, and the routing eval in `packages/skill-tests/evals/skill-routing/` measures whether the new description routes as intended.
 
 Adding a framework is a row: no edit to the orchestrator's `SKILL.md`, `INTENT.md`, or `IMPORT.md`, and no new routing logic.

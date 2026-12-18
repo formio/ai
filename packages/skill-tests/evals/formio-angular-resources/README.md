@@ -1,4 +1,4 @@
-# Iterating on `formio-angular-resources` (sub-skill of `formio-angular`)
+# Iterating on `formio-angular-resources` (the resources branch of `formio-angular`)
 
 This directory holds everything a teammate needs to run evals against the skill and measure whether a change improved or regressed it. Iteration outputs are deliberately _not_ committed — they live under `<repo-root>/.eval-artifacts/formio-angular-resources/` (gitignored), so your runs don't conflict with anyone else's.
 
@@ -12,7 +12,7 @@ This directory holds everything a teammate needs to run evals against the skill 
 
 ## The iteration loop
 
-Conceptually: edit SKILL.md → rerun evals → grade → compare → decide. The `skill-creator` skill orchestrates this for you if you prefer (the agent handles spawning subagents, timing, grading, and viewer launch). The rest of this README documents the manual flow for reference.
+Conceptually: edit RESOURCES.md → rerun evals → grade → compare → decide. The `skill-creator` skill orchestrates this for you if you prefer (the agent handles spawning subagents, timing, grading, and viewer launch). The rest of this README documents the manual flow for reference.
 
 Set `N` to your iteration number (1 for the first run, 2 after your first edit, etc.):
 
@@ -28,7 +28,7 @@ mkdir -p $OUT/eval-0-task-manager-simple/{with_skill,without_skill}/outputs
 mkdir -p $OUT/eval-1-user-team-bidirectional/{with_skill,without_skill}/outputs
 mkdir -p $OUT/eval-2-complex-crm-transitive/{with_skill,without_skill}/outputs
 
-# Every eval extends an existing Angular workspace: the sub-skill never creates
+# Every eval extends an existing Angular workspace: the branch never creates
 # one (formio-angular's BOOTSTRAP does), so seed each run with the fixture.
 for eval in eval-0-task-manager-simple eval-1-user-team-bidirectional eval-2-complex-crm-transitive; do
   for run in with_skill without_skill; do
@@ -45,7 +45,7 @@ done
 
 From a client that can spawn subagents — these benchmarks were run under Claude Code, and this is what `skill-creator` does on your behalf:
 
-- **With-skill run** for each of the three evals: spawn a `general-purpose` subagent, tell it to read `plugins/formio-ai/skills/formio-angular/formio-angular-resources/SKILL.md`, hand it the eval prompt from `evals.json`, instruct it to write output files under `$OUT/eval-N-<name>/with_skill/outputs/workspace/` and the Phase A plan as `outputs/phase-a-plan.md`. Override any `/tmp/*` paths in the prompt — they're literal in `evals.json` so humans can read them, but your run re-targets them to the iteration directory.
+- **With-skill run** for each of the three evals: spawn a `general-purpose` subagent, tell it to read `plugins/formio-ai/skills/formio-angular/resources/RESOURCES.md`, hand it the eval prompt from `evals.json`, instruct it to write output files under `$OUT/eval-N-<name>/with_skill/outputs/workspace/` and the Phase A plan as `outputs/phase-a-plan.md`. Override any `/tmp/*` paths in the prompt — they're literal in `evals.json` so humans can read them, but your run re-targets them to the iteration directory.
 - **Baseline run** for each eval: same prompt but tell the subagent **not** to consult `.claude/skills/`. Targets `without_skill/outputs/workspace/`.
 
 All six run in parallel. Each completion notification carries `total_tokens` and `duration_ms`; save those to `$OUT/<eval>/<config>/timing.json` as the runs finish:
@@ -102,11 +102,11 @@ pkill -f generate_review.py
 
 ### 6. Read feedback and iterate
 
-The viewer's "Submit All Reviews" button writes `feedback.json` to the iteration directory. Read it, incorporate the feedback into `SKILL.md` / `references/*.md`, bump `N`, repeat. Stop when the feedback is empty or you're no longer making progress.
+The viewer's "Submit All Reviews" button writes `feedback.json` to the iteration directory. Read it, incorporate the feedback into `RESOURCES.md` / `references/*.md`, bump `N`, repeat. Stop when the feedback is empty or you're no longer making progress.
 
 ## Tips
 
-- **Don't duplicate baselines.** If you're only changing `SKILL.md`, the baseline (without_skill) results don't change — carry them forward with `cp -R` from the previous iteration to save ~5 minutes and ~20k tokens per run.
+- **Don't duplicate baselines.** If you're only changing `RESOURCES.md`, the baseline (without_skill) results don't change — carry them forward with `cp -R` from the previous iteration to save ~5 minutes and ~20k tokens per run.
 - **Grade iteration-1 with iteration-2's assertions** (or vice versa) to surface regressions. `grade.py` reads assertions from code, not from `eval_metadata.json`, so the same grader runs against any iteration.
 - **Add assertions incrementally.** When you discover a new failure mode (e.g., "the agent keeps using the default form render"), encode it as an assertion in `grade.py`. Subsequent iterations will catch it automatically.
 - **The eval prompts reference `/tmp/*` paths.** Those are literal in `evals.json` so a human reader can understand the intent. Your spawner prompt overrides them to the iteration directory. Don't edit `evals.json` for path reasons alone — edit it when you're actually changing what the skill should do.
