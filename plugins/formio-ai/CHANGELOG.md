@@ -1,5 +1,12 @@
 # @formio/ai
 
+## 1.2.1
+
+### Patch Changes
+
+- 902f132: The server's source moved within the `formio/ai` repository from `packages/mcp-server/` to `packages/mcp/`, named for the `@formio/mcp` package. The package name, its commands, the Docker image and the MCP Registry entry are unchanged; `@formio/mcp`'s `repository.directory` and the MCP Registry `subfolder` now name `packages/mcp`, and the plugin's bundled server carries the new path in its generated version header.
+- 6d53176: The source moved within the `formio/ai` repository: the core plugin is now at `plugins/formio-ai/` and the UAG extension at `plugins/formio-ai-uag/`, side by side, with a Cursor marketplace (`.cursor-plugin/marketplace.json`) beside the Claude Code one. Package names, plugin names, skills and the MCP server are unchanged. Links into the old `plugin/` and `extensions/uag/` paths on GitHub no longer resolve; `@formio/ai-uag`'s `homepage` and `repository.directory` point at `plugins/formio-ai-uag/`.
+
 ## 1.2.0
 
 ### Minor Changes

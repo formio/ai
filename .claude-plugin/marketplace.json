@@ -16,7 +16,7 @@
       "source": {
         "source": "npm",
         "package": "@formio/ai-uag",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "dependencies": ["formio-ai"]
     }
