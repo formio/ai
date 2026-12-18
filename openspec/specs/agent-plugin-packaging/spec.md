@@ -2,7 +2,9 @@
 
 ## Purpose
 Defines how the plugin directory is packaged for any coding agent: an Agent Plugins 1.0.0 manifest, a spec-conformant `mcp.json` server declaration, a Cursor manifest that prompts for nothing at install time, and one directory that serves every client.
+
 ## Requirements
+
 ### Requirement: The plugin directory carries an Agent Plugins 1.0.0 manifest
 
 `plugins/formio-ai/plugin.json` SHALL be a conformant Agent Plugins 1.0.0 manifest declaring `$schema` exactly `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`, `name` of `formio-ai`, and the optional metadata fields `version`, `description`, `author`, `homepage`, `repository`, `license`, and `keywords`. The `version` SHALL equal the `@formio/ai` package version at build time. No top-level field outside the specification's set SHALL be present except `extensions`.
@@ -90,7 +92,7 @@ Nothing is required at install time, and an install that configures nothing is a
 
 ### Requirement: One plugin directory serves every client
 
-The plugin directory SHALL carry all three manifests side by side — `plugin.json` (Agent Plugins), `.cursor-plugin/plugin.json` (Cursor), and `.claude-plugin/plugin.json` (Claude Code) — over a single `skills/` directory and a single `mcp.json`. Skills SHALL NOT be duplicated per client. Each client detects its own manifest by location, so the presence of the others SHALL be inert.
+Each plugin directory under `plugins/` SHALL carry all three manifests side by side — `plugin.json` (Agent Plugins), `.cursor-plugin/plugin.json` (Cursor), and `.claude-plugin/plugin.json` (Claude Code) — over a single `skills/` directory, and the core plugin `plugins/formio-ai/` over a single `mcp.json`. Skills SHALL NOT be duplicated per client. Each client detects its own manifest by location, so the presence of the others SHALL be inert. Marketplace indexes SHALL live at the repository root, one per client, and SHALL NOT be placed inside a plugin directory.
 
 #### Scenario: All three manifests present in source and build output
 
@@ -101,8 +103,13 @@ The plugin directory SHALL carry all three manifests side by side — `plugin.js
 
 #### Scenario: Manifests agree on identity
 
-- **WHEN** the three manifests are parsed
+- **WHEN** the three manifests of any plugin directory are parsed
 - **THEN** each declares the same `name` and the same `version`
+
+#### Scenario: No marketplace index inside a plugin
+
+- **WHEN** every file under `plugins/` is listed
+- **THEN** none is named `marketplace.json`
 
 ### Requirement: A local plugin build launches the vendored server
 
@@ -119,4 +126,3 @@ The plugin directory SHALL carry all three manifests side by side — `plugin.js
 
 - **WHEN** the local plugin's server is started and lists its tools
 - **THEN** it lists every tool the source registers
-
