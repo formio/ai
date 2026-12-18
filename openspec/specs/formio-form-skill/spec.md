@@ -419,11 +419,11 @@ The combined renderer-options example in `references/options.md` SHALL NOT set `
 - **WHEN** every `@formio/js@<n>` CDN URL in `references/setup.md` is collected
 - **THEN** each carries the same pinned version or the `<version>` slot
 
-### Requirement: formio-form hands agent work to formio-uag
+### Requirement: formio-form hands agent work to the extension catalog
 
-`formio-form`'s `SKILL.md` SHALL carry a section that keeps rendering for a person in `formio-form` and hands a form that fills itself in, a chat, or use by an AI agent to `formio-uag`.
+`formio-form`'s `SKILL.md` SHALL carry a section that keeps rendering for a person in `formio-form` and hands a form that fills itself in, a chat, or use by an AI agent to `formio-extensions`. Its description's `Not for:` clause SHALL name `formio-extensions` for agent-filled forms and chats, and the skill SHALL NOT name `formio-uag`.
 
 #### Scenario: Prefill from a description
 
 - **WHEN** an embed request asks for the form to fill itself in from what the person describes
-- **THEN** the agent hands that part to `formio-uag`
+- **THEN** the agent hands that part to `formio-extensions`

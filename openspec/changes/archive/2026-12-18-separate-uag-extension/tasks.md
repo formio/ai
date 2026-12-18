@@ -242,8 +242,8 @@ Merging PR #120 drops `formio-uag` from core on `main` at once: the `formio` mar
 - [x] 13.3 On npmjs.com, configure a trusted publisher for `@formio/ai-uag` (repository `formio/ai`, workflow `release.yml`, no environment), matching `@formio/ai`'s, so the Version Packages release can publish 1.0.0 through OIDC
 - [x] 13.4 Run the sync by hand (`EXTENSION_SYNC_TOKEN=… pnpm sync:extension uag` on the PR branch) and merge the pull request it opens on `formio/uag`
 - [x] 13.5 Complete 7.11 against the published 0.0.0 and the merged `formio/uag`
-- [ ] 13.6 Merge PR #120, then the Version Packages pull request; confirm the release publishes `@formio/ai` 1.2.0 and `@formio/ai-uag` 1.0.0 and that `extension-sync` opens the 1.0.0 pull request on `formio/uag`; merge it
+- [x] 13.6 Merge PR #120, then the Version Packages pull request; confirm the release publishes `@formio/ai` 1.2.0 and `@formio/ai-uag` 1.0.0 and that `extension-sync` opens the 1.0.0 pull request on `formio/uag`; merge it
 
 ### Refactor
 
-- [ ] 13.7 Review implementation and refactor as needed
+- [x] 13.7 Review implementation and refactor as needed
