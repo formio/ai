@@ -9,7 +9,7 @@ const REPO = path.resolve(__dirname, '../../../..');
 const read = (document: string) => fs.readFileSync(path.join(REPO, document), 'utf8');
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+/);
 
-const SERVER_READMES = ['README.md', 'packages/mcp-server/README.md'];
+const SERVER_READMES = ['README.md', 'packages/mcp/README.md'];
 
 // `project logout` and FORMIO_REQUEST_TIMEOUT are user-facing levers: each server
 // README is an install route a reader follows without the other, so each names both.
@@ -37,7 +37,7 @@ describe('the server READMEs document sign-out and the request timeout', () => {
   );
 
   it('the CLI reference table has a row for project logout', () => {
-    const rows = read('packages/mcp-server/README.md')
+    const rows = read('packages/mcp/README.md')
       .split('\n')
       .filter((line) => line.startsWith('|') && line.includes('project logout'));
 

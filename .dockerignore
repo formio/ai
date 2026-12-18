@@ -1,4 +1,4 @@
-# Build context for packages/mcp-server/Dockerfile, which is the repository root
+# Build context for packages/mcp/Dockerfile, which is the repository root
 # so the image can install from pnpm-lock.yaml. The Dockerfile copies only the
 # workspace manifests, the lockfile and the server package's sources; everything
 # below is excluded so it never enters the context at all.
@@ -23,7 +23,7 @@ examples
 openspec
 plugins
 packages/skill-tests
-packages/mcp-server/docs
+packages/mcp/docs
 **/*.env
 **/.env.*
 **/inspector-config.json

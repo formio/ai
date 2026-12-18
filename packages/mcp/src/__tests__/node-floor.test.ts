@@ -31,7 +31,7 @@ describe('the Node floor', () => {
   it('is the same in every workspace package', () => {
     for (const manifest of [
       'plugins/formio-ai/package.json',
-      'packages/mcp-server/package.json',
+      'packages/mcp/package.json',
       'packages/skill-tests/package.json',
     ]) {
       expect(enginesOf(manifest), manifest).toBe(floor);
@@ -63,10 +63,7 @@ describe('the Node floor', () => {
   });
 
   it('is what @types/node describes, so no API newer than the floor type-checks', () => {
-    for (const manifest of [
-      'packages/mcp-server/package.json',
-      'packages/skill-tests/package.json',
-    ]) {
+    for (const manifest of ['packages/mcp/package.json', 'packages/skill-tests/package.json']) {
       const range = (JSON.parse(read(manifest)) as { devDependencies: Record<string, string> })
         .devDependencies['@types/node'];
       expect(range, manifest).toMatch(new RegExp(`^\\^${floorMajor}\\.`));

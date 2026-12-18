@@ -4,7 +4,7 @@
 // That is the "runtime URL that controls the agent" pattern skill scanners rate
 // Medium risk, and it also means a shipped skill describes a server nobody can
 // name. Every launch therefore carries the exact version —
-// `npx -y @formio/mcp@<version>` — with packages/mcp-server/package.json as the
+// `npx -y @formio/mcp@<version>` — with packages/mcp/package.json as the
 // single source of truth.
 //
 // Run as `pnpm sync:pins`, which `pnpm changeset:version` calls alongside `pnpm sync:versions`, so the
@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
-const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp-server/package.json');
+const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp/package.json');
 const SKILLS_ROOT = path.join(REPO_ROOT, 'plugins/formio-ai/skills');
 
 // Manifests and the documents that travel with a release. plugins/formio-ai/CHANGELOG.md is
@@ -40,10 +40,10 @@ const FIXED_TARGETS = [
   'plugins/formio-ai/plugin.json',
   'server.json',
   // The version the server reports at initialize and in server_status.
-  'packages/mcp-server/src/version.ts',
+  'packages/mcp/src/version.ts',
   'README.md',
   'plugins/formio-ai/README.md',
-  'packages/mcp-server/README.md',
+  'packages/mcp/README.md',
   'llms-install.md',
   'CONTRIBUTING.md',
 ];
@@ -170,7 +170,7 @@ export function assertServerPinsAgree(targets: readonly string[] = pinTargets())
   const stale = findStalePins(targets);
   if (stale.length > 0) {
     throw new Error(
-      `Server pin drift against packages/mcp-server/package.json (${publishedServerVersion()}): ` +
+      `Server pin drift against packages/mcp/package.json (${publishedServerVersion()}): ` +
         `${stale.map((file) => path.relative(REPO_ROOT, file)).join(', ')}\n` +
         'Run `pnpm sync:pins` to write it — the build does not modify committed source.'
     );
@@ -226,7 +226,7 @@ if (process.argv[1] && __filename === path.resolve(process.argv[1])) {
     const stale = findStalePins(targets);
     if (stale.length > 0) {
       console.error(
-        `✗ server pins disagree with packages/mcp-server/package.json (${version}): ` +
+        `✗ server pins disagree with packages/mcp/package.json (${version}): ` +
           `${stale.map((file) => path.relative(REPO_ROOT, file)).join(', ')}\n` +
           '  Run `pnpm sync:pins` to write them.'
       );

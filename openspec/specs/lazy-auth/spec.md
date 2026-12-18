@@ -150,7 +150,7 @@ The stdio entry point SHALL read configuration, create the MCP server, and conne
 
 #### Scenario: Entry point has no auth imports
 
-- **WHEN** inspecting `packages/mcp-server/src/stdio.ts`
+- **WHEN** inspecting `packages/mcp/src/stdio.ts`
 - **THEN** it does not import `ensureAuthenticated`, `startupAuth`, `authenticate`, `validateToken`, or `token-cache`
 - **AND** the transport is connected synchronously after `createServer(config)`
 

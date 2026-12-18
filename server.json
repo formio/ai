@@ -5,7 +5,7 @@
   "repository": {
     "url": "https://github.com/formio/ai",
     "source": "github",
-    "subfolder": "packages/mcp-server"
+    "subfolder": "packages/mcp"
   },
   "version": "1.0.1",
   "websiteUrl": "https://form.io",

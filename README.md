@@ -282,7 +282,7 @@ Using the formio-mcp form_create tool, create a new form called "Contact Us" wit
 
 Ready-to-paste versions of these live in [`examples/mcp/`](./examples/mcp/): [Inspect and Export a Project](./examples/mcp/inspect-and-export.md) and [Create a Form Directly](./examples/mcp/create-form-direct.md).
 
-One caveat: without the skills, the agent authors Form.io JSON (form schemas, action settings, access arrays) from its own general knowledge instead of the conventions the skill library encodes — every operation the tools cover still works, but you give up the guardrails. For other transports (Streamable HTTP for remote clients, SSE for Claude Desktop) and running the server from a clone of this repo, see the [MCP server README](./packages/mcp-server/README.md).
+One caveat: without the skills, the agent authors Form.io JSON (form schemas, action settings, access arrays) from its own general knowledge instead of the conventions the skill library encodes — every operation the tools cover still works, but you give up the guardrails. For other transports (Streamable HTTP for remote clients, SSE for Claude Desktop) and running the server from a clone of this repo, see the [MCP server README](./packages/mcp/README.md).
 
 ## MCP server tools
 
@@ -387,7 +387,7 @@ The probe runs lazily — only when the local auth page is actually served.
 
 ## Contributing
 
-This is a pnpm + Turborepo monorepo: the `@formio/mcp` MCP server (`packages/mcp-server/`), the `@formio/ai` agent plugin (`plugins/formio-ai/`, bundling the server + skill library), and the skill test suite (`packages/skill-tests/`). Setup, conventions, skill-authoring guidelines, and the release flow are in [CONTRIBUTING.md](./CONTRIBUTING.md). How the skills and the MCP server fit together at runtime is in [PROCESS.md](./PROCESS.md). Security reports: [SECURITY.md](./SECURITY.md).
+This is a pnpm + Turborepo monorepo: the `@formio/mcp` MCP server (`packages/mcp/`), the `@formio/ai` agent plugin (`plugins/formio-ai/`, bundling the server + skill library), and the skill test suite (`packages/skill-tests/`). Setup, conventions, skill-authoring guidelines, and the release flow are in [CONTRIBUTING.md](./CONTRIBUTING.md). How the skills and the MCP server fit together at runtime is in [PROCESS.md](./PROCESS.md). Security reports: [SECURITY.md](./SECURITY.md).
 
 ## License
 

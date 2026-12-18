@@ -11,7 +11,7 @@ const ICON = path.join(DIST_MCPB, 'icon.png');
 const BUNDLE = path.join(REPO_ROOT, 'dist/formio-mcp.mcpb');
 // The variant once built for Smithery, which shut down on October 31, 2026.
 const SMITHERY_BUNDLE = path.join(REPO_ROOT, 'dist/formio-mcp.smithery.mcpb');
-const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp-server/package.json');
+const SERVER_PACKAGE_JSON = path.join(REPO_ROOT, 'packages/mcp/package.json');
 
 type Manifest = {
   manifest_version: string;

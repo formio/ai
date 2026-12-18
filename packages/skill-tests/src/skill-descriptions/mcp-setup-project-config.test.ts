@@ -178,24 +178,24 @@ describe('the configuration step never blocks setup', () => {
 // time, which is the "runtime URL that controls the agent" pattern skill
 // scanners rate Medium, and it makes a shipped document describe a server the
 // reader may not be running. `pnpm sync:pins` stamps the pin from
-// packages/mcp-server/package.json, so a release cannot leave one behind —
+// packages/mcp/package.json, so a release cannot leave one behind —
 // `pnpm sync:versions` is a different script and writes the plugin manifests'
 // own `version` field.
 describe('every documented invocation pins the server version', () => {
-  // packages/mcp-server/README.md is the widest-travelling copy of all: it is
+  // packages/mcp/README.md is the widest-travelling copy of all: it is
   // packed into the npm tarball (so it renders on npmjs.com) and copied into the
   // .mcpb desktop bundle.
   const REPO_DOCS = [
     'README.md',
     'plugins/formio-ai/README.md',
-    'packages/mcp-server/README.md',
+    'packages/mcp/README.md',
     'llms-install.md',
     'CONTRIBUTING.md',
   ];
 
   const serverVersion = () =>
     (
-      JSON.parse(readFileSync(join(repoRoot, 'packages/mcp-server/package.json'), 'utf8')) as {
+      JSON.parse(readFileSync(join(repoRoot, 'packages/mcp/package.json'), 'utf8')) as {
         version: string;
       }
     ).version;

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot, section, skillReader, skillsRoot } from './skill-text.js';
 
 const skillDir = join(skillsRoot, 'formio-api');
-const toolsDir = join(repoRoot, 'packages/mcp-server/src/tools');
+const toolsDir = join(repoRoot, 'packages/mcp/src/tools');
 
 const read = skillReader('formio-api');
 const reference = (name: string): string => read(`references/${name}`);

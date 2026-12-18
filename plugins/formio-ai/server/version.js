@@ -1,4 +1,4 @@
-// Written by `pnpm sync:pins` from packages/mcp-server/package.json; do not edit.
+// Written by `pnpm sync:pins` from packages/mcp/package.json; do not edit.
 //
 // The server ships as the npm package, the .mcpb bundle, and a copy inside the
 // plugin, and each sees a different package.json at run time — its own, none, and

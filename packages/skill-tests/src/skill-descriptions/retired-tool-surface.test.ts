@@ -13,8 +13,8 @@ const rulesFor = (body: string) =>
 // The documents that describe the server's tools to a person installing it.
 const READMES = [
   'README.md',
-  'packages/mcp-server/README.md',
-  'packages/mcp-server/DOCKERHUB.md',
+  'packages/mcp/README.md',
+  'packages/mcp/DOCKERHUB.md',
   'plugins/formio-ai/README.md',
   'llms-install.md',
 ];

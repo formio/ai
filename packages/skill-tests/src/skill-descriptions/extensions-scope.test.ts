@@ -63,7 +63,7 @@ describe('library-wide suites cover extensions', () => {
 
   it('the MCP server tool-reference scan reads every skills root', () => {
     const source = readFileSync(
-      join(repoRoot, 'packages/mcp-server/src/__tests__/skill-tool-references.test.ts'),
+      join(repoRoot, 'packages/mcp/src/__tests__/skill-tool-references.test.ts'),
       'utf8'
     );
     expect(source).toMatch(/join\(repoRoot, 'plugins'\)/);

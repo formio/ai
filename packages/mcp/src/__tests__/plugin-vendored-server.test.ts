@@ -22,7 +22,7 @@ importers:
 
   .: {}
 
-  packages/mcp-server:
+  packages/mcp:
     dependencies:
       '@scope/b':
         specifier: ^2.0.0
@@ -96,7 +96,7 @@ function fixture(lock: string = PNPM_LOCK): Fixture {
   };
   write('pnpm-lock.yaml', lock);
   write(
-    'packages/mcp-server/package.json',
+    'packages/mcp/package.json',
     JSON.stringify({
       name: '@formio/mcp',
       version: '9.9.9',
@@ -131,7 +131,7 @@ function fixture(lock: string = PNPM_LOCK): Fixture {
       '--lock',
       path.join(root, 'pnpm-lock.yaml'),
       '--server',
-      path.join(root, 'packages/mcp-server'),
+      path.join(root, 'packages/mcp'),
       '--plugin',
       path.join(root, 'plugins/formio-ai'),
       '--compiled',

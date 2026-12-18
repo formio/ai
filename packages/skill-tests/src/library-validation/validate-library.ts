@@ -4,7 +4,7 @@
 // 24 substitution slots and 24 handoff values kept environment-variable names
 // through a rework whose whole subject was that spelling.
 //
-// Rebuilt here rather than in `packages/mcp-server`: a validator for the skills
+// Rebuilt here rather than in `packages/mcp`: a validator for the skills
 // library belongs to the package that exists to test the skills library, and
 // living in the server package is what let it be deleted as "superfluous" to the
 // server.

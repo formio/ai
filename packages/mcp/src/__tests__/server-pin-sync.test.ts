@@ -1,7 +1,7 @@
 // What counts as a launch of @formio/mcp, and what does not.
 //
 // `pnpm sync:pins` rewrites every launch of the published server to the version
-// in packages/mcp-server/package.json. The risk runs both ways: a launch
+// in packages/mcp/package.json. The risk runs both ways: a launch
 // spelling the script does not recognise ships unpinned — the exact pattern the
 // pin exists to remove — and a pattern that matches too much silently corrupts a
 // document, because the same regex also decides what `--check` and
@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 const SERVER_VERSION = (
-  JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'packages/mcp-server/package.json'), 'utf8')) as {
+  JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'packages/mcp/package.json'), 'utf8')) as {
     version: string;
   }
 ).version;
@@ -216,7 +216,7 @@ describe('the stamped version module', () => {
       encoding: 'utf8',
     });
 
-    expect(result.stdout.split('\n')).toContain('packages/mcp-server/src/version.ts');
+    expect(result.stdout.split('\n')).toContain('packages/mcp/src/version.ts');
   }, 30_000);
 
   it('fails --check naming a module that states another version, and writes nothing', () => {

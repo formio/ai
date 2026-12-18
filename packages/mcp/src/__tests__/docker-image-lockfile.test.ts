@@ -1,6 +1,6 @@
 // The Docker image installs its dependencies from the repository's lockfile.
 //
-// Built from packages/mcp-server alone, the image had no lockfile to read, so its
+// Built from packages/mcp alone, the image had no lockfile to read, so its
 // install resolved every caret range at build time: two images built from the same
 // commit could carry different dependency versions, neither of them the set the
 // repository tested. The build context is therefore the repository root, where
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
-const DOCKERFILE = path.join(REPO_ROOT, 'packages/mcp-server/Dockerfile');
+const DOCKERFILE = path.join(REPO_ROOT, 'packages/mcp/Dockerfile');
 const WORKFLOW = path.join(REPO_ROOT, '.github/workflows/release.yml');
 
 const dockerfile = () => fs.readFileSync(DOCKERFILE, 'utf8');
@@ -65,7 +65,7 @@ describe('the release workflow image build', () => {
   });
 
   it('names the server package Dockerfile', () => {
-    expect(buildStep()).toMatch(/^\s+file: packages\/mcp-server\/Dockerfile\s*$/m);
+    expect(buildStep()).toMatch(/^\s+file: packages\/mcp\/Dockerfile\s*$/m);
   });
 });
 

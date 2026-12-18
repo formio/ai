@@ -128,7 +128,7 @@ describe('formio-form canonical inclusion modes', () => {
   // documented digests are held to the server's rather than typed twice.
   it('setup.md digests match the ones auth.ts verifies against the CDN', () => {
     const setup = readFileSync(join(referencesDir, 'setup.md'), 'utf8');
-    const auth = readFileSync(join(repoRoot, 'packages/mcp-server/src/auth.ts'), 'utf8');
+    const auth = readFileSync(join(repoRoot, 'packages/mcp/src/auth.ts'), 'utf8');
     const verified = new Map(
       [...auth.matchAll(/url: '([^']+)',\s*integrity: '([^']+)'/g)].map((m) => [m[1], m[2]])
     );

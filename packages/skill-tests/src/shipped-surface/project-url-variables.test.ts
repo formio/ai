@@ -13,11 +13,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const read = (relative: string) => readFileSync(join(repoRoot, relative), 'utf8');
 
-const ENV_TABLES = [
-  'README.md',
-  'packages/mcp-server/README.md',
-  'plugins/formio-ai/README.md',
-] as const;
+const ENV_TABLES = ['README.md', 'packages/mcp/README.md', 'plugins/formio-ai/README.md'] as const;
 
 // The requirement is about the environment *table*, and prose elsewhere in these
 // documents names the variable too — plugins/formio-ai/README.md lists it among the

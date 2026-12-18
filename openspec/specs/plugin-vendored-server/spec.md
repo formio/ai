@@ -5,11 +5,11 @@ The server the Claude Code plugin runs: the compiled `@formio/mcp` modules commi
 ## Requirements
 ### Requirement: The plugin carries the compiled server
 
-`plugins/formio-ai/server/` SHALL hold the `tsc` output of `packages/mcp-server/src`, compiled without source maps or declarations and excluding tests: one `.js` module per source module, at the same relative paths, unbundled and unminified, so the code Claude Code runs is the code a reviewer and the directory's security scan can read. It SHALL contain no `.d.ts`, `.d.ts.map`, or `.js.map` files, no `__tests__` modules, and no `package.json`, because the plugin root's `package.json` and lockfile are the pair Claude Code installs from and a second `package.json` between the server and that root would be read as the server's own. Every file in it SHALL be smaller than 256 KiB, and the plugin as a whole SHALL hold fewer than 512 files, the limits past which the directory does not read a file and holds the plugin for review.
+`plugins/formio-ai/server/` SHALL hold the `tsc` output of `packages/mcp/src`, compiled without source maps or declarations and excluding tests: one `.js` module per source module, at the same relative paths, unbundled and unminified, so the code Claude Code runs is the code a reviewer and the directory's security scan can read. It SHALL contain no `.d.ts`, `.d.ts.map`, or `.js.map` files, no `__tests__` modules, and no `package.json`, because the plugin root's `package.json` and lockfile are the pair Claude Code installs from and a second `package.json` between the server and that root would be read as the server's own. Every file in it SHALL be smaller than 256 KiB, and the plugin as a whole SHALL hold fewer than 512 files, the limits past which the directory does not read a file and holds the plugin for review.
 
 #### Scenario: The vendored server is the build output
 
-- **WHEN** `packages/mcp-server/src` is compiled with `tsc` without source maps or declarations, and `plugins/formio-ai/server/` is compared with the output
+- **WHEN** `packages/mcp/src` is compiled with `tsc` without source maps or declarations, and `plugins/formio-ai/server/` is compared with the output
 - **THEN** every non-test `.js` module in the output exists in `plugins/formio-ai/server/` at the same relative path with identical bytes
 - **AND** `plugins/formio-ai/server/` contains nothing else
 
@@ -21,19 +21,19 @@ The server the Claude Code plugin runs: the compiled `@formio/mcp` modules commi
 
 ### Requirement: The plugin declares the server's dependencies at tested versions
 
-`plugins/formio-ai/package.json` SHALL declare, in `dependencies`, exactly the runtime dependencies of `packages/mcp-server/package.json` — the same names, none added or missing — each at the exact version `pnpm-lock.yaml` resolves for `packages/mcp-server`, written without a range. `plugins/formio-ai/package-lock.json` SHALL be an npm lockfile of `lockfileVersion` 3 whose root entry agrees with `plugins/formio-ai/package.json` and whose entries are the complete runtime dependency closure `pnpm-lock.yaml` records for `packages/mcp-server`: one entry per package, at the version pnpm resolved, each with a `resolved` URL on `https://registry.npmjs.org/` and the `integrity` hash pnpm recorded. The lockfile SHALL NOT declare `overrides` and SHALL NOT mark any entry as requiring an install script, because Claude Code installs with frozen resolution, no lifecycle scripts, and no overrides.
+`plugins/formio-ai/package.json` SHALL declare, in `dependencies`, exactly the runtime dependencies of `packages/mcp/package.json` — the same names, none added or missing — each at the exact version `pnpm-lock.yaml` resolves for `packages/mcp`, written without a range. `plugins/formio-ai/package-lock.json` SHALL be an npm lockfile of `lockfileVersion` 3 whose root entry agrees with `plugins/formio-ai/package.json` and whose entries are the complete runtime dependency closure `pnpm-lock.yaml` records for `packages/mcp`: one entry per package, at the version pnpm resolved, each with a `resolved` URL on `https://registry.npmjs.org/` and the `integrity` hash pnpm recorded. The lockfile SHALL NOT declare `overrides` and SHALL NOT mark any entry as requiring an install script, because Claude Code installs with frozen resolution, no lifecycle scripts, and no overrides.
 
 The closure SHALL be read from `pnpm-lock.yaml`, not re-resolved against the registry, so the tree Claude Code installs is the tree this repository's tests ran against. A closure in which one package name resolves to two versions SHALL fail generation naming the package, rather than emit a lockfile that silently picks one.
 
 #### Scenario: Declared dependencies match the server's, pinned exactly
 
-- **WHEN** `plugins/formio-ai/package.json` `dependencies` is compared with `packages/mcp-server/package.json` `dependencies`
+- **WHEN** `plugins/formio-ai/package.json` `dependencies` is compared with `packages/mcp/package.json` `dependencies`
 - **THEN** the names are identical
-- **AND** each version is the exact version `pnpm-lock.yaml` resolves for `packages/mcp-server`, with no `^`, `~`, or range
+- **AND** each version is the exact version `pnpm-lock.yaml` resolves for `packages/mcp`, with no `^`, `~`, or range
 
 #### Scenario: The lockfile is the tested closure
 
-- **WHEN** `plugins/formio-ai/package-lock.json` is compared with the runtime closure `pnpm-lock.yaml` records for `packages/mcp-server`
+- **WHEN** `plugins/formio-ai/package-lock.json` is compared with the runtime closure `pnpm-lock.yaml` records for `packages/mcp`
 - **THEN** every package in the closure has exactly one entry at the same version
 - **AND** the lockfile has no entry outside the closure
 - **AND** every entry carries a `resolved` URL on `https://registry.npmjs.org/` and the `integrity` hash from `pnpm-lock.yaml`
@@ -52,11 +52,11 @@ The closure SHALL be read from `pnpm-lock.yaml`, not re-resolved against the reg
 
 ### Requirement: One script writes the vendored files and checks them
 
-`pnpm sync:plugin-server` SHALL be the only writer of `plugins/formio-ai/server/`, the `dependencies` block of `plugins/formio-ai/package.json`, and `plugins/formio-ai/package-lock.json`. It SHALL build them from `packages/mcp-server`'s compiled output and `pnpm-lock.yaml` without network access. `pnpm sync:plugin-server --check` SHALL write nothing and exit non-zero naming each file that differs from what a sync would write. `pnpm test` SHALL run the check, so a server change that is not re-synced into the plugin fails CI, and `changeset:version` SHALL run the sync, so the Version Packages PR carries the regenerated files.
+`pnpm sync:plugin-server` SHALL be the only writer of `plugins/formio-ai/server/`, the `dependencies` block of `plugins/formio-ai/package.json`, and `plugins/formio-ai/package-lock.json`. It SHALL build them from `packages/mcp`'s compiled output and `pnpm-lock.yaml` without network access. `pnpm sync:plugin-server --check` SHALL write nothing and exit non-zero naming each file that differs from what a sync would write. `pnpm test` SHALL run the check, so a server change that is not re-synced into the plugin fails CI, and `changeset:version` SHALL run the sync, so the Version Packages PR carries the regenerated files.
 
 #### Scenario: Drift fails the test suite
 
-- **WHEN** a module under `packages/mcp-server/src` changes and `pnpm sync:plugin-server` has not been run
+- **WHEN** a module under `packages/mcp/src` changes and `pnpm sync:plugin-server` has not been run
 - **THEN** `pnpm test` fails naming the stale file under `plugins/formio-ai/server/`
 
 #### Scenario: Check mode writes nothing

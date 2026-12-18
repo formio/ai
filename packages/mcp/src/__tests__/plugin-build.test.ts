@@ -181,7 +181,7 @@ describe('pnpm build:plugin', () => {
   // would be the plugin's. The server's own version is a stamped module instead.
   it('1.13 reports the @formio/mcp package version from server_status', () => {
     const { version } = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, 'packages/mcp-server/package.json'), 'utf8')
+      fs.readFileSync(path.join(REPO_ROOT, 'packages/mcp/package.json'), 'utf8')
     ) as { version: string };
     const request = [
       JSON.stringify({

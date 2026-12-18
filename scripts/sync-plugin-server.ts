@@ -342,7 +342,7 @@ function parseArgs(argv: string[]) {
   return {
     check: argv.includes('--check'),
     lockPath: valueOf('--lock') ?? path.join(REPO_ROOT, 'pnpm-lock.yaml'),
-    serverDir: valueOf('--server') ?? path.join(REPO_ROOT, 'packages/mcp-server'),
+    serverDir: valueOf('--server') ?? path.join(REPO_ROOT, 'packages/mcp'),
     pluginDir: valueOf('--plugin') ?? path.join(REPO_ROOT, 'plugins/formio-ai'),
     compiledDir: valueOf('--compiled'),
   };
@@ -357,7 +357,7 @@ if (process.argv[1] && __filename === path.resolve(process.argv[1])) {
     if (check) {
       if (drifted.length > 0) {
         console.error(
-          `✗ the plugin's server is out of date with packages/mcp-server: ${drifted
+          `✗ the plugin's server is out of date with packages/mcp: ${drifted
             .map((rel) => path.join(path.relative(REPO_ROOT, pluginDir), rel))
             .join(', ')}\n  Run \`pnpm sync:plugin-server\` to write it.`
         );

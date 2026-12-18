@@ -126,7 +126,7 @@ If subject and issuer match, your only option is `FORMIO_INSECURE_TLS=1`, which 
 The build context is the repository root, not this directory: the image installs its dependencies from the repository's `pnpm-lock.yaml` with a frozen lockfile, so it carries exactly the versions the repository tested. Run this from the repository root:
 
 ```bash
-docker build -f packages/mcp-server/Dockerfile -t formio-mcp .
+docker build -f packages/mcp/Dockerfile -t formio-mcp .
 ```
 
 ### Inspect it with MCP Inspector
@@ -139,7 +139,7 @@ npx @modelcontextprotocol/inspector
 
 It prints a URL carrying an auth token and opens a browser. The default port is 6274; if something already holds it, move both with `CLIENT_PORT=6284 SERVER_PORT=6285`.
 
-![Importing inspector-config.json into the MCP Inspector, connecting the server, and calling form_list against a real project](https://raw.githubusercontent.com/formio/ai/main/packages/mcp-server/docs/formio-mcp-inspector.gif)
+![Importing inspector-config.json into the MCP Inspector, connecting the server, and calling form_list against a real project](https://raw.githubusercontent.com/formio/ai/main/packages/mcp/docs/formio-mcp-inspector.gif)
 
 Copy [`inspector-config.example.json`](./inspector-config.example.json) to `inspector-config.json`, fill in your project URL and API key, and you have the file the next step asks for. That name is gitignored, so a filled-in copy cannot be committed by accident.
 
@@ -147,27 +147,27 @@ The same run, step by step:
 
 **1. Choose Add Servers → Import from client config.**
 
-![Add Servers menu with Import from client config highlighted](https://raw.githubusercontent.com/formio/ai/main/packages/mcp-server/docs/images/inspector-1-add-servers.jpg)
+![Add Servers menu with Import from client config highlighted](https://raw.githubusercontent.com/formio/ai/main/packages/mcp/docs/images/inspector-1-add-servers.jpg)
 
 **2. Click "From file…".** The dialog takes a client config file or a client installed on this machine — there is nowhere to paste JSON.
 
-![Import from client config dialog offering a client dropdown and a From file button](https://raw.githubusercontent.com/formio/ai/main/packages/mcp-server/docs/images/inspector-2-import-dialog.jpg)
+![Import from client config dialog offering a client dropdown and a From file button](https://raw.githubusercontent.com/formio/ai/main/packages/mcp/docs/images/inspector-2-import-dialog.jpg)
 
 **3. Select your `inspector-config.json`,** and the server it defines is listed as new. Confirm with "Import 1 server".
 
-![Dialog listing formio-mcp under New servers with an Import 1 server button](https://raw.githubusercontent.com/formio/ai/main/packages/mcp-server/docs/images/inspector-3-new-servers.jpg)
+![Dialog listing formio-mcp under New servers with an Import 1 server button](https://raw.githubusercontent.com/formio/ai/main/packages/mcp/docs/images/inspector-3-new-servers.jpg)
 
 **4. Enable the server with the toggle on its card.** It turns green and reports the negotiated protocol version once the container is up; the first connection is slower because Docker has to start it.
 
-![Server card for formio-mcp showing Connected and the docker command it runs](https://raw.githubusercontent.com/formio/ai/main/packages/mcp-server/docs/images/inspector-4-connected.jpg)
+![Server card for formio-mcp showing Connected and the docker command it runs](https://raw.githubusercontent.com/formio/ai/main/packages/mcp/docs/images/inspector-4-connected.jpg)
 
 **5. Open the Tools tab** for the tools this server exposes. Every server lists all 25 — including `project_set` and `project_get`, which are registered for every client.
 
-![Tools tab listing the server's Form.io tools](https://raw.githubusercontent.com/formio/ai/main/packages/mcp-server/docs/images/inspector-5-tools.jpg)
+![Tools tab listing the server's Form.io tools](https://raw.githubusercontent.com/formio/ai/main/packages/mcp/docs/images/inspector-5-tools.jpg)
 
 **6. Pick a tool, fill in its arguments, and press "Execute Tool".** The result appears in the middle pane and the JSON-RPC exchange in the right-hand Protocol panel. `server_status` touches no credentials and makes no Form.io request, so it isolates transport problems from auth problems; `form_list` below is a real call against a project.
 
-![form_list results showing form definitions returned from a Form.io project](https://raw.githubusercontent.com/formio/ai/main/packages/mcp-server/docs/images/inspector-6-tool-result.jpg)
+![form_list results showing form definitions returned from a Form.io project](https://raw.githubusercontent.com/formio/ai/main/packages/mcp/docs/images/inspector-6-tool-result.jpg)
 
 Importing writes the server into the inspector's own catalog at `~/.mcp-inspector/mcp.json`, so it is still there next time — remove it from the card when you are done. A tool that fails with a bare `fetch failed` is usually the deployment, not the server: see [Self-hosted deployments](#self-hosted-deployments) for hostname resolution and certificate trust inside a container.
 

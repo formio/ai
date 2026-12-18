@@ -12,9 +12,9 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
-const SERVER_READMES = ['README.md', 'packages/mcp-server/README.md'];
+const SERVER_READMES = ['README.md', 'packages/mcp/README.md'];
 // The Docker Hub overview documents the variable too, so it is held to the same rule.
-const INSECURE_TLS_DOCUMENTS = [...SERVER_READMES, 'packages/mcp-server/DOCKERHUB.md'];
+const INSECURE_TLS_DOCUMENTS = [...SERVER_READMES, 'packages/mcp/DOCKERHUB.md'];
 
 const read = (document: string) => fs.readFileSync(path.join(REPO_ROOT, document), 'utf8');
 

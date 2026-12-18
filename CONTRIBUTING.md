@@ -16,7 +16,7 @@ pnpm install
 
 This is a pnpm + Turborepo monorepo shipping these things:
 
-- `packages/mcp-server/` — the `@formio/mcp` Model Context Protocol server (`form_*`, `role_*`, `action_*`, `project_*` tools).
+- `packages/mcp/` — the `@formio/mcp` Model Context Protocol server (`form_*`, `role_*`, `action_*`, `project_*` tools).
 - `plugins/` — one directory per plugin this repository ships, named for the plugin it holds:
   - `plugins/formio-ai/` — the `@formio/ai` agent plugin, bundling the MCP server plus the skill library at `plugins/formio-ai/skills/`.
   - `plugins/formio-ai-<name>/` — an extension: a Form.io capability whose skills install separately from the core library, published as `@formio/ai-<name>`. [`plugins/README.md`](./plugins/README.md) explains how extensions work and how to add one.
@@ -108,12 +108,12 @@ To try this commit's skills and server together in a real session, build the loc
 
 The run creates and deletes forms, roles, and version tags, so it only runs against a throwaway project you name:
 
-1. Point the repository folder at that project the way every tool resolves it — `node packages/mcp-server/dist/stdio.js project set --project-url <projectUrl>` from the repository root, after a build (or set the `FORMIO_PROJECT_URL` environment variable).
+1. Point the repository folder at that project the way every tool resolves it — `node packages/mcp/dist/stdio.js project set --project-url <projectUrl>` from the repository root, after a build (or set the `FORMIO_PROJECT_URL` environment variable).
 2. Set `FORMIO_LIVE_TEST_PROJECT` to the same Project URL. The run refuses, before calling anything that reaches the deployment, when the folder resolves anywhere else.
 3. Certificates: the runner starts the server, and makes its own clean-up requests, with Node's `--use-system-ca` wherever this Node supports it, so a local deployment whose certificate your operating system already trusts — a `*.test` host in the macOS keychain, for example — works with verification on and nothing to set. For a certificate only a CA file vouches for, set `NODE_EXTRA_CA_CERTS=<path to the CA's PEM>` (`$(mkcert -CAROOT)/rootCA.pem` for an mkcert certificate). `FORMIO_INSECURE_TLS=true` skips the check for the target project's and deployment's hosts only; the clean-up requests honour it exactly as the server does.
 4. Run `FORMIO_LIVE_TEST_PROJECT=https://form.test/sandbox pnpm test:live`. On first use the server prints a portal-login URL; open it and log in. Later runs reuse the cached login, or a `FORMIO_API_KEY` bound to that project.
 
-Every entity a run creates carries a per-run prefix (`mcplive<timestamp>`). Clean-up runs after the cases — and on Ctrl-C, bounded so a stalled deployment cannot hold the exit — whether or not they passed: it deletes the run's forms, roles, and tags and restores the project's version, each part running on whatever could be listed, and it reports anything it could not list or remove. It authenticates exactly as the server does for the repository folder: an API key bound to that project (the one the `FORMIO_PROJECT_URL` environment variable names) first, otherwise the cached portal login. A registered tool with no case in `packages/mcp-server/src/__tests__/live/cases.ts` fails `pnpm test`, so a new tool ships with its live case.
+Every entity a run creates carries a per-run prefix (`mcplive<timestamp>`). Clean-up runs after the cases — and on Ctrl-C, bounded so a stalled deployment cannot hold the exit — whether or not they passed: it deletes the run's forms, roles, and tags and restores the project's version, each part running on whatever could be listed, and it reports anything it could not list or remove. It authenticates exactly as the server does for the repository folder: an API key bound to that project (the one the `FORMIO_PROJECT_URL` environment variable names) first, otherwise the cached portal login. A registered tool with no case in `packages/mcp/src/__tests__/live/cases.ts` fails `pnpm test`, so a new tool ships with its live case.
 
 ## Versioning and releases
 
@@ -129,14 +129,14 @@ Four steps run inside `pnpm changeset:version` — which is what the release wor
 
 1. `pnpm changeset:follow` adds a patch changeset for `@formio/ai` when the pending release bumps `@formio/mcp` without it. The pins below live in files that ship inside the plugin, so a server-only release would otherwise change plugin content that never republishes, leaving the published plugin launching the previous server. The coupling is one-directional: a plugin-only release leaves the server alone.
 2. `pnpm sync:versions` writes `plugins/formio-ai/package.json`'s version into the three client manifests.
-3. `pnpm sync:pins` writes `packages/mcp-server/package.json`'s version — already bumped by `changeset version` at this point, so it is the version about to publish — into every `npx` launch of the server (the Cursor and Agent Plugins manifests, the install docs, and every skill that prints the command) and into `packages/mcp-server/src/version.ts`, the version the server reports.
+3. `pnpm sync:pins` writes `packages/mcp/package.json`'s version — already bumped by `changeset version` at this point, so it is the version about to publish — into every `npx` launch of the server (the Cursor and Agent Plugins manifests, the install docs, and every skill that prints the command) and into `packages/mcp/src/version.ts`, the version the server reports.
 4. `pnpm sync:plugin-server` writes the server the Claude Code manifest runs: `plugins/formio-ai/server/` (the server's `tsc` output, compiled without source maps or declarations), the server's runtime dependencies into `plugins/formio-ai/package.json` at the exact versions `pnpm-lock.yaml` resolves, and `plugins/formio-ai/package-lock.json` — the full runtime closure read from `pnpm-lock.yaml`, each package with its registry URL and integrity hash, so the tree Claude Code installs is the one CI tested. It runs offline. Run it yourself after changing the server or its dependencies: `pnpm test` runs `pnpm sync:plugin-server --check`, and `pnpm build:plugin` refuses a drifted copy.
 
 Launches are pinned (`npx -y @formio/mcp@<version>`) rather than floating so an install runs the server the release was tested against instead of whatever the registry serves at that moment. Never hand-edit a pin or hand-write the follow-on changeset; the release PR is where both appear. `pnpm sync:pins --check` shows drift without writing, and `plugin-manifests.test.ts`, `plugin-follows-server.test.ts`, and `mcp-setup-project-config.test.ts` fail when either is stale.
 
 CI also runs `pnpm check:releases`, which fails a PR that changes published content without a changeset releasing the owning package. It skips the `changeset-release/*` branch: that PR has already consumed every changeset, so a changeset added there would release the release.
 
-Bumping the CDN assets the portal-login page loads (`packages/mcp-server/src/auth.ts`) means recomputing their Subresource Integrity digests. Do not hand-compute them — run `pnpm sync:sri`, which fetches each pinned URL and writes the digest of the bytes it served; `pnpm sync:sri --check` verifies them, and `login-asset-integrity.test.ts` runs that check whenever the CDN is reachable. A wrong digest passes every shape assertion and then blocks the renderer in the browser, hanging `authenticate` on a blank page.
+Bumping the CDN assets the portal-login page loads (`packages/mcp/src/auth.ts`) means recomputing their Subresource Integrity digests. Do not hand-compute them — run `pnpm sync:sri`, which fetches each pinned URL and writes the digest of the bytes it served; `pnpm sync:sri --check` verifies them, and `login-asset-integrity.test.ts` runs that check whenever the CDN is reachable. A wrong digest passes every shape assertion and then blocks the renderer in the browser, hanging `authenticate` on a blank page.
 
 ## Pull requests
 

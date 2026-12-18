@@ -4,7 +4,7 @@ Defines the automated validation suite for the API and SDK skill libraries: the 
 ## Requirements
 ### Requirement: Validation suite runs under pnpm test
 
-The repository SHALL include a Vitest validation suite that invokes `validateLibrary(libraryDir)` against `plugins/formio-ai/skills/` and fails the test run if any issue is reported. It SHALL live in `@formio/skill-tests` — the package that exists to test the skills library — at `packages/skill-tests/src/library-validation/validate-library.ts`, with its suite beside it. It SHALL NOT live in `packages/mcp-server`: a validator for the skills library kept in the server package is superfluous to that package by construction, which is how the previous implementation came to be deleted while this capability went on specifying it, leaving every rule below as prose nothing ran for four months.
+The repository SHALL include a Vitest validation suite that invokes `validateLibrary(libraryDir)` against `plugins/formio-ai/skills/` and fails the test run if any issue is reported. It SHALL live in `@formio/skill-tests` — the package that exists to test the skills library — at `packages/skill-tests/src/library-validation/validate-library.ts`, with its suite beside it. It SHALL NOT live in `packages/mcp`: a validator for the skills library kept in the server package is superfluous to that package by construction, which is how the previous implementation came to be deleted while this capability went on specifying it, leaving every rule below as prose nothing ran for four months.
 
 #### Scenario: Validation runs under pnpm test
 
