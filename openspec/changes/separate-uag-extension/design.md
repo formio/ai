@@ -133,7 +133,7 @@ Rollback: revert the core release; `formio-uag` returns to the core plugin. The 
 
 ## Open Questions
 
-- When a Claude Code user has added `formio/uag` but not `formio/ai` as a marketplace, does installing `formio-ai-uag@formio-uag` add the `formio` marketplace itself, prompt, or refuse? Claude Code's dependencies page does not say. Task 7.11 observes it; if it refuses, the extension README tells Claude Code users to add `formio/ai` first, and the core check covers anyone who skips that.
+- ~~When a Claude Code user has added `formio/uag` but not `formio/ai` as a marketplace, does installing `formio-ai-uag@formio-uag` add the `formio` marketplace itself, prompt, or refuse?~~ Resolved by task 7.11: it refuses, with `Dependency "formio-ai@formio" (required by formio-ai-uag@formio-uag) not found. Is the "formio" marketplace added?`. The extension README's install table tells Claude Code users installing from `formio/uag` to add `formio/ai` first; the `formio` marketplace route needs no extra step.
 
 ## Routing eval results
 

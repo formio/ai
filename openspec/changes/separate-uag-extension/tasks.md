@@ -131,7 +131,7 @@
 
 ### Refactor
 
-- [ ] 7.11 Verify end to end: `/plugin install formio-ai-uag@formio` installs core alongside; with only `formio/uag` added, record what `/plugin install formio-ai-uag@formio-uag` does about the `formio` marketplace and document the result in the extension README; `npx skills add formio/ai` offers no extension skill; `npx skills add formio/uag` offers `formio-uag` only
+- [x] 7.11 Verify end to end: `/plugin install formio-ai-uag@formio` installs core alongside; with only `formio/uag` added, record what `/plugin install formio-ai-uag@formio-uag` does about the `formio` marketplace and document the result in the extension README; `npx skills add formio/ai` offers no extension skill; `npx skills add formio/uag` offers `formio-uag` only
 - [x] 7.12 Review implementation and refactor as needed
 
 ## 8. Routing eval install profiles
@@ -241,7 +241,7 @@ Merging PR #120 drops `formio-uag` from core on `main` at once: the `formio` mar
 - [x] 13.2 Publish `@formio/ai-uag@0.0.0` by hand from the PR branch (`pnpm --filter @formio/ai-uag publish --access public --no-git-checks`, which builds `dist/extensions/uag` through `prepublishOnly`), so the marketplace's committed pin resolves the moment PR #120 merges
 - [x] 13.3 On npmjs.com, configure a trusted publisher for `@formio/ai-uag` (repository `formio/ai`, workflow `release.yml`, no environment), matching `@formio/ai`'s, so the Version Packages release can publish 1.0.0 through OIDC
 - [x] 13.4 Run the sync by hand (`EXTENSION_SYNC_TOKEN=… pnpm sync:extension uag` on the PR branch) and merge the pull request it opens on `formio/uag`
-- [ ] 13.5 Complete 7.11 against the published 0.0.0 and the merged `formio/uag`
+- [x] 13.5 Complete 7.11 against the published 0.0.0 and the merged `formio/uag`
 - [ ] 13.6 Merge PR #120, then the Version Packages pull request; confirm the release publishes `@formio/ai` 1.2.0 and `@formio/ai-uag` 1.0.0 and that `extension-sync` opens the 1.0.0 pull request on `formio/uag`; merge it
 
 ### Refactor
