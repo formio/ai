@@ -1,6 +1,6 @@
 {
   "name": "formio-ai",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Build applications on the Form.io platform. Bundles the Form.io MCP server with a skill library covering app orchestration, form building, resource planning, JSON schema authoring, actions, authentication, the @formio/js SDK, and the full Form.io REST surface, plus a catalog of the Form.io extensions installed separately, such as agentic forms with the Universal Agent Gateway (UAG).",
   "author": {
     "name": "Form.io",
