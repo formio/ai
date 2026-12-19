@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the `formio-schema` skill: one consolidated router over domain-partitioned references for the form, submission, and project JSON shapes, and the scoping that keeps its bare-noun triggers inside Form.io JSON contexts.
+
 ## Requirements
+
 ### Requirement: Consolidated Form.io JSON schema skill
 
 The `formio-schema` skill SHALL be the single Form.io JSON schema reference skill in the library. The historical form-schema reference skill once named `formio-form` SHALL remain merged into `formio-schema`; the `formio-form` name is now used by the separate embed skill (see the `formio-form-skill` capability), whose scope is rendering/embedding with `@formio/js`, not JSON schema authoring.
@@ -250,3 +252,11 @@ The `formio-schema` `SKILL.md` frontmatter `description` SHALL scope its noun tr
 - **THEN** it does not say to modify forms "via the MCP server tools" directly
 - **AND** it routes saved-form changes to `formio-form-builder`
 
+### Requirement: The self access type is described
+
+`references/form/form-definition.md` SHALL describe what the `self` access type does, and `references/submission/submission-definition.md` SHALL state beside the `owner` property that a user's access to their own record comes from Self Access, linking to `formio-auth`'s `roles-and-permissions.md`.
+
+#### Scenario: Form definition describes self
+
+- **WHEN** `form-definition.md` is read
+- **THEN** it describes `self` as giving a user access to their own record

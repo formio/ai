@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the `formio-sdk` skill: its location and three-clause description, the canonical imports that are the only documented ones, Hosted-vs-SaaS URL configuration, the reference documents required and the heading layout they follow, the source path each cites, and the library-wide forbidden-script-tag rule.
+
 ## Requirements
+
 ### Requirement: Skill MUST exist at plugins/formio-ai/skills/formio-sdk/
 
 The repository SHALL contain a Claude skill at `plugins/formio-ai/skills/formio-sdk/SKILL.md` whose frontmatter declares it as an activatable skill named `formio-sdk`.
@@ -373,3 +375,11 @@ Beyond the references the original findings named, each of the following SHALL c
 - **WHEN** role deletion in `references/roles.md` is read
 - **THEN** it states that no MCP tool covers it and that the user confirms the deletion
 
+### Requirement: setToken MUST be documented as resolving the signed-in user
+
+`references/auth.md` and `references/setup.md` SHALL type `setToken(token)` as `Promise<User | null>` — it installs the token and returns `currentUser()`, so it resolves the user the token signs in and rejects when the server refuses the token — and `setToken(null)` as `Promise<null>`. Neither SHALL type `setToken` as `Promise<void>`.
+
+#### Scenario: setToken signature resolves the user
+
+- **WHEN** `auth.md` or `setup.md` is read
+- **THEN** it types `setToken(token: string, …)` as `Promise<User | null>` and `setToken(null)` as `Promise<null>`
