@@ -52,9 +52,9 @@ Installation via the `skills` CLI SHALL land the library in the consumer project
 
 `README.md` SHALL open its quickstart with `npx skills add formio/ai` followed by describing what you want in plain language — the route that works in every skills-capable agent with nothing hosted beyond the GitHub repository. It SHALL state that the MCP server is connected on first use by the `formio-mcp-setup` skill, and SHALL NOT ask the reader to hand-write an MCP configuration file.
 
-Below the quickstart, `README.md` SHALL carry an install matrix with a row per client that has a marketplace (Claude Code, Cursor, GitHub Copilot CLI, VS Code, Codex), stating that a plugin install wires skills and the MCP server together, including its install-time prompt for the project URL. The matrix SHALL make clear that the two routes are alternatives, not steps: a plugin install needs no `skills add`, and `skills add` needs no plugin.
+Below the quickstart, `README.md` SHALL carry an install matrix with a row per client that has a marketplace (Claude Code, Cursor, GitHub Copilot CLI, VS Code, Codex), stating that a plugin install wires skills and the MCP server together. The matrix SHALL make clear that the two routes are alternatives, not steps: a plugin install needs no `skills add`, and `skills add` needs no plugin.
 
-A row SHALL name its one-step install command only once that install has been verified end to end against the client; until then the row SHALL mark the route as not yet live. An unverified recipe in the README costs a reader more than an honest gap does, and the marketplace submissions are review-gated outside this repository's control.
+Each row SHALL name its one-step install command once `pnpm check:clients` resolves that client's install from this repository. Hand verification in a client MAY follow, by a maintainer or a contributor: until every client has had it, the install section SHALL say which installs are verified end to end and SHALL ask readers to report a failing install as an issue.
 
 The `skills` CLI installs skills only — the string `mcp` does not appear anywhere in it. Documentation SHALL NOT imply otherwise.
 
@@ -68,8 +68,8 @@ The `skills` CLI installs skills only — the string `mcp` does not appear anywh
 
 - **WHEN** the README install matrix is read
 - **THEN** it has a row for each of Claude Code, Cursor, GitHub Copilot CLI, VS Code, and Codex
-- **AND** each of those rows either names the one-step plugin install or marks the route as not yet live
-- **AND** a row for any other skills-capable agent naming the `skills add` route
+- **AND** each of those clients has an install section below the matrix naming its one-step plugin install
+- **AND** the matrix has a row for any other skills-capable agent naming the `skills add` route
 
 #### Scenario: The two routes are presented as alternatives
 
@@ -81,6 +81,12 @@ The `skills` CLI installs skills only — the string `mcp` does not appear anywh
 
 - **WHEN** the README describes `npx skills add formio/ai`
 - **THEN** it states that the command installs skills and does not itself configure any MCP server
+
+#### Scenario: Unverified installs are named and reports invited
+
+- **WHEN** the install section's text before the first client subsection is read
+- **THEN** it says which client installs are verified end to end and names `pnpm check:clients`
+- **AND** it links the repository's issue tracker for reporting an install that fails
 
 ### Requirement: The install offers the Form.io library and nothing else
 

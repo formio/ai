@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the `formio-auth` skill: its directory and entry point, its three-clause router description, the auth mechanisms it must cover, the layout and terminology its references follow, its MCP Tool Preference section, and its two-way handoff with `formio-resource-planner`.
+
 ## Requirements
+
 ### Requirement: Skill directory and entry point
 
 The skills library SHALL include a stand-alone skill at `plugins/formio-ai/skills/formio-auth/` whose entry point is `plugins/formio-ai/skills/formio-auth/SKILL.md` containing valid YAML frontmatter with `name: formio-auth` and a non-empty `description`.
@@ -225,3 +227,37 @@ After implementation, the change SHALL satisfy the repository's Definition of Do
 - **WHEN** `token-swap.md` is read
 - **THEN** it states that a user matching no mapping holds no role
 
+### Requirement: formio-auth MUST document Self Access without an owner requirement
+
+`references/roles-and-permissions.md` SHALL describe Self Access as the `{ "type": "self" }` entry in a user-type resource's `submissionAccess` (the portal's "Self Access" checkbox), SHALL state that it lets a user signed in as a record of that resource exercise their role's `*_own` permissions on that record whatever the record's `owner` holds, and SHALL state that the record needs a role holding `read_own` / `update_own` from a Role Assignment action — on the user resource itself for records created directly there. It SHALL state that a create needs no `owner` field. It SHALL NOT tell the reader to write the submission's own `_id` into `owner`, and no document in the library SHALL ask for an `owner` value (`''` or `null`) to make Self Access work.
+
+`references/email-auth.md`'s onboarding workflow SHALL name Self Access on the user resource and a Role Assignment action.
+
+#### Scenario: Self Access names the entry, the role, and no owner value
+
+- **WHEN** the "Self Access and user onboarding" section of `roles-and-permissions.md` is read
+- **THEN** it contains `{ "type": "self" }`, `update_own`, and Role Assignment
+- **AND** it states that a create needs no `owner` field
+
+#### Scenario: Onboarding workflow carries Self Access and a role
+
+- **WHEN** the "Typical user onboarding workflow" section of `email-auth.md` is read
+- **THEN** it names Self Access and a Role Assignment action
+
+### Requirement: email-auth.md MUST document password reset and the token lifetime
+
+`plugins/formio-ai/skills/formio-auth/references/email-auth.md` SHALL contain a "Token lifetime" section stating that a number after the macro's closing parenthesis sets the lifetime in minutes (`[[token(data.email=user),30]]`), that the default is 120 minutes, and that the lifetime runs from when the email is sent.
+
+It SHALL contain a "Password reset" section that builds password reset from: Self Access on the user resource (linking to `roles-and-permissions.md`); a request form with one email field, Anonymous `create_own`, an Email action whose **To** is the address typed and whose message carries a link with `[[token(data.email=user)]]`, and no Save Submission action; and a reset page that reads the token with `Formio.pageQuery()`, clears any stored session with `Formio.setToken(null)` (with a user stored, `setToken` resolves it without checking the new token), signs in with `Formio.setToken()`, saves only `data` with the new password to the signed-in user's own record, and then calls `Formio.logout()`. The callback-page example SHALL clear the stored session the same way. It SHALL state that saving a new password ends the user's other sessions and that the logout ends the session the link carries.
+
+The `formio-auth` `SKILL.md` description SHALL name password reset among the auth concerns it covers.
+
+#### Scenario: Reset recipe uses the token and Self Access
+
+- **WHEN** the "Password reset" section of `email-auth.md` is read
+- **THEN** it contains `[[token(data.email=user)]]`, `Formio.setToken`, `Formio.logout`, and a link to `roles-and-permissions.md`
+
+#### Scenario: Lifetime is stated
+
+- **WHEN** the "Token lifetime" section of `email-auth.md` is read
+- **THEN** it states the 120-minute default and shows a macro with a lifetime number

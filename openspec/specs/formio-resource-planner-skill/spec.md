@@ -1,7 +1,9 @@
 ## Purpose
 
 Defines the trigger boundaries of the `formio-resource-planner` skill: it claims planning verbs only, routes build intents to `formio-application`, and routes standalone single-form creation to `formio-form-builder`.
+
 ## Requirements
+
 ### Requirement: formio-resource-planner description routes standalone single-form creation to formio-form-builder
 
 The `formio-resource-planner` `SKILL.md` frontmatter `description` SHALL contain a `Not for:` pointer at `` `formio-form-builder` `` for standalone single-form creation requests — building or creating one form (a survey, contact form, intake form, registration form, questionnaire, wizard, or PDF form) without designing a data model, resources, or permissions. The planner keeps claiming data-model, resource, and app-planning triggers; only the single-form creation intent is excluded.
@@ -111,3 +113,13 @@ The planner harness's `grade.py` SHALL require a Save action on every form that 
 - **WHEN** a template's `userLogin` carries only `userLogin:login`
 - **THEN** the Save assertion passes for it
 
+### Requirement: The canonical user resource carries Self Access
+
+The canonical `user` resource in `references/template-json.md` SHALL include `{ "type": "self", "roles": [] }` in its `submissionAccess`, SHALL state that the entry stays whenever the resource grants `update_own` (so a user can update their own record however the account was created), and the template self-check SHALL include a line for it. When the plan has the application create user records directly on the user resource, the planner SHALL emit an unconditional `user:role` Role Assignment on that resource unless the multi-role `user:role<Persona>` set already covers it.
+
+The planner's example templates under `references/examples/` SHALL carry the same entry on their user resource.
+
+#### Scenario: Canonical user resource has the self entry
+
+- **WHEN** the canonical `user` resource block in `template-json.md` is read
+- **THEN** its `submissionAccess` contains `{ "type": "self", "roles": [] }`
