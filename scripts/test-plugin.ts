@@ -332,31 +332,55 @@ async function exerciseVendoredServer() {
 // load, from the source tree and from the build. dist/plugin is the core's
 // build; each extension is built here into a scratch directory, so the
 // build-output pass never falls back to an extension's source.
-function buildExtensionsForCheck(): Record<string, string> {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'test-plugin-extensions-'));
-  return Object.fromEntries(
-    extensionNames().map((name) => {
+function buildExtensionsInto(scratch: string): {
+  directories: Record<string, string>;
+  problems: string[];
+} {
+  return extensionNames().reduce<{ directories: Record<string, string>; problems: string[] }>(
+    (acc, name) => {
       const plugin = pluginNameOf(name);
       try {
         const outDir = buildExtension({ name, outDir: path.join(scratch, name) });
         console.log(`✓ built ${plugin} for the build-output check`);
-        return [plugin, outDir];
+        return { ...acc, directories: { ...acc.directories, [plugin]: outDir } };
       } catch (error) {
-        return fail(`${plugin} does not build: ${(error as Error).message}`);
+        return {
+          ...acc,
+          problems: [...acc.problems, `${plugin} does not build: ${(error as Error).message}`],
+        };
       }
-    })
+    },
+    { directories: {}, problems: [] }
   );
 }
 
-function validateClientInstalls() {
-  for (const [label, directories] of [
-    ['source tree', {}],
-    ['build output', { 'formio-ai': DIST_PLUGIN, ...buildExtensionsForCheck() }],
-  ] as const) {
+function clientInstallProblems(scratch: string): string[] {
+  const built = buildExtensionsInto(scratch);
+  if (built.problems.length > 0) return built.problems;
+  return (
+    [
+      ['source tree', {}],
+      ['build output', { 'formio-ai': DIST_PLUGIN, ...built.directories }],
+    ] as const
+  ).flatMap(([label, directories]) => {
     const { installs, problems } = checkClientInstalls({ root: REPO_ROOT, directories });
-    if (problems.length > 0) fail(`client installs (${label}):\n  ${problems.join('\n  ')}`);
+    if (problems.length > 0) return [`client installs (${label}):\n  ${problems.join('\n  ')}`];
     console.log(`✓ ${installs.length} client installs resolve from the ${label}`);
-  }
+    return [];
+  });
+}
+
+// The scratch builds are removed before any failure exits the process.
+function validateClientInstalls() {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'test-plugin-extensions-'));
+  const problems = (() => {
+    try {
+      return clientInstallProblems(scratch);
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    }
+  })();
+  if (problems.length > 0) fail(problems.join('\n'));
 }
 
 async function main() {

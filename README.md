@@ -49,7 +49,7 @@ The command installs the skill library into `.agents/skills/` folder within your
 
 ### Option 2: Agent Plugin Installation
 
-If your agent supports plugins, installing the plugin is an **alternative** to the command above. A plugin install already includes the skills *and* the MCP server. Each extension is a plugin of its own, installed beside `formio-ai` from the same marketplace; it uses `formio-ai`'s MCP server rather than starting one of its own.
+If your agent supports plugins, installing the plugin is an **alternative** to the command above. A plugin install already includes the skills *and* the MCP server. Each extension is a plugin of its own, installed beside `formio-ai` the same way; it uses `formio-ai`'s MCP server rather than starting one of its own.
 
 The Claude Code install is verified end to end. The other clients' steps follow each client's own documentation, and `pnpm check:clients` confirms that every client's marketplace index resolves to the skills and MCP server it would load, but not every client has been tried by hand yet. If an install fails for you, please [open an issue](https://github.com/formio/ai/issues) naming the client and its version.
 
@@ -61,6 +61,7 @@ The Claude Code install is verified end to end. The other clients' steps follow 
 | GitHub Copilot CLI | Skills and MCP server | Skills |
 | VS Code | Skills and MCP server | Skills |
 | Codex IDE extension | Skills only, with `npx skills add formio/ai` | Skills only, with `npx skills add formio/uag` |
+| Any other skills-capable agent | Skills only, with `npx skills add formio/ai` | Skills only, with `npx skills add formio/uag` |
 
 #### Claude Code
 

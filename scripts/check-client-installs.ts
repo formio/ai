@@ -61,6 +61,10 @@ export interface ResolvedInstall {
   client: Client;
   plugin: string;
   manifest: string;
+  // `npm`: the client installs the published package; the check read the local
+  // directory that package is published from, and the pin is
+  // `pnpm sync:versions --check`'s to verify.
+  source: 'path' | 'npm';
   skills: string[];
   server: { command: string; args: string[] } | null;
 }
@@ -81,6 +85,30 @@ type Json = Record<string, unknown>;
 interface IndexEntry {
   name: string;
   source: unknown;
+}
+
+function isIndexEntry(value: unknown): value is IndexEntry {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    typeof (value as { name?: unknown }).name === 'string'
+  );
+}
+
+const isNpmSource = (entry: IndexEntry): boolean =>
+  typeof entry.source === 'object' &&
+  entry.source !== null &&
+  (entry.source as { source?: unknown }).source === 'npm';
+
+// An argument a client expands to the plugin's own directory names a file the
+// plugin must carry: `${CLAUDE_PLUGIN_ROOT}/server/stdio.js`, for example.
+const PLUGIN_ROOT_ARG = /^\$\{[A-Z_]*PLUGIN_ROOT\}\/(.+)$/;
+
+function missingLaunchFiles(options: { args: string[]; directory: string }): string[] {
+  return options.args
+    .map((arg) => PLUGIN_ROOT_ARG.exec(arg)?.[1])
+    .filter((relative): relative is string => relative !== undefined)
+    .filter((relative) => !fs.existsSync(path.join(options.directory, relative)));
 }
 
 interface ServerEntry {
@@ -170,7 +198,7 @@ function resolveEntry(options: { client: Client; entry: IndexEntry; check: Check
 } {
   const { client, entry, check } = options;
   const layout = CLIENTS[client];
-  const label = `${client}: ${String(entry.name)}`;
+  const label = `${client}: ${entry.name}`;
   const directory = check.directories?.[entry.name] ?? directoryOf(entry, check.root);
   if (!directory || !fs.existsSync(directory)) {
     return { problems: [`${label} — ${layout.index} names no plugin directory that exists`] };
@@ -208,8 +236,18 @@ function resolveEntry(options: { client: Client; entry: IndexEntry; check: Check
           args: Array.isArray(declared.args) ? declared.args.map(String) : [],
         }
       : null;
+  for (const missing of missingLaunchFiles({ args: server?.args ?? [], directory })) {
+    problems.push(`${label} — ${SERVER_NAME} launches ${missing}, which the plugin does not have`);
+  }
   return {
-    install: { client, plugin: entry.name, manifest: layout.manifest, skills, server },
+    install: {
+      client,
+      plugin: entry.name,
+      manifest: layout.manifest,
+      source: isNpmSource(entry) ? 'npm' : 'path',
+      skills,
+      server,
+    },
     problems,
   };
 }
@@ -223,15 +261,13 @@ function entriesOf(options: {
   const read = readJson(path.join(root, index));
   if (read.kind === 'missing') return { problem: `${client}: ${index} is missing` };
   if (read.kind === 'invalid') return { problem: `${client}: ${index} is not a valid JSON object` };
-  const plugins = read.value.plugins;
+  const plugins: unknown = read.value.plugins;
   if (!Array.isArray(plugins)) return { problem: `${client}: ${index} has no plugins list` };
-  const malformed = plugins.filter(
-    (entry) => entry === null || typeof entry !== 'object' || typeof entry.name !== 'string'
-  );
-  if (malformed.length > 0) {
+  const entries = (plugins as unknown[]).filter(isIndexEntry);
+  if (entries.length !== plugins.length) {
     return { problem: `${client}: ${index} has a plugins entry with no name` };
   }
-  return { entries: plugins as IndexEntry[] };
+  return { entries };
 }
 
 export function checkClientInstalls(options: CheckOptions): ClientInstallReport {
@@ -305,8 +341,9 @@ function main() {
       const server = install.server
         ? `${install.server.command} ${install.server.args.join(' ')}`
         : 'no server';
+      const from = install.source === 'npm' ? ' (npm entry, checked against its local source)' : '';
       console.log(
-        `✓ ${install.client}: ${install.plugin} — ${install.manifest}, ${install.skills.length} skill(s), ${server}`
+        `✓ ${install.client}: ${install.plugin}${from} — ${install.manifest}, ${install.skills.length} skill(s), ${server}`
       );
     }
     for (const problem of report.problems) console.error(`✗ ${problem}`);

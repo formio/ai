@@ -12,7 +12,7 @@ The plugin directory carries three manifests over one `skills/` tree and one `mc
 
 | Manifest | Read by | Components consumed |
 | --- | --- | --- |
-| `plugin.json` (Agent Plugins 1.0.0) | Codex/ChatGPT, Kiro, VS Code | `skills/`, `mcp.json` |
+| `plugin.json` (Agent Plugins 1.0.0) | Codex/ChatGPT, GitHub Copilot CLI, VS Code, Kiro | `skills/`, `mcp.json` |
 | `.cursor-plugin/plugin.json` | Cursor | `skills/` and its own `mcpServers`; no install-time prompt |
 | `.claude-plugin/plugin.json` | Claude Code | `skills/` and its own `mcpServers`, which runs the server under `server/` against dependencies Claude Code installs from `package-lock.json`; no install-time prompt |
 
@@ -21,7 +21,7 @@ Installing without a plugin also works: `npx skills add formio/ai` installs `ski
 
 ## Install
 
-From inside Claude Code:
+From inside Claude Code (for Cursor, Codex, the GitHub Copilot CLI and VS Code, follow the [root README's install steps](https://github.com/formio/ai#option-2-agent-plugin-installation)):
 
 ```text
 /plugin marketplace add https://github.com/formio/ai.git

@@ -20,8 +20,8 @@ The `skills` CLI installs skills only — the string `mcp` does not appear anywh
 
 - **WHEN** the README install matrix is read
 - **THEN** it has a row for each of Claude Code, Cursor, GitHub Copilot CLI, VS Code, and Codex
-- **AND** each of those rows names the one-step plugin install
-- **AND** a row for any other skills-capable agent naming the `skills add` route
+- **AND** each of those clients has an install section below the matrix naming its one-step plugin install
+- **AND** the matrix has a row for any other skills-capable agent naming the `skills add` route
 
 #### Scenario: The two routes are presented as alternatives
 

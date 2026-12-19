@@ -144,6 +144,10 @@ describe('README install routes', () => {
       .filter((line) => line.startsWith('|'))
       .map((line) => line.split('|')[1].trim());
     expect(rows).toEqual(expect.arrayContaining([...PLUGIN_CLIENTS, 'Codex IDE extension']));
+
+    const other = lines.find((line) => line.startsWith('| Any other skills-capable agent |')) ?? '';
+    expect(other).toContain('npx skills add formio/ai');
+    expect(other).toContain('npx skills add formio/uag');
   });
 
   it('presents the two routes as alternatives, not steps', () => {
@@ -177,6 +181,59 @@ describe('README install routes', () => {
 
   it('still documents that there is no universal MCP config file', () => {
     expect(readme()).toContain('no universal `.mcp.json`');
+  });
+});
+
+// Every doc that lists the marketplace indexes names all four
+// (`multi-client-distribution` spec), so a contributor adding a plugin or an
+// extension adds it to each.
+describe('docs name every marketplace index', () => {
+  const INDEXES = [
+    '.claude-plugin/marketplace.json',
+    '.cursor-plugin/marketplace.json',
+    '.agents/plugins/marketplace.json',
+    '.github/plugin/marketplace.json',
+  ];
+  const pluginsReadme = () => readFileSync(join(repoRoot, 'plugins/README.md'), 'utf8');
+
+  it("CONTRIBUTING.md's client table gives every client its index", () => {
+    const rows = contributing()
+      .split('\n')
+      .filter((line) => line.startsWith('| ') && line.includes('plugin.json'));
+    for (const index of INDEXES) {
+      expect(
+        rows.some((row) => row.includes(index)),
+        index
+      ).toBe(true);
+    }
+    expect(rows.some((row) => /\|\s*none\s*\|$/.test(row))).toBe(false);
+  });
+
+  it('plugins/README.md has a new extension added to every index', () => {
+    const adding = pluginsReadme().split('## Adding an extension')[1] ?? '';
+    for (const index of INDEXES) expect(adding, index).toContain(index);
+  });
+
+  it("plugins/README.md sends the extension table's Install cell to the per-client table", () => {
+    const available = pluginsReadme().split('## Available extensions')[1]?.split('\n## ')[0] ?? '';
+    expect(available).toContain('(#installing-an-extension)');
+  });
+});
+
+describe('the plugin package README', () => {
+  const pluginReadme = () => readFileSync(join(repoRoot, 'plugins/formio-ai/README.md'), 'utf8');
+
+  it('names the GitHub Copilot CLI among the clients reading plugin.json', () => {
+    const row = pluginReadme()
+      .split('\n')
+      .find((line) => line.startsWith('| `plugin.json`'));
+    expect(row).toContain('GitHub Copilot CLI');
+  });
+
+  it("sends readers of other clients to the root README's install steps", () => {
+    expect(pluginReadme()).toContain(
+      'https://github.com/formio/ai#option-2-agent-plugin-installation'
+    );
   });
 });
 

@@ -10,7 +10,7 @@
 ### Green
 
 - [x] 1.3 Read OpenAI's marketplace reference for the `policy.authentication` value for a plugin with no Codex-managed sign-in and the accepted `category` values; record both in design.md's Open Questions as resolved
-- [x] 1.4 Add `.agents/plugins/marketplace.json` and `.github/plugin/marketplace.json`, and add `!.agents/plugins/` to `.gitignore`
+- [x] 1.4 Add `.agents/plugins/marketplace.json` and `.github/plugin/marketplace.json`, and change `.gitignore` to `**/.agents/*` plus `!/.agents/plugins/`
 
 ### Refactor
 
@@ -77,7 +77,7 @@
 
 ### Green
 
-- [x] 5.2 Write the runbook: each directory's route, its stated requirements, the listing text, the OpenAI choice between a skills-only and a desktop listing for a local MCP server, and the `awesome-copilot` source pinned to the release tag
+- [x] 5.2 Write the runbook: each directory's route, its stated requirements, the listing text, the OpenAI choice between a skills-only and a desktop listing for a local MCP server, and the `awesome-copilot` source pinned to the 40-character SHA of the release commit
 
 ### Refactor
 

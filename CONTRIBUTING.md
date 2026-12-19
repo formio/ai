@@ -30,7 +30,8 @@ Each plugin carries one manifest per client, and each client that installs from 
 | --- | --- | --- |
 | Claude Code | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json` — the core plugin by path, each extension from npm |
 | Cursor | `.cursor-plugin/plugin.json` | `.cursor-plugin/marketplace.json` — every plugin by path |
-| Agent Plugins (vendor-neutral) | `plugin.json`, plus `mcp.json` in the core plugin | none |
+| Codex | `plugin.json` (Agent Plugins), plus `mcp.json` in the core plugin | `.agents/plugins/marketplace.json` — every plugin by path, each with `policy` and `category` |
+| GitHub Copilot (the CLI and VS Code) | `plugin.json` (Agent Plugins), plus `mcp.json` in the core plugin | `.github/plugin/marketplace.json` — every plugin by path |
 
 ## Generated files
 
@@ -154,10 +155,10 @@ Submit at `cursor.com/marketplace/publish`. Cursor requires an open-source plugi
 
 #### OpenAI plugin directory
 
-One directory serves both ChatGPT and Codex. Submit from the OpenAI platform's plugins page by uploading a ZIP of the built plugin (`dist/plugin` after `pnpm build:plugin`). The submission needs a verified developer identity, passing skill scans, and test cases, and reads the listing from `extensions["com.openai"]`. Its standard review route covers remote MCP servers only, and `formio-mcp` runs locally over stdio, so choose one of the two routes it offers a plugin like ours:
+One directory serves both ChatGPT and Codex. Submit from the OpenAI platform's plugins page by uploading a ZIP built from `dist/plugin` after `pnpm build:plugin`. The submission needs a verified developer identity, passing skill scans, and test cases, and reads the listing from `extensions["com.openai"]`. Its standard review route covers remote MCP servers only, and `formio-mcp` runs locally over stdio, so choose one of the two routes it offers a plugin like ours:
 
-- **Skills only.** The listing carries the skills; `formio-mcp-setup` connects the server on first use, as it does for `npx skills add`.
-- **Desktop.** The plugin keeps its local server, for the desktop app only.
+- **Skills only.** The listing carries the skills; `formio-mcp-setup` connects the server on first use, as it does for `npx skills add`. Leave the server out of the ZIP: zip `plugin.json`, `assets/`, `skills/` and `README.md` only, without `mcp.json`, `server/`, `package.json`, `package-lock.json` or the vendor manifest directories, so the upload declares no local MCP server.
+- **Desktop.** The plugin keeps its local server, for the desktop app only. Zip all of `dist/plugin`.
 
 Record the choice with the submission rather than here; neither changes this repository.
 

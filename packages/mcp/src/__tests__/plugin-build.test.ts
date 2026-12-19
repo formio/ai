@@ -435,12 +435,16 @@ describe('pnpm test:plugin — smoke test', () => {
 
     // The build-output pass checks every extension's own build, never its
     // source: test:plugin builds each one into a scratch directory first.
-    it('3.7 checks each extension from a build of its own', () => {
+    it('3.7 checks each extension from a build of its own, and removes that build', () => {
       const extensions = fs
         .readdirSync(path.join(REPO_ROOT, 'plugins'))
         .filter((dir) => dir.startsWith('formio-ai-'));
+      const scratchDirs = () =>
+        fs.readdirSync(os.tmpdir()).filter((dir) => dir.startsWith('test-plugin-extensions-'));
+      const before = scratchDirs();
       const { status, stdout, stderr } = runSmokeTest();
       expect(status, stderr).toBe(0);
+      expect(scratchDirs().filter((dir) => !before.includes(dir))).toEqual([]);
       expect(extensions.length).toBeGreaterThan(0);
       for (const plugin of extensions) {
         expect(stdout).toMatch(new RegExp(`built ${plugin} for the build-output check`));
