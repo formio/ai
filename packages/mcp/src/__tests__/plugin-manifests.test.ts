@@ -287,15 +287,24 @@ describe('the Claude manifest and the marketplace source', () => {
   });
 
   // The Anthropic plugin directory reads this for its listing: a square PNG of
-  // 512 to 2048 pixels a side, under 2 MB.
-  it('names a square PNG icon the directory accepts', () => {
-    const icon = (readJson(CLAUDE_MANIFEST) as { icon?: string }).icon ?? '';
-    const file = path.join(PLUGIN_SRC, icon);
+  // 512 to 2048 pixels a side, under 2 MB. Every plugin is listed there.
+  it.each(
+    fs
+      .readdirSync(path.join(REPO_ROOT, 'plugins'))
+      .filter((dir) =>
+        fs.existsSync(path.join(REPO_ROOT, 'plugins', dir, '.claude-plugin/plugin.json'))
+      )
+  )('%s names a square PNG icon the directory accepts', (plugin) => {
+    const pluginDir = path.join(REPO_ROOT, 'plugins', plugin);
+    const icon =
+      (readJson(path.join(pluginDir, '.claude-plugin/plugin.json')) as { icon?: string }).icon ??
+      '';
+    const file = path.join(pluginDir, icon);
+    expect(icon, `${plugin} names no icon`).toMatch(/^\.\/assets\/.+\.png$/);
     const bytes = fs.readFileSync(file);
     const width = bytes.readUInt32BE(16);
     const height = bytes.readUInt32BE(20);
 
-    expect(icon).toBe('./assets/formio-logo.png');
     expect(bytes.subarray(1, 4).toString('ascii')).toBe('PNG');
     expect(width).toBe(height);
     expect(width).toBeGreaterThanOrEqual(512);

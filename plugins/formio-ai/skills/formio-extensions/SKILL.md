@@ -12,9 +12,9 @@ Some Form.io capabilities have a skill of their own that is installed separately
 
 One row per published extension. The Skill column is the extension skill's name; an install column says how to add it in that client.
 
-| Extension | Skill | Covers | Skills CLI install | Claude Code install | Cursor install |
-| --- | --- | --- | --- | --- | --- |
-| Universal Agent Gateway (UAG) | `formio-uag` | Agentic forms with the Form.io UAG 2.0: agents that fill in, triage, score or decide forms; a chat on a form; forms that fill themselves in from a description; the AI Document component; MCP clients on forms; "Agent: Run task" workflows; deploying the UAG and its engines | `npx skills add formio/uag` | `/plugin install formio-ai-uag@formio`, from the `formio` marketplace (`/plugin marketplace add formio/ai`); installs the core plugin with it | Not yet live — use the Skills CLI route |
+| Extension | Skill | Covers | Skills CLI install | Claude Code install | Cursor install | Codex install | GitHub Copilot install |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Universal Agent Gateway (UAG) | `formio-uag` | Agentic forms with the Form.io UAG 2.0: agents that fill in, triage, score or decide forms; a chat on a form; forms that fill themselves in from a description; the AI Document component; MCP clients on forms; "Agent: Run task" workflows; deploying the UAG and its engines | `npx skills add formio/uag` | `/plugin install formio-ai-uag@formio`, from the `formio` marketplace (`/plugin marketplace add formio/ai`); installs the core plugin with it | Link the `formio-ai-uag` plugin folder from the same `formio/ai` clone the core plugin was linked from into `~/.cursor/plugins/local/`, then restart Cursor; the commands are at https://github.com/formio/ai#cursor | In the Codex CLI, `/plugins`, open the **Form.io** marketplace (`codex plugin marketplace add formio/ai`) and install `formio-ai-uag`; the Codex IDE extension loads no plugins, so give it the Skills CLI route | `copilot plugin install formio-ai-uag@formio`, from the `formio` marketplace (`copilot plugin marketplace add formio/ai`); in VS Code, install `formio-ai-uag` from the same marketplace under **Browse** in the Agent Customizations editor |
 
 ## Match the request to a row
 
@@ -27,7 +27,7 @@ Check whether the row's skill is in your list of available skills, under its bar
 ## When the extension is not installed
 
 1. Tell the user which extension covers the request and why it is a separate install: it is published apart from this library so projects that do not use it do not carry it.
-2. Give the row's install route for the client you are running in. For a client the table has no column for, or whose column is not yet live, give the Skills CLI route.
+2. Offer the extension by the same route this library was installed by. If its skills are loaded from a `.agents/skills/` directory, or the user installed them with `npx skills add`, give the Skills CLI route. If they came in as a plugin — the client lists them under a namespaced name such as `formio-ai:formio-extensions`, or the user says so — give the row's install route for the client you are running in. For a client the table has no column for, or when you cannot tell, give the Skills CLI route, and offer it too if the plugin route fails: it works in every skills-capable client.
 3. Say that their client may need a reload or a new session before the new skill is listed, and that you will continue once it is.
 4. Wait for them. Do not run the install yourself: installing software is the user's decision, and some clients need a reload you cannot perform.
 

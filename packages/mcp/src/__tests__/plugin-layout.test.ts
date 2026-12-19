@@ -7,6 +7,7 @@
 // carries is fixed: Claude Code, Cursor, and the vendor-neutral Agent Plugins
 // manifest.
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -20,8 +21,20 @@ const CLIENT_MANIFESTS = [
   'plugin.json',
 ];
 
-// Each client's marketplace index, at the location that client reads.
-const MARKETPLACE_INDEXES = ['.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json'];
+// Each client's marketplace index, at the location that client reads: Claude
+// Code, Cursor, Codex, and GitHub Copilot (the CLI and VS Code).
+const CODEX_INDEX = '.agents/plugins/marketplace.json';
+const COPILOT_INDEX = '.github/plugin/marketplace.json';
+const MARKETPLACE_INDEXES = [
+  '.claude-plugin/marketplace.json',
+  '.cursor-plugin/marketplace.json',
+  CODEX_INDEX,
+  COPILOT_INDEX,
+];
+
+// The indexes that list every plugin directory by path. Claude Code's lists
+// extensions from npm instead.
+const PATH_INDEXES = ['.cursor-plugin/marketplace.json', CODEX_INDEX, COPILOT_INDEX];
 
 type Json = Record<string, unknown>;
 
@@ -41,6 +54,13 @@ function pluginDirectories(): string[] {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
+}
+
+// A path source is a string (`./plugins/x`) or Codex's `{ source: 'local', path }`.
+function pathSourceOf(entry: MarketplaceEntry): string | undefined {
+  if (typeof entry.source === 'string') return entry.source;
+  const source = entry.source as { source?: string; path?: string } | undefined;
+  return source?.source === 'local' ? source.path : undefined;
 }
 
 function entriesOf(index: string): MarketplaceEntry[] {
@@ -105,26 +125,68 @@ describe('each client marketplace index lives at the repository root', () => {
     });
   });
 
-  it('Cursor lists every plugin by path', () => {
-    const entries = entriesOf('.cursor-plugin/marketplace.json');
-    expect(entries.map((entry) => [entry.name, entry.source])).toEqual(
+  it.each(PATH_INDEXES)('%s lists every plugin by path', (index) => {
+    const entries = entriesOf(index);
+    expect(entries.map((entry) => [entry.name, pathSourceOf(entry)])).toEqual(
       pluginDirectories().map((dir) => [dir, `./plugins/${dir}`])
     );
+  });
+
+  it('Codex gives every entry the policy and category it requires', () => {
+    const missing = (
+      entriesOf(CODEX_INDEX) as Array<
+        MarketplaceEntry & { policy?: Record<string, unknown>; category?: unknown }
+      >
+    ).filter(
+      (entry) =>
+        entry.policy?.installation !== 'AVAILABLE' ||
+        typeof entry.policy?.authentication !== 'string' ||
+        typeof entry.category !== 'string' ||
+        entry.category === ''
+    );
+    expect(missing.map((entry) => entry.name)).toEqual([]);
+  });
+
+  it('Copilot names the marketplace and its owner', () => {
+    const index = readJson(path.join(REPO_ROOT, COPILOT_INDEX)) as {
+      name?: unknown;
+      owner?: { name?: unknown };
+    };
+    expect(typeof index.name).toBe('string');
+    expect(index.owner?.name).toBe('Form.io');
+  });
+
+  // .gitignore ignores .agents/ for local `npx skills add` installs, at any
+  // depth. `--no-index` asks the rules alone: without it git never reports a
+  // tracked file as ignored, so the check could not fail.
+  const isIgnored = (file: string) =>
+    spawnSync('git', ['check-ignore', '-q', '--no-index', file], { cwd: REPO_ROOT }).status === 0;
+
+  it('tracks the Codex index despite the ignored .agents/ directory', () => {
+    expect(isIgnored(CODEX_INDEX), `${CODEX_INDEX} is ignored by git`).toBe(false);
+  });
+
+  it.each([
+    '.agents/skills/formio-form/SKILL.md',
+    'examples/demo/.agents/skills/formio-form/SKILL.md',
+    'examples/demo/.agents/plugins/marketplace.json',
+  ])('ignores the skills-CLI install at %s', (file) => {
+    expect(isIgnored(file), `${file} is not ignored by git`).toBe(true);
   });
 
   it.each(MARKETPLACE_INDEXES)(
     'every path source in %s names a plugin directory of the same name',
     (index) => {
       const dangling = entriesOf(index)
-        .filter((entry) => typeof entry.source === 'string')
+        .filter((entry) => pathSourceOf(entry) !== undefined)
         .flatMap((entry) => {
-          const dir = path.resolve(REPO_ROOT, entry.source as string);
+          const dir = path.resolve(REPO_ROOT, pathSourceOf(entry) as string);
           const manifest = path.join(dir, '.claude-plugin/plugin.json');
           const insidePlugins = path.dirname(dir) === PLUGINS_ROOT;
           const declared = fs.existsSync(manifest) ? readJson(manifest).name : undefined;
           return insidePlugins && declared === entry.name
             ? []
-            : [`${index} entry ${entry.name} → ${String(entry.source)}`];
+            : [`${index} entry ${entry.name} → ${String(pathSourceOf(entry))}`];
         });
       expect(dangling).toEqual([]);
     }
@@ -156,8 +218,14 @@ describe('repository configuration follows the layout', () => {
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line !== '' && !line.startsWith('#'));
-    const manifestDirectories = MARKETPLACE_INDEXES.map((index) => path.dirname(index));
-    expect(ignored).toEqual(expect.arrayContaining(['plugins', ...manifestDirectories]));
+    // A directory is excluded when it, or a directory above it, is listed.
+    const excluded = (dir: string): boolean =>
+      dir !== '.' && (ignored.includes(dir) || excluded(path.dirname(dir)));
+    const included = MARKETPLACE_INDEXES.map((index) => path.dirname(index)).filter(
+      (dir) => !excluded(dir)
+    );
+    expect(ignored).toContain('plugins');
+    expect(included).toEqual([]);
     expect(ignored).not.toContain('plugin');
   });
 });

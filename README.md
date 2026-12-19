@@ -49,22 +49,73 @@ The command installs the skill library into `.agents/skills/` folder within your
 
 ### Option 2: Agent Plugin Installation
 
-If your agent supports plugins, installing the plugin is an **alternative** to the command above. A plugin install already includes the skills *and* the MCP server:
+If your agent supports plugins, installing the plugin is an **alternative** to the command above. A plugin install already includes the skills *and* the MCP server. Each extension is a plugin of its own, installed beside `formio-ai` the same way; it uses `formio-ai`'s MCP server rather than starting one of its own.
+
+The Claude Code install is verified end to end. The other clients' steps follow each client's own documentation, and `pnpm check:clients` confirms that every client's marketplace index resolves to the skills and MCP server it would load, but not every client has been tried by hand yet. If an install fails for you, please [open an issue](https://github.com/formio/ai/issues) naming the client and its version.
+
+| Client | `formio-ai` | `formio-ai-uag` |
+| --- | --- | --- |
+| Claude Code | Skills and MCP server | Skills |
+| Cursor | Skills and MCP server | Skills |
+| Codex | Skills and MCP server | Skills |
+| GitHub Copilot CLI | Skills and MCP server | Skills |
+| VS Code | Skills and MCP server | Skills |
+| Codex IDE extension | Skills only, with `npx skills add formio/ai` | Skills only, with `npx skills add formio/uag` |
+| Any other skills-capable agent | Skills only, with `npx skills add formio/ai` | Skills only, with `npx skills add formio/uag` |
 
 #### Claude Code
+
 ```
 /plugin marketplace add https://github.com/formio/ai.git
 /plugin install formio-ai@formio
 ```
 
+Add an extension with `/plugin install formio-ai-uag@formio`.
+
 #### Cursor
-Plugin installation coming soon
+
+Cursor loads plugins from its local plugins folder. Clone this repository once, link the plugin into that folder, and restart Cursor:
+
+```bash
+git clone https://github.com/formio/ai.git ~/.cursor/formio-ai
+mkdir -p ~/.cursor/plugins/local
+ln -s ~/.cursor/formio-ai/plugins/formio-ai ~/.cursor/plugins/local/formio-ai
+```
+
+Link `plugins/formio-ai-uag` the same way to add the extension. `git -C ~/.cursor/formio-ai pull` updates both.
 
 #### Codex
-Plugin installation coming soon
 
-#### Copilot
-Plugin installation coming soon
+```bash
+codex plugin marketplace add formio/ai
+```
+
+Then run `/plugins` in the Codex CLI, open the **Form.io** marketplace, and install `formio-ai` (and `formio-ai-uag` for the extension). The skills load in your next session. The Codex IDE extension does not load plugins; there, use `npx skills add formio/ai` from Option 1.
+
+#### GitHub Copilot CLI
+
+```bash
+copilot plugin marketplace add formio/ai
+copilot plugin install formio-ai@formio
+```
+
+Add an extension with `copilot plugin install formio-ai-uag@formio`.
+
+#### VS Code
+
+Turn on agent plugins with the `chat.plugins.enabled` setting, then add this repository as a plugin marketplace:
+
+```json
+"chat.plugins.marketplaces": ["formio/ai"]
+```
+
+Then install `formio-ai` from **Browse** in the Agent Customizations editor. Or paste this URL into your browser's address bar; it adds the marketplace and installs the plugin in one step after you confirm:
+
+```text
+vscode://chat-plugin/install?source=formio%2Fai&plugin=formio-ai
+```
+
+Plugins installed with the GitHub Copilot CLI also appear in VS Code.
 
 ### Project Setup <!-- omit from toc -->
 
@@ -171,7 +222,7 @@ Some Form.io capabilities ship as an **extension**: a plugin of its own, install
 
 | Extension | Skill | What it does | Install |
 | --- | --- | --- | --- |
-| [Universal Agent Gateway (UAG)](./plugins/formio-ai-uag/) | `formio-uag` | Makes forms agent-ready with the Form.io UAG 2.0 — designs tasks and their `uag*` properties, deploys the UAG and its model engines, and wires applications to it: conversation forms over MCP, the chat widget, Agentic Formflow (the Agent API and `@formio/uag-js`), and agentic workflows with the "Agent: Run task" action. | Claude Code: `/plugin install formio-ai-uag@formio`. Any skills-capable agent: `npx skills add formio/uag`. |
+| [Universal Agent Gateway (UAG)](./plugins/formio-ai-uag/) | `formio-uag` | Makes forms agent-ready with the Form.io UAG 2.0 — designs tasks and their `uag*` properties, deploys the UAG and its model engines, and wires applications to it: conversation forms over MCP, the chat widget, Agentic Formflow (the Agent API and `@formio/uag-js`), and agentic workflows with the "Agent: Run task" action. | Claude Code: `/plugin install formio-ai-uag@formio`. Other plugin clients: install `formio-ai-uag` from the same marketplace as `formio-ai` ([see above](#option-2-agent-plugin-installation)). Any skills-capable agent: `npx skills add formio/uag`. |
 
 > **Many skills installed?** Claude Code lists every installed skill's description within a budget of 1% of the model's context window (about 8,000 characters on a 200k-token model) and, over it, keeps only the names of the skills you use least, so it is less likely to choose them on its own. This library keeps its descriptions under 7,200 characters combined, which leaves room in that listing for an extension or two, but every other skill and plugin you have installed shares the same budget. If Form.io requests stop reaching the right skill, check the Skills row in `/context`, and raise the budget with the `skillListingBudgetFraction` setting (for example `0.02`) or the `SLASH_COMMAND_TOOL_CHAR_BUDGET` environment variable.
 

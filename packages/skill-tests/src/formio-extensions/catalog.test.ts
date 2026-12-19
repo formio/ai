@@ -24,6 +24,8 @@ const COLUMNS = [
   'Skills CLI install',
   'Claude Code install',
   'Cursor install',
+  'Codex install',
+  'GitHub Copilot install',
 ] as const;
 
 type Row = Record<(typeof COLUMNS)[number], string>;
@@ -151,7 +153,23 @@ describe('the registry', () => {
     const uag = registry().find((row) => row.Skill === '`formio-uag`');
     expect(uag?.['Skills CLI install']).toBe('`npx skills add formio/uag`');
     expect(uag?.['Claude Code install']).toContain('`/plugin install formio-ai-uag@formio`');
-    expect(uag?.['Cursor install']).toMatch(/not yet live/i);
+    expect(uag?.['Cursor install']).toContain('`formio-ai-uag`');
+    expect(uag?.['Cursor install']).toContain('~/.cursor/plugins/local/');
+    expect(uag?.['Cursor install']).toContain('https://github.com/formio/ai#cursor');
+    expect(uag?.['Codex install']).toContain('`formio-ai-uag`');
+    expect(uag?.['Codex install']).toContain('IDE extension');
+    expect(uag?.['GitHub Copilot install']).toContain(
+      '`copilot plugin install formio-ai-uag@formio`'
+    );
+    expect(uag?.['GitHub Copilot install']).toContain('VS Code');
+  });
+
+  // Every client with a marketplace index has its plugin route
+  // (`multi-client-distribution` spec), so no column sends the user elsewhere.
+  it('marks no plugin route as not yet live', () => {
+    for (const row of registry()) {
+      expect(Object.values(row).join(' | '), row.Skill).not.toMatch(/not yet live/i);
+    }
   });
 });
 
@@ -170,6 +188,16 @@ describe('the catalog body', () => {
     expect(missing).toMatch(/do not run/i);
     expect(missing).toMatch(/from (memory|general knowledge)/i);
     expect(missing).toMatch(/core skill owns/i);
+  });
+
+  // A core library installed with the Skills CLI has no plugin, and in Cursor
+  // no clone to link from: the extension goes in the way the core came in.
+  it('offers the extension by the route the core library was installed by', () => {
+    const missing =
+      read().match(/^## When the extension is not installed\n([\s\S]*?)(?=^## )/m)?.[1] ?? '';
+    expect(missing).toMatch(/same route/i);
+    expect(missing).toContain('.agents/skills/');
+    expect(missing).toMatch(/namespaced/);
   });
 
   it('says what is lost when the user declines', () => {

@@ -62,7 +62,9 @@ examples/demos/recordings/
 # anyone running `npx skills add formio/ai` here — the same additive-discovery
 # problem the OpenSpec mirrors above describe. `.claude/skills/formio-*` remains
 # tracked, because those symlinks point into this repository's own plugins/formio-ai/skills/.
-.agents/
+**/.agents/*
+# …except the root Codex marketplace index, which lists this repository's own plugins.
+!/.agents/plugins/
 agent/
 .claude/skills/angular-*
 skills-lock.json

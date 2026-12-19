@@ -1,0 +1,20 @@
+{
+  "name": "formio",
+  "owner": {
+    "name": "Form.io",
+    "email": "support@form.io"
+  },
+  "metadata": {
+    "description": "Form.io plugins for GitHub Copilot and VS Code: the Form.io MCP server and skill library, and the Form.io extensions installed beside it."
+  },
+  "plugins": [
+    {
+      "name": "formio-ai",
+      "source": "./plugins/formio-ai"
+    },
+    {
+      "name": "formio-ai-uag",
+      "source": "./plugins/formio-ai-uag"
+    }
+  ]
+}

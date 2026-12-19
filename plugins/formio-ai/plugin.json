@@ -11,5 +11,28 @@
   "homepage": "https://form.io",
   "repository": "https://github.com/formio/ai",
   "license": "MIT",
-  "keywords": ["formio", "form.io", "forms", "backend", "mcp", "skills", "rbac", "low-code"]
+  "keywords": ["formio", "form.io", "forms", "backend", "mcp", "skills", "rbac", "low-code"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Form.io",
+        "shortDescription": "Build apps on Form.io",
+        "longDescription": "Build applications on the Form.io platform. Bundles the Form.io MCP server with a skill library covering app orchestration, form building, resource planning, JSON schema authoring, actions, authentication, the @formio/js SDK, and the full Form.io REST surface, plus a catalog of the Form.io extensions installed separately, such as agentic forms with the Universal Agent Gateway (UAG).",
+        "developerName": "Form.io",
+        "category": "Developer Tools",
+        "capabilities": ["Read", "Write"],
+        "defaultPrompt": [
+          "Build an app on Form.io to track equipment inspections.",
+          "Build a multi-page intake form and save it to my Form.io project.",
+          "Embed my Form.io contact form in this React page."
+        ],
+        "brandColor": "#6AB445",
+        "logo": "./assets/formio-logo.png",
+        "composerIcon": "./assets/formio-logo.png",
+        "websiteURL": "https://form.io",
+        "privacyPolicyURL": "https://form.io/privacy/",
+        "termsOfServiceURL": "https://form.io/terms/"
+      }
+    }
+  }
 }

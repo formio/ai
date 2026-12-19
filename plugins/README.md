@@ -28,7 +28,7 @@ The core library covers what nearly every Form.io project needs: applications, f
 
 | Extension | Skill | Package | What it covers | Install |
 | --- | --- | --- | --- | --- |
-| [Universal Agent Gateway (UAG)](./formio-ai-uag/) | `formio-uag` | `@formio/ai-uag` | Agentic forms with the Form.io UAG 2.0: agent-ready forms, tasks and `uag*` properties, the chat widget, Agentic Formflow, "Agent: Run task" workflows, MCP clients on forms, and deploying the UAG and its engines | `npx skills add formio/uag`, or in Claude Code `/plugin install formio-ai-uag@formio` |
+| [Universal Agent Gateway (UAG)](./formio-ai-uag/) | `formio-uag` | `@formio/ai-uag` | Agentic forms with the Form.io UAG 2.0: agent-ready forms, tasks and `uag*` properties, the chat widget, Agentic Formflow, "Agent: Run task" workflows, MCP clients on forms, and deploying the UAG and its engines | `npx skills add formio/uag`, `/plugin install formio-ai-uag@formio` in Claude Code, or the `formio-ai-uag` plugin in another client ([how](#installing-an-extension)) |
 
 Planned: PDF, eSign+ and the Enterprise Form Builder.
 
@@ -39,8 +39,11 @@ An extension needs the core library, so install the core library first or with i
 | Client | Core library | Extension |
 | --- | --- | --- |
 | Claude Code | `/plugin marketplace add formio/ai`, then `/plugin install formio-ai@formio` | `/plugin install formio-ai-<name>@formio`. The marketplace entry declares the core plugin as a dependency, so it is installed with the extension (Claude Code 2.1.319 or later). |
-| Any skills-capable agent | `npx skills add formio/ai` | `npx skills add formio/<name>` |
-| Cursor | the `formio-ai` plugin | Not yet live: use the Skills CLI route. |
+| Cursor | Clone `formio/ai` and link `plugins/formio-ai` into `~/.cursor/plugins/local/` ([steps](../README.md#cursor)) | Link `plugins/formio-ai-<name>` from the same clone the same way. |
+| Codex CLI | `codex plugin marketplace add formio/ai`, then install `formio-ai` from `/plugins` | Install `formio-ai-<name>` from the same marketplace. |
+| GitHub Copilot CLI | `copilot plugin marketplace add formio/ai`, then `copilot plugin install formio-ai@formio` | `copilot plugin install formio-ai-<name>@formio` |
+| VS Code | Add `formio/ai` to `chat.plugins.marketplaces`, then install `formio-ai` ([steps](../README.md#vs-code)) | Install `formio-ai-<name>` from the same marketplace. |
+| Any skills-capable agent, including the Codex IDE extension | `npx skills add formio/ai` | `npx skills add formio/<name>` |
 
 Your client may need a reload or a new session before a newly installed skill appears in its list. You do not have to remember any of this: ask for what you want, and if an extension is missing, the `formio-extensions` skill gives you the right command for the client you are running in.
 
@@ -225,7 +228,7 @@ Two install routes serve each extension, and the Skills CLI must never offer an 
 1. **Create `plugins/formio-ai-<name>/`** with the layout above. In `package.json`, set the name `@formio/ai-<name>`, version `0.0.0`, the `files` list, `publishConfig.directory` `../../dist/extensions/<name>`, `prepublishOnly` `pnpm -w build:extension <name>`, and `formioExtension.installRepository` set to the public repository the Skills CLI installs from. Name all three manifests `formio-ai-<name>`. Then run `pnpm install`, which picks up the new workspace package.
 2. **Write the skill** under `skills/`, with a three-clause description and the core-check paragraph directly before its preflight. If it documents an execution surface, add a `## Security` section written for that surface. Add a dev symlink at `.claude/skills/<skill>` so the skill is live in this repository.
 3. **Register it in the catalog.** Add a registry row to `plugins/formio-ai/skills/formio-extensions/SKILL.md`, and add one trigger group of at most 200 characters to its description. Then run the routing eval (`packages/skill-tests/evals/skill-routing/`) before and after the change, in the `core` profile and in the new `core+<name>` profile, which comes from the directory. Add prompts that expect the catalog under `core` and the extension's skill under `core+<name>`.
-4. **List it in the `formio` marketplace.** Add a `formio-ai-<name>` entry with an `npm` source and `"dependencies": ["formio-ai"]`, then run `pnpm sync:versions` to write its pin.
+4. **List it in every marketplace index.** In `.claude-plugin/marketplace.json`, add a `formio-ai-<name>` entry with an `npm` source and `"dependencies": ["formio-ai"]`, then run `pnpm sync:versions` to write its pin. In `.cursor-plugin/marketplace.json` and `.github/plugin/marketplace.json`, add an entry with the path source `./plugins/formio-ai-<name>`. In `.agents/plugins/marketplace.json` (Codex), add one with `{ "source": "local", "path": "./plugins/formio-ai-<name>" }`, the same `policy` and `category` as the core's entry. `pnpm check:clients` then shows what each client would install.
 5. **Document it.** Add a row to [Available extensions](#available-extensions) here and to the Extensions table in the [root README](../README.md#extensions), and add a changeset for the first release.
 6. **Prepare the install repository.** Grant the `EXTENSION_SYNC_TOKEN` account contents and pull-request write access to it. Check that it holds no agent-skill directories the Skills CLI would also offer. A new npm package name may need its first publish done by hand before npm will let you configure a trusted publisher for it.
 

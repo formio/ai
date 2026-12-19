@@ -1,0 +1,32 @@
+{
+  "name": "formio",
+  "interface": {
+    "displayName": "Form.io"
+  },
+  "plugins": [
+    {
+      "name": "formio-ai",
+      "source": {
+        "source": "local",
+        "path": "./plugins/formio-ai"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "formio-ai-uag",
+      "source": {
+        "source": "local",
+        "path": "./plugins/formio-ai-uag"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

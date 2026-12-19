@@ -8,6 +8,8 @@
     "openspec/**",
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/marketplace.json",
+    ".agents/plugins/marketplace.json",
+    ".github/plugin/marketplace.json",
     "server.json"
   ],
   "tasks": {
