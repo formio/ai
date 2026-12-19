@@ -39,8 +39,11 @@ An extension needs the core library, so install the core library first or with i
 | Client | Core library | Extension |
 | --- | --- | --- |
 | Claude Code | `/plugin marketplace add formio/ai`, then `/plugin install formio-ai@formio` | `/plugin install formio-ai-<name>@formio`. The marketplace entry declares the core plugin as a dependency, so it is installed with the extension (Claude Code 2.1.319 or later). |
-| Any skills-capable agent | `npx skills add formio/ai` | `npx skills add formio/<name>` |
-| Cursor | the `formio-ai` plugin | Not yet live: use the Skills CLI route. |
+| Cursor | Clone `formio/ai` and link `plugins/formio-ai` into `~/.cursor/plugins/local/` ([steps](../README.md#cursor)) | Link `plugins/formio-ai-<name>` from the same clone the same way. |
+| Codex CLI | `codex plugin marketplace add formio/ai`, then install `formio-ai` from `/plugins` | Install `formio-ai-<name>` from the same marketplace. |
+| GitHub Copilot CLI | `copilot plugin marketplace add formio/ai`, then `copilot plugin install formio-ai@formio` | `copilot plugin install formio-ai-<name>@formio` |
+| VS Code | Add `formio/ai` to `chat.plugins.marketplaces`, then install `formio-ai` ([steps](../README.md#vs-code)) | Install `formio-ai-<name>` from the same marketplace. |
+| Any skills-capable agent, including the Codex IDE extension | `npx skills add formio/ai` | `npx skills add formio/<name>` |
 
 Your client may need a reload or a new session before a newly installed skill appears in its list. You do not have to remember any of this: ask for what you want, and if an extension is missing, the `formio-extensions` skill gives you the right command for the client you are running in.
 

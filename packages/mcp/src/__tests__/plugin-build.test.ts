@@ -433,6 +433,20 @@ describe('pnpm test:plugin — smoke test', () => {
       }
     }, 60_000);
 
+    // The build-output pass checks every extension's own build, never its
+    // source: test:plugin builds each one into a scratch directory first.
+    it('3.7 checks each extension from a build of its own', () => {
+      const extensions = fs
+        .readdirSync(path.join(REPO_ROOT, 'plugins'))
+        .filter((dir) => dir.startsWith('formio-ai-'));
+      const { status, stdout, stderr } = runSmokeTest();
+      expect(status, stderr).toBe(0);
+      expect(extensions.length).toBeGreaterThan(0);
+      for (const plugin of extensions) {
+        expect(stdout).toMatch(new RegExp(`built ${plugin} for the build-output check`));
+      }
+    }, 60_000);
+
     it('3.3 confirms formio-api/ and formio-schema/ skills are present', () => {
       const { status, stdout } = runSmokeTest();
       expect(status).toBe(0);

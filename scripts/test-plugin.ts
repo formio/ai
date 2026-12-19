@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildExtension } from './build-extension.js';
 import { checkClientInstalls } from './check-client-installs.js';
+import { extensionNames, pluginNameOf } from './extensions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
@@ -327,18 +329,29 @@ async function exerciseVendoredServer() {
 }
 
 // Every client's marketplace index must resolve to a plugin that client can
-// load, from the source tree and from the build this smoke test exercises.
+// load, from the source tree and from the build. dist/plugin is the core's
+// build; each extension is built here into a scratch directory, so the
+// build-output pass never falls back to an extension's source.
+function buildExtensionsForCheck(): Record<string, string> {
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'test-plugin-extensions-'));
+  return Object.fromEntries(
+    extensionNames().map((name) => {
+      const plugin = pluginNameOf(name);
+      try {
+        const outDir = buildExtension({ name, outDir: path.join(scratch, name) });
+        console.log(`✓ built ${plugin} for the build-output check`);
+        return [plugin, outDir];
+      } catch (error) {
+        return fail(`${plugin} does not build: ${(error as Error).message}`);
+      }
+    })
+  );
+}
+
 function validateClientInstalls() {
-  const builtExtension = path.join(REPO_ROOT, 'dist/extensions/uag');
   for (const [label, directories] of [
     ['source tree', {}],
-    [
-      'build output',
-      {
-        'formio-ai': DIST_PLUGIN,
-        ...(fs.existsSync(builtExtension) ? { 'formio-ai-uag': builtExtension } : {}),
-      },
-    ],
+    ['build output', { 'formio-ai': DIST_PLUGIN, ...buildExtensionsForCheck() }],
   ] as const) {
     const { installs, problems } = checkClientInstalls({ root: REPO_ROOT, directories });
     if (problems.length > 0) fail(`client installs (${label}):\n  ${problems.join('\n  ')}`);

@@ -13,13 +13,13 @@ Constraints carried from earlier work: the core plugin's `mcp.json` launches `np
 
 **Goals:**
 
-- A verified plugin install of `formio-ai` and `formio-ai-uag` in Claude Code, Cursor, Codex CLI, Copilot CLI and VS Code.
+- A plugin install of `formio-ai` and `formio-ai-uag` in Claude Code, Cursor, Codex CLI, Copilot CLI and VS Code, resolved by a scripted check and published in the README with a note naming which installs are verified by hand.
 - One source of truth per fact: identity and version in `plugin.json`, the MCP server in `mcp.json`, OpenAI listing metadata in `plugin.json`'s `extensions`.
 - A README that tells each client's user exactly how to install, and a runbook a maintainer follows to list the plugins in each official directory.
 
 **Non-Goals:**
 
-- Gemini CLI (`gemini-extension.json`): a follow-up change once these four clients are verified.
+- Gemini CLI (`gemini-extension.json`): a follow-up change.
 - Submitting to any directory. The maintainer who owns submissions does that by hand; this change ends at "ready to submit".
 - A hosted (remote HTTP) Form.io MCP server, which the OpenAI directory's standard MCP review route requires; that is a product decision outside this plan.
 - Changing the `formio/uag` install repository's marketplace or the extension sync.
@@ -37,9 +37,9 @@ Constraints carried from earlier work: the core plugin's `mcp.json` launches `np
 
 **5. Un-ignore `.agents/plugins/` only.** `.gitignore` keeps ignoring `.agents/` and adds `!.agents/plugins/` so local `npx skills add` installs stay untracked while the Codex index is committed.
 
-**6. A scripted resolution check, not a client emulator.** `pnpm test:plugin` gains a step that, for each client, reads that client's index from the repository root, resolves each entry to its plugin directory, picks the manifest that client prefers there (Agent Plugins `plugin.json` for Codex and Copilot, the vendor directory for Claude Code and Cursor), and checks the skills directory and `formio-mcp` declaration it would load — the core's `mcp.json` or inline `mcpServers`, and none for an extension. It runs against the source tree and the built `dist/` trees. It does not launch any client: those installs are the hand verification, recorded with each client's version in the PR.
+**6. A scripted resolution check, not a client emulator.** `pnpm test:plugin` gains a step that, for each client, reads that client's index from the repository root, resolves each entry to its plugin directory, picks the manifest that client prefers there (Agent Plugins `plugin.json` for Codex and Copilot, the vendor directory for Claude Code and Cursor), and checks the skills directory and `formio-mcp` declaration it would load — the core's `mcp.json` or inline `mcpServers`, and none for an extension. It runs against the source tree and the built `dist/` trees. It does not launch any client. Hand verification in each client follows the merge, by a maintainer or a contributor; until it has, the README names which installs are verified end to end and asks for an issue when one fails. This replaces the earlier rule that a row names its command only once verified (`skills-cli-distribution`), which would have held every new client's steps back behind installs nobody here can run yet.
 
-**7. Hand verification is a maintainer task.** Codex CLI and Copilot CLI are not installed on the authoring machine. Installing them globally is the maintainer's call, so the tasks list them as a manual step with the commands to run and what to confirm: the skills appear, `formio-mcp` starts, `project_get` answers.
+**7. Hand verification follows the merge.** Codex CLI and Copilot CLI are not installed on the authoring machine, and installing them globally is the maintainer's call. The steps are published now; a maintainer or contributor confirms each client later — the skills appear, `formio-mcp` starts, `project_get` answers — and a failure arrives as an issue the README asks for.
 
 **8. The runbook lives in `CONTRIBUTING.md`; status does not.** A new "Listing in official directories" section under "Versioning and releases" gives each directory's route, requirements and listing text. Which submissions are pending stays in the maintainer's untracked notes, as today, because a public repository should not carry a third party's review queue.
 

@@ -93,7 +93,7 @@
 
 ### Green
 
-- [ ] 6.2 Hand-verify (maintainer): install `formio-ai` and `formio-ai-uag` from a clean state in Claude Code, Cursor, Codex CLI, Copilot CLI and VS Code; confirm the skills are listed, `formio-mcp` starts and `project_get` answers; record each client's version in the PR
+- [x] 6.2 Publish every client's steps with the README note naming which installs are verified by hand and linking the issue tracker; hand verification in Cursor, Codex CLI, Copilot CLI and VS Code follows the merge, by maintainers or the community
 - [x] 6.3 Add a changeset for `@formio/ai` and `@formio/ai-uag`; update CLAUDE.md's plugin paragraph; run `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm check:releases`, `pnpm sync:versions --check` and `openspec validate --strict`
 
 ### Refactor

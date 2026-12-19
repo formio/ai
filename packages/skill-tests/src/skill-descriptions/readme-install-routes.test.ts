@@ -96,6 +96,32 @@ describe('README install routes', () => {
     );
   });
 
+  // A fresh machine has no local plugins folder, and `ln -s` will not make one.
+  it("creates Cursor's local plugins folder before linking into it", () => {
+    const cursor = clientSections().find((section) => section.client === 'Cursor')?.body ?? '';
+    const mkdir = cursor.indexOf('mkdir -p ~/.cursor/plugins/local');
+    expect(mkdir, 'Cursor steps must create ~/.cursor/plugins/local').toBeGreaterThan(-1);
+    expect(mkdir).toBeLessThan(cursor.indexOf('ln -s'));
+  });
+
+  // GitHub strips `vscode://` hrefs, so a link renders as dead text there: the
+  // URL is given in a code block the reader can copy instead.
+  it('gives the VS Code install URL as copyable text rather than a link', () => {
+    const vscode = clientSections().find((section) => section.client === 'VS Code')?.body ?? '';
+    expect(vscode).not.toMatch(/\]\(vscode:\/\//);
+    expect(vscode).toMatch(/```[a-z]*\nvscode:\/\/chat-plugin\/install\?[^\n]+\n```/);
+  });
+
+  // Commands are published before every client has been tried by hand
+  // (`skills-cli-distribution` spec): the README says which installs are
+  // verified end to end and asks readers to report one that fails.
+  it('says which installs are verified by hand and asks for reports', () => {
+    const intro = gettingStarted().split(/^#### /m)[0];
+    expect(intro).toMatch(/verified/i);
+    expect(intro).toContain('pnpm check:clients');
+    expect(intro).toMatch(/github\.com\/formio\/ai\/issues/);
+  });
+
   // The Codex IDE extension does not load plugins; its users take the skills route.
   it('sends the Codex IDE extension to the skills-only route', () => {
     const codex = clientSections().find((section) => section.client === 'Codex')?.body ?? '';

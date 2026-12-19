@@ -156,10 +156,22 @@ describe('each client marketplace index lives at the repository root', () => {
     expect(index.owner?.name).toBe('Form.io');
   });
 
-  // .gitignore ignores .agents/ for local `npx skills add` installs.
+  // .gitignore ignores .agents/ for local `npx skills add` installs, at any
+  // depth. `--no-index` asks the rules alone: without it git never reports a
+  // tracked file as ignored, so the check could not fail.
+  const isIgnored = (file: string) =>
+    spawnSync('git', ['check-ignore', '-q', '--no-index', file], { cwd: REPO_ROOT }).status === 0;
+
   it('tracks the Codex index despite the ignored .agents/ directory', () => {
-    const ignored = spawnSync('git', ['check-ignore', '-q', CODEX_INDEX], { cwd: REPO_ROOT });
-    expect(ignored.status, `${CODEX_INDEX} is ignored by git`).toBe(1);
+    expect(isIgnored(CODEX_INDEX), `${CODEX_INDEX} is ignored by git`).toBe(false);
+  });
+
+  it.each([
+    '.agents/skills/formio-form/SKILL.md',
+    'examples/demo/.agents/skills/formio-form/SKILL.md',
+    'examples/demo/.agents/plugins/marketplace.json',
+  ])('ignores the skills-CLI install at %s', (file) => {
+    expect(isIgnored(file), `${file} is not ignored by git`).toBe(true);
   });
 
   it.each(MARKETPLACE_INDEXES)(

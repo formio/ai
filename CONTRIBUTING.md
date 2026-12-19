@@ -146,7 +146,7 @@ Before each submission, re-read the directory's current requirements; these form
 
 #### Claude plugin directory
 
-Submit and manage the listing at `claude.ai/directory/manage`, which serves the plugin across Claude products. Do not open a pull request against `anthropics/claude-plugins-official`: that repository now hosts only Anthropic's own plugins and no longer takes third-party entries. Give the repository URL and the `formio-ai` plugin at `plugins/formio-ai/`. Its listing icon is `plugins/<name>/assets/formio-logo.png`, a square PNG of 512 to 2048 pixels, which `plugin-manifests.test.ts` checks. After a release changes the plugin's description or icon, re-check the listing.
+Submit and manage the listing at `claude.ai/directory/manage`, which serves the plugin across Claude products. Do not open a pull request against `anthropics/claude-plugins-official`: that repository now hosts only Anthropic's own plugins and no longer takes third-party entries. Give the repository URL and the `formio-ai` plugin at `plugins/formio-ai/`. Its listing icon is `plugins/<name>/assets/formio-logo.png`, a square PNG of 512 to 2048 pixels, which `plugin-manifests.test.ts` checks for every plugin. After a release changes the plugin's description or icon, re-check the listing.
 
 #### Cursor marketplace
 

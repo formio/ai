@@ -46,7 +46,7 @@ Each plugin's root `plugin.json` SHALL carry the listing metadata Codex and the 
 #### Scenario: Image paths resolve to square images
 
 - **WHEN** `logo` and `composerIcon` are resolved against the plugin directory
-- **THEN** each names an existing PNG, JPEG, WebP or SVG file inside it, and a raster image is square and at least 48 pixels on a side
+- **THEN** each names an existing PNG file inside it that is square and at least 48 pixels on a side, so the listing ships PNG images only
 
 #### Scenario: The built manifest keeps the block
 

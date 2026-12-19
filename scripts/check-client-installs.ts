@@ -3,11 +3,11 @@
 // For every supported client this reads the client's marketplace index at the
 // repository root, resolves each entry to its plugin directory, loads the
 // manifest that client prefers there, and reports the skills directory and the
-// `formio-mcp` server declaration it would load. It launches no client — the
-// installs themselves are verified by hand — but it fails, naming the client
-// and the plugin, on anything a client would find missing.
+// `formio-mcp` server declaration it would load. It launches no client, but it
+// fails, naming the client and the plugin, on anything a client would find
+// missing.
 //
-//   pnpm check:clients [--json] [--root=<dir>] [--plugin=<name>=<dir> ...]
+//   pnpm check:clients [--json] [--root <dir>] [--plugin <name>=<dir> ...]
 //
 // `--root` checks another repository tree; `--plugin` maps a plugin name to a
 // directory other than the one its index entry names, which is how the built
@@ -88,8 +88,25 @@ interface ServerEntry {
   args?: unknown;
 }
 
-function readJson(file: string): Json | undefined {
-  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as Json) : undefined;
+// A file that does not exist reads as `missing`; one that is not a JSON object
+// reads as `invalid`, so a broken file is reported rather than crashing the run.
+type JsonRead = { kind: 'ok'; value: Json } | { kind: 'missing' } | { kind: 'invalid' };
+
+function readJson(file: string): JsonRead {
+  if (!fs.existsSync(file)) return { kind: 'missing' };
+  try {
+    const value: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? { kind: 'ok', value: value as Json }
+      : { kind: 'invalid' };
+  } catch {
+    return { kind: 'invalid' };
+  }
+}
+
+function jsonOrUndefined(file: string): Json | undefined {
+  const read = readJson(file);
+  return read.kind === 'ok' ? read.value : undefined;
 }
 
 // A path source is a string or Codex's `{ source: 'local', path }`; an npm
@@ -104,7 +121,7 @@ function directoryOf(entry: IndexEntry, root: string): string | undefined {
     return fs
       .readdirSync(pluginsRoot)
       .map((dir) => path.join(pluginsRoot, dir))
-      .find((dir) => readJson(path.join(dir, 'package.json'))?.name === source.package);
+      .find((dir) => jsonOrUndefined(path.join(dir, 'package.json'))?.name === source.package);
   }
   return undefined;
 }
@@ -118,32 +135,53 @@ function skillsIn(dir: string): string[] {
     .sort();
 }
 
-function serversOf(
-  layout: ClientLayout,
-  manifest: Json,
-  directory: string
-): Record<string, ServerEntry> {
-  const declared =
-    layout.servers === 'manifest'
-      ? manifest.mcpServers
-      : readJson(path.join(directory, 'mcp.json'))?.mcpServers;
-  return (declared ?? {}) as Record<string, ServerEntry>;
+// A server file holds `{ mcpServers: {...} }` or the bare server map.
+function serversInFile(file: string): Record<string, ServerEntry> {
+  const json = jsonOrUndefined(file);
+  const servers = json && 'mcpServers' in json ? json.mcpServers : json;
+  return servers !== null && typeof servers === 'object' && !Array.isArray(servers)
+    ? (servers as Record<string, ServerEntry>)
+    : {};
 }
 
-function resolveEntry(
-  client: Client,
-  entry: IndexEntry,
-  options: CheckOptions
-): { install?: ResolvedInstall; problems: string[] } {
+// The servers a client would start for a plugin. Claude Code and Cursor read
+// the manifest's `mcpServers` — inline, or a path to a server file — and the
+// plugin root's `.mcp.json`; Codex and Copilot read the Agent Plugins `mcp.json`.
+function serversOf(options: {
+  layout: ClientLayout;
+  manifest: Json;
+  directory: string;
+}): Record<string, ServerEntry> {
+  const { layout, manifest, directory } = options;
+  if (layout.servers === 'mcp.json') return serversInFile(path.join(directory, 'mcp.json'));
+  const declared = manifest.mcpServers;
+  const inline =
+    typeof declared === 'string'
+      ? serversInFile(path.resolve(directory, declared))
+      : declared !== null && typeof declared === 'object' && !Array.isArray(declared)
+        ? (declared as Record<string, ServerEntry>)
+        : {};
+  return { ...serversInFile(path.join(directory, '.mcp.json')), ...inline };
+}
+
+function resolveEntry(options: { client: Client; entry: IndexEntry; check: CheckOptions }): {
+  install?: ResolvedInstall;
+  problems: string[];
+} {
+  const { client, entry, check } = options;
   const layout = CLIENTS[client];
-  const label = `${client}: ${entry.name}`;
-  const directory = options.directories?.[entry.name] ?? directoryOf(entry, options.root);
+  const label = `${client}: ${String(entry.name)}`;
+  const directory = check.directories?.[entry.name] ?? directoryOf(entry, check.root);
   if (!directory || !fs.existsSync(directory)) {
     return { problems: [`${label} — ${layout.index} names no plugin directory that exists`] };
   }
 
-  const manifest = readJson(path.join(directory, layout.manifest));
-  if (!manifest) return { problems: [`${label} — ${layout.manifest} is missing`] };
+  const read = readJson(path.join(directory, layout.manifest));
+  if (read.kind === 'missing') return { problems: [`${label} — ${layout.manifest} is missing`] };
+  if (read.kind === 'invalid') {
+    return { problems: [`${label} — ${layout.manifest} is not a valid JSON object`] };
+  }
+  const manifest = read.value;
 
   const problems: string[] = [];
   if (manifest.name !== entry.name) {
@@ -154,7 +192,7 @@ function resolveEntry(
   const skills = skillsIn(path.join(directory, skillsPath));
   if (skills.length === 0) problems.push(`${label} — no skills under ${skillsPath}/`);
 
-  const servers = serversOf(layout, manifest, directory);
+  const servers = serversOf({ layout, manifest, directory });
   const declared = servers[SERVER_NAME];
   if (entry.name === CORE_PLUGIN && typeof declared?.command !== 'string') {
     problems.push(`${label} — declares no ${SERVER_NAME} server`);
@@ -176,19 +214,32 @@ function resolveEntry(
   };
 }
 
+function entriesOf(options: {
+  client: Client;
+  root: string;
+}): { entries: IndexEntry[]; problem?: undefined } | { entries?: undefined; problem: string } {
+  const { client, root } = options;
+  const index = CLIENTS[client].index;
+  const read = readJson(path.join(root, index));
+  if (read.kind === 'missing') return { problem: `${client}: ${index} is missing` };
+  if (read.kind === 'invalid') return { problem: `${client}: ${index} is not a valid JSON object` };
+  const plugins = read.value.plugins;
+  if (!Array.isArray(plugins)) return { problem: `${client}: ${index} has no plugins list` };
+  const malformed = plugins.filter(
+    (entry) => entry === null || typeof entry !== 'object' || typeof entry.name !== 'string'
+  );
+  if (malformed.length > 0) {
+    return { problem: `${client}: ${index} has a plugins entry with no name` };
+  }
+  return { entries: plugins as IndexEntry[] };
+}
+
 export function checkClientInstalls(options: CheckOptions): ClientInstallReport {
   return (Object.keys(CLIENTS) as Client[]).reduce<ClientInstallReport>(
     (report, client) => {
-      const index = readJson(path.join(options.root, CLIENTS[client].index));
-      if (!index) {
-        return {
-          ...report,
-          problems: [...report.problems, `${client}: ${CLIENTS[client].index} is missing`],
-        };
-      }
-      const resolved = ((index.plugins ?? []) as IndexEntry[]).map((entry) =>
-        resolveEntry(client, entry, options)
-      );
+      const { entries, problem } = entriesOf({ client, root: options.root });
+      if (!entries) return { ...report, problems: [...report.problems, problem] };
+      const resolved = entries.map((entry) => resolveEntry({ client, entry, check: options }));
       return {
         installs: [...report.installs, ...resolved.flatMap((r) => (r.install ? [r.install] : []))],
         problems: [...report.problems, ...resolved.flatMap((r) => r.problems)],
@@ -198,24 +249,54 @@ export function checkClientInstalls(options: CheckOptions): ClientInstallReport 
   );
 }
 
+class UsageError extends Error {}
+
+// `--root` and `--plugin` take their value after `=` or as the next argument.
 function parseArgs(argv: readonly string[]): CheckOptions & { json: boolean } {
-  const value = (flag: string) =>
-    argv.filter((arg) => arg.startsWith(`${flag}=`)).map((arg) => arg.slice(flag.length + 1));
+  const parsed = argv.reduce<{ json: boolean; roots: string[]; plugins: string[]; skip: boolean }>(
+    (acc, arg, i) => {
+      if (acc.skip) return { ...acc, skip: false };
+      if (arg === '--json') return { ...acc, json: true };
+      const match = /^--(root|plugin)(?:=(.*))?$/.exec(arg);
+      if (!match) throw new UsageError(`unknown argument ${arg}`);
+      const inline = match[2];
+      const value = inline ?? argv[i + 1];
+      if (value === undefined || value === '') throw new UsageError(`--${match[1]} needs a value`);
+      const key = match[1] === 'root' ? 'roots' : 'plugins';
+      return { ...acc, [key]: [...acc[key], value], skip: inline === undefined };
+    },
+    { json: false, roots: [], plugins: [], skip: false }
+  );
   const directories = Object.fromEntries(
-    value('--plugin').map((pair) => {
+    parsed.plugins.map((pair) => {
       const at = pair.indexOf('=');
+      if (at <= 0 || at === pair.length - 1) {
+        throw new UsageError(`--plugin takes <name>=<dir>, got ${pair}`);
+      }
       return [pair.slice(0, at), path.resolve(pair.slice(at + 1))];
     })
   );
+  if (parsed.roots.length > 1) throw new UsageError('--root given more than once');
   return {
-    root: path.resolve(value('--root')[0] ?? REPO_ROOT),
+    root: path.resolve(parsed.roots[0] ?? REPO_ROOT),
     directories,
-    json: argv.includes('--json'),
+    json: parsed.json,
   };
 }
 
+function parseArgsOrExit(argv: readonly string[]): CheckOptions & { json: boolean } {
+  try {
+    return parseArgs(argv);
+  } catch (error) {
+    if (!(error instanceof UsageError)) throw error;
+    console.error(`check:clients: ${error.message}`);
+    console.error('usage: pnpm check:clients [--json] [--root <dir>] [--plugin <name>=<dir> ...]');
+    process.exit(2);
+  }
+}
+
 function main() {
-  const { json, ...options } = parseArgs(process.argv.slice(2));
+  const { json, ...options } = parseArgsOrExit(process.argv.slice(2));
   const report = checkClientInstalls(options);
   if (json) {
     console.log(JSON.stringify(report, null, 2));

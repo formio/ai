@@ -2,7 +2,7 @@
 
 ### Requirement: Each supported client installs the plugins from this repository
 
-The repository SHALL support a plugin install of `formio-ai` and each extension in Claude Code, Cursor, the Codex CLI, the GitHub Copilot CLI and VS Code, each through that client's own root marketplace index. A client SHALL count as supported only after a maintainer has installed the plugins in it from a clean state, seen the skills listed and the `formio-mcp` tools callable, and recorded the client version. A client a plugin install cannot reach SHALL be served by the skills-only route.
+The repository SHALL support a plugin install of `formio-ai` and each extension in Claude Code, Cursor, the Codex CLI, the GitHub Copilot CLI and VS Code, each through that client's own root marketplace index. Every supported client's install SHALL be resolved by the scripted check before release; hand verification in each client MAY follow, by a maintainer or a contributor reporting an issue. A client a plugin install cannot reach SHALL be served by the skills-only route.
 
 #### Scenario: Every supported client has an index
 

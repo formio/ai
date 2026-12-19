@@ -24,6 +24,8 @@ const COLUMNS = [
   'Skills CLI install',
   'Claude Code install',
   'Cursor install',
+  'Codex install',
+  'GitHub Copilot install',
 ] as const;
 
 type Row = Record<(typeof COLUMNS)[number], string>;
@@ -151,7 +153,22 @@ describe('the registry', () => {
     const uag = registry().find((row) => row.Skill === '`formio-uag`');
     expect(uag?.['Skills CLI install']).toBe('`npx skills add formio/uag`');
     expect(uag?.['Claude Code install']).toContain('`/plugin install formio-ai-uag@formio`');
-    expect(uag?.['Cursor install']).toMatch(/not yet live/i);
+    expect(uag?.['Cursor install']).toContain('`formio-ai-uag`');
+    expect(uag?.['Cursor install']).toContain('~/.cursor/plugins/local/');
+    expect(uag?.['Codex install']).toContain('`formio-ai-uag`');
+    expect(uag?.['Codex install']).toContain('IDE extension');
+    expect(uag?.['GitHub Copilot install']).toContain(
+      '`copilot plugin install formio-ai-uag@formio`'
+    );
+    expect(uag?.['GitHub Copilot install']).toContain('VS Code');
+  });
+
+  // Every client with a marketplace index has its plugin route
+  // (`multi-client-distribution` spec), so no column sends the user elsewhere.
+  it('marks no plugin route as not yet live', () => {
+    for (const row of registry()) {
+      expect(Object.values(row).join(' | '), row.Skill).not.toMatch(/not yet live/i);
+    }
   });
 });
 
