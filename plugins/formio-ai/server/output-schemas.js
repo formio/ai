@@ -209,4 +209,11 @@ export const serverStatusOutput = z.looseObject({
     version: z.string(),
     status: resolutionStatus.describe("As project_get's `status`"),
     ...resolutionFields,
+    // The tools FORMIO_READ_ONLY and FORMIO_DISABLED_TOOLS refuse, and any deny-list
+    // name that matches no tool. Undescribed, like every output field.
+    restrictions: z.looseObject({
+        readOnly: z.boolean(),
+        disabledTools: z.array(z.string()),
+        unknownTools: z.array(z.string()),
+    }),
 });

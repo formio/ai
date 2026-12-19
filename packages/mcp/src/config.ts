@@ -146,6 +146,10 @@ export interface FormioConfig {
   forceBrowser?: boolean;
   /** FORMIO_INSECURE_TLS: skip certificate verification for the resolved project and Base URL hosts. */
   insecureTls?: boolean;
+  /** FORMIO_READ_ONLY: refuse every tool that writes to a deployment. Off when absent. */
+  readOnly?: boolean;
+  /** FORMIO_DISABLED_TOOLS: tool names the server refuses, exactly as written. Empty when absent. */
+  disabledTools?: readonly string[];
 }
 
 // After resolveProjectConfig has merged in the cwd's mapped project URL.
@@ -232,7 +236,22 @@ export function getConfig(): FormioConfig {
     requestTimeoutMs: readTimeoutMs(process.env.FORMIO_REQUEST_TIMEOUT),
     forceBrowser: readBooleanEnv(process.env.FORMIO_FORCE_BROWSER),
     insecureTls: readBooleanEnv(process.env.FORMIO_INSECURE_TLS),
+    readOnly: readBooleanEnv(process.env.FORMIO_READ_ONLY),
+    disabledTools: readNameListEnv(process.env.FORMIO_DISABLED_TOOLS),
   };
+}
+
+/**
+ * A comma-separated list of names: each entry trimmed, empty entries dropped, and a
+ * repeated name kept once, in the order first written. Names are not validated here;
+ * which of them match a tool is known only once the tools have registered.
+ */
+export function readNameListEnv(raw: string | undefined): string[] {
+  const names = (raw ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+  return [...new Set(names)];
 }
 
 // Every URL this server reads from its environment arrives through a host that

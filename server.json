@@ -87,6 +87,20 @@
           "isRequired": false,
           "format": "string",
           "isSecret": false
+        },
+        {
+          "name": "FORMIO_READ_ONLY",
+          "description": "Set to true or 1 to refuse every tool that writes to a Form.io deployment. The tools stay listed, and a call to one returns a TOOL_DISABLED error naming this variable. project_get, project_set and server_status still work. Off by default.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
+        },
+        {
+          "name": "FORMIO_DISABLED_TOOLS",
+          "description": "A comma-separated list of tool names the server refuses, such as project_import,action_delete. Each named tool stays listed and returns a TOOL_DISABLED error when called. A name that matches no tool is reported on stderr and by server_status. Empty by default.",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": false
         }
       ]
     }

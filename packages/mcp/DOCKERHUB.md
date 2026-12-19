@@ -48,6 +48,8 @@ Works with Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, and an
 | `FORMIO_AUTH_TIMEOUT` | no | Seconds to wait for a browser login (default `900`). |
 | `FORMIO_INSECURE_TLS` | no | Set to `1` to skip TLS verification only for requests to the configured deployment. Local development only. |
 
+These are the options a container usually needs. Every option, including `FORMIO_READ_ONLY` and `FORMIO_DISABLED_TOOLS`, which restrict the tools an agent can run, is in the [options reference](https://github.com/formio/ai/tree/main/packages/mcp#environment-variables).
+
 ## Authentication
 
 `FORMIO_API_KEY` is the recommended path in a container — no browser, nothing interactive.

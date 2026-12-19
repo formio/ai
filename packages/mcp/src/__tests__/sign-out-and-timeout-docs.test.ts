@@ -23,7 +23,8 @@ describe('the server READMEs document sign-out and the request timeout', () => {
     expect(describing.join(' ')).toContain('mcp-tokens.json');
   });
 
-  it.each(SERVER_READMES)(
+  // README.md links to the options reference rather than keeping its own table.
+  it.each(['packages/mcp/README.md'])(
     '%s lists FORMIO_REQUEST_TIMEOUT in its environment table',
     (document) => {
       const row = read(document)
