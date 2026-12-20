@@ -1,0 +1,1 @@
+../baseline-task-manager/template.md

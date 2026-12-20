@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/formio/ai/packages/skill-tests/evals/evals.schema.json",
+  "title": "Form.io skill eval file",
+  "description": "Every evals.json under packages/skill-tests/evals/ is one of two shapes: the routing file (trigger prompts graded on which skill a request reaches) or a functional file (skill-creator's shape, graded on what a skill produces). See packages/skill-tests/evals/README.md.",
+  "oneOf": [{ "$ref": "#/definitions/routingFile" }, { "$ref": "#/definitions/functionalFile" }],
+  "definitions": {
+    "skillName": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "skillList": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/skillName" },
+      "uniqueItems": true
+    },
+    "routingExpectation": {
+      "type": "object",
+      "required": ["expected_skill"],
+      "additionalProperties": false,
+      "properties": {
+        "expected_skill": {
+          "description": "The top-level skill the prompt should reach, or none.",
+          "$ref": "#/definitions/skillName"
+        },
+        "also_accept": { "$ref": "#/definitions/skillList" },
+        "must_not": { "$ref": "#/definitions/skillList" }
+      }
+    },
+    "routingEval": {
+      "type": "object",
+      "required": ["id", "prompt", "expected_skill"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "prompt": { "type": "string", "minLength": 1 },
+        "context": {
+          "description": "The workspace the prompt is sent from.",
+          "type": "string"
+        },
+        "expected_skill": { "$ref": "#/definitions/skillName" },
+        "also_accept": { "$ref": "#/definitions/skillList" },
+        "must_not": { "$ref": "#/definitions/skillList" },
+        "profiles": {
+          "description": "Per install profile overrides of expected_skill, also_accept and must_not.",
+          "type": "object",
+          "propertyNames": { "pattern": "^core(\\+[a-z0-9-]+|-pressure)?$" },
+          "additionalProperties": { "$ref": "#/definitions/routingExpectation" }
+        }
+      }
+    },
+    "routingFile": {
+      "type": "object",
+      "required": ["skill_name", "evals"],
+      "additionalProperties": false,
+      "properties": {
+        "skill_name": { "const": "skill-routing" },
+        "evals": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/routingEval" }
+        }
+      }
+    },
+    "functionalEval": {
+      "type": "object",
+      "required": ["id", "name", "prompt", "expected_output"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique within the file; the run directory is eval-<id>-<name>.",
+          "type": ["string", "integer"]
+        },
+        "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "prompt": { "type": "string", "minLength": 1 },
+        "expected_output": { "type": "string", "minLength": 1 },
+        "files": {
+          "description": "Input files the prompt names, repository-relative or relative to the harness. The runner copies each into the workspace at its repository-relative path.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "fixture": {
+          "description": "A directory under the harness's fixtures/, copied into the workspace before the run.",
+          "type": "string",
+          "minLength": 1
+        },
+        "turns": {
+          "description": "Follow-up user messages, sent in order after the prompt, such as the answer to an approval gate.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "requires": {
+          "description": "live-project: the eval reads a real Form.io project and runs only when FORMIO_LIVE_TEST_PROJECT is set.",
+          "enum": ["live-project"]
+        }
+      }
+    },
+    "functionalFile": {
+      "type": "object",
+      "required": ["skill_name", "evals"],
+      "additionalProperties": false,
+      "properties": {
+        "skill_name": {
+          "allOf": [{ "$ref": "#/definitions/skillName" }, { "not": { "const": "skill-routing" } }]
+        },
+        "evals": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/functionalEval" }
+        }
+      }
+    }
+  }
+}

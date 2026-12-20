@@ -20,6 +20,14 @@ iteration-N/
     without_skill/outputs/    the baseline arm, same shape
 ```
 
+## Run it
+
+```bash
+pnpm eval:skills formio-react-resources
+```
+
+The runner does steps 1 to 3 below for every eval and arm (see [`../README.md`](../README.md)): it seeds eval 3's workspace with `fixtures/existing-workspace-seed/`, approves the Phase A plan from the eval's `turns`, and grades. The grader reads the plan from `turn-1.md`, the reply before the approval, and eval 3's inspection from `transcript.md`. The manual loop below is the fallback.
+
 ## The loop
 
 1. **Seed.** `mkdir -p` each `eval-<id>-<name>/{with_skill,without_skill}/outputs`. For eval 3 only, copy `fixtures/existing-workspace-seed/` to each arm's `outputs/workspace/`. The other four start from an empty workspace directory.

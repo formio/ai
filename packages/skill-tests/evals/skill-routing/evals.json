@@ -486,6 +486,44 @@
       "context": "A plain HTML website with no framework, embedding a Form.io form with @formio/js.",
       "expected_skill": "formio-form",
       "must_not": ["formio-uag", "formio-extensions"]
+    },
+    {
+      "id": "planner-model-only",
+      "prompt": "Before anyone builds anything, model the data for a volunteer scheduling system in Form.io: shifts, volunteers, and sign-ups, and who can see which shifts. Just the resources and permissions for now.",
+      "context": "An empty project directory.",
+      "expected_skill": "formio-resource-planner",
+      "must_not": ["formio-application", "formio-form-builder"]
+    },
+    {
+      "id": "api-curl-submissions",
+      "prompt": "What's the REST call to list a form's submissions filtered by a field value, sorted newest first? I'm scripting it with curl.",
+      "expected_skill": "formio-api",
+      "must_not": ["formio-sdk", "formio-form"]
+    },
+    {
+      "id": "api-form-definition-endpoint",
+      "prompt": "Which endpoint returns a form's JSON definition by its path, and which header carries the token on that request?",
+      "expected_skill": "formio-api",
+      "must_not": ["formio-schema", "formio-sdk"]
+    },
+    {
+      "id": "sdk-load-submission",
+      "prompt": "My Node script imports `@formio/js`. How do I load one submission by its id with `new Formio(url)` and save an edited copy back?",
+      "context": "A Node.js project with @formio/js in package.json.",
+      "expected_skill": "formio-sdk",
+      "must_not": ["formio-api", "formio-form"]
+    },
+    {
+      "id": "schema-datagrid-json",
+      "prompt": "What does the JSON for a datagrid component look like in a Form.io form definition, with a required textfield and a number field inside each row?",
+      "expected_skill": "formio-schema",
+      "must_not": ["formio-form-builder", "formio-api"]
+    },
+    {
+      "id": "auth-okta-oidc",
+      "prompt": "Set up our Form.io project so employees sign in with Okta over OIDC, and map the Okta admins group to the administrator role.",
+      "expected_skill": "formio-auth",
+      "must_not": ["formio-mcp-setup", "formio-actions"]
     }
   ]
 }

@@ -1,0 +1,1 @@
+../baseline-crm/template.md

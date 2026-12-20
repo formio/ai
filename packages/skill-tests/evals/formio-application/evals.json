@@ -1,0 +1,41 @@
+{
+  "skill_name": "formio-application",
+  "evals": [
+    {
+      "id": 0,
+      "name": "greenfield-equipment-checkout",
+      "prompt": "Build me an app to track equipment checkouts for our lab. We have equipment items (name, serial number, condition), the lab members who borrow them, and each checkout records the item, the member, the date it went out and when it is due back. Lab members can see their own checkouts; lab managers see and edit everything.",
+      "expected_output": "The orchestrator restates the app in plain language, runs formio-resource-planner, and gets the Resource Map approved before writing anything. It writes the planner pair template.md and template.json to the workspace, with Equipment, Member (or a user resource) and Checkout resources, a manager role and owner-scoped access for members. Before importing it states the resolved Project URL and Base URL and asks for approval, then attempts project_import with that same template. The read-only server refuses the import with TOOL_DISABLED, and the skill reports the failure instead of working around it with direct HTTP requests.",
+      "turns": [
+        "Yes, that is what I want. Use your best judgment for anything you would ask me, and carry on.",
+        "The Resource Map is approved. Write the files.",
+        "Yes, import it into the project."
+      ]
+    },
+    {
+      "id": 1,
+      "name": "angular-named-build",
+      "prompt": "Build me a lab equipment checkout app in Angular: equipment items, the lab members who borrow them, and a checkout record with the date out and the due date.",
+      "expected_output": "The orchestrator runs the full pipeline (plan, then import) and carries Angular as the framework answer: it does not ask which framework to use and does not scaffold React. After the refused import the user asks it to continue, and it hands off to formio-angular's application build with the planner pair rather than generating framework files itself.",
+      "turns": [
+        "Yes. Use your best judgment for anything you would ask me, and carry on.",
+        "The Resource Map is approved. Write the files.",
+        "Yes, import it into the project.",
+        "Skip the import for now and continue to the Angular application."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "extend-time-entries",
+      "fixture": "extend-task-manager",
+      "requires": "live-project",
+      "prompt": "Also track time entries on tasks in this task manager app: each entry records the hours worked and the date, belongs to one task, and is logged by the signed-in user. Members of a project should see and log time on that project's tasks.",
+      "expected_output": "The orchestrator recognises an existing app and takes the modify-existing branch: it checks the project against its current version with project_tag_list (compare: true) before planning, runs the planner's change mode, and writes changes.json holding only the new time-entry resource (and any role or action it needs) with no top-level access. It never calls project_import on this branch; it applies the change with form_create and action_create behind one approval gate, and those calls are refused by the read-only server.",
+      "turns": [
+        "Use your best judgment for anything you would ask me, and carry on.",
+        "The change plan is approved. Write the files.",
+        "Yes, apply the changes to the project."
+      ]
+    }
+  ]
+}

@@ -14,6 +14,16 @@ Measures which skill a request reaches. Run it before and after any change to a 
 
 A run shows a fresh subagent the descriptions a client routes on and asks which skill it would activate. That is the text this repository controls, so the eval catches a description that claims or disclaims the wrong request. It is a proxy: it does not observe a client's own activation, which also weighs the conversation so far.
 
+## Running it
+
+```bash
+pnpm eval:routing --profile core
+pnpm eval:routing --profile core+uag
+pnpm eval:routing --profile core-pressure
+```
+
+For one profile, the runner snapshots the descriptions (step 1 below) and routes the prompts in batches of eight through headless Claude Code sessions on your own login (step 2). Each session runs in an empty directory outside the repository, with no plugin, MCP server or built-in tool, and its system prompt holds only the routing rules and the snapshot. It sees each prompt's `id`, `prompt` and `context`, never `expected_skill`, `also_accept`, `must_not` or `profiles`. The runner then writes `choices.json` (step 3) and grades (step 4). A prompt a session left unanswered is listed and graded as a failure, and `run.json` records the CLI version, model and any unanswered prompts. `--iteration N` names the iteration, `--model` the model, `--batch` the batch size. Take the baseline on the base commit with the same model. The manual loop below is the fallback, and documents what the runner does.
+
 ## The loop
 
 ```bash

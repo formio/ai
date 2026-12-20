@@ -1,0 +1,127 @@
+// `pnpm eval:routing --profile <profile>`: snapshot the listing, route every
+// prompt through headless Claude Code sessions that see only the descriptions,
+// write choices.json, and grade. Runs on the maintainer's own Claude Code login.
+
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import {
+  ARTIFACTS_ROOT,
+  EVALS_ROOT,
+  checkCli,
+  grade,
+  iterationNumber,
+  pool,
+  run,
+} from './process.js';
+import {
+  RoutingAnswer,
+  RoutingPrompt,
+  batches,
+  parseRoutingAnswer,
+  routingArgs,
+  routingInstructions,
+  routingMessage,
+  routingRequest,
+} from './routing.js';
+
+const HARNESS = 'skill-routing';
+const PRESSURE = 'core-pressure';
+
+interface RoutingEval extends RoutingPrompt {
+  profiles?: Record<string, unknown>;
+}
+
+const { values } = parseArgs({
+  options: {
+    profile: { type: 'string', default: 'core' },
+    iteration: { type: 'string' },
+    batch: { type: 'string', default: '8' },
+    model: { type: 'string' },
+    concurrency: { type: 'string', default: '4' },
+  },
+});
+
+async function routeBatch({
+  prompts,
+  instructions,
+  cwd,
+  model,
+}: {
+  prompts: RoutingPrompt[];
+  instructions: string;
+  cwd: string;
+  model?: string;
+}): Promise<RoutingAnswer> {
+  const ids = prompts.map((prompt) => prompt.id);
+  const args = routingArgs({
+    message: routingMessage(routingRequest(prompts)),
+    instructions,
+    model,
+  });
+  const { code, stdout, stderr } = await run('claude', args, cwd);
+  if (code !== 0) {
+    return {
+      choices: {},
+      problems: ids.map((id) => `${id}: the session failed: ${stderr.trim() || stdout.trim()}`),
+    };
+  }
+  const result = (JSON.parse(stdout) as { result?: unknown }).result;
+  return parseRoutingAnswer(typeof result === 'string' ? result : '', ids);
+}
+
+async function main(): Promise<void> {
+  const profile = values.profile;
+  const size = Number(values.batch);
+  if (!Number.isInteger(size) || size < 1) {
+    console.error(`--batch must be a positive whole number, not ${values.batch}`);
+    process.exit(1);
+  }
+  const cliVersion = checkCli();
+  const iteration = iterationNumber(join(ARTIFACTS_ROOT, HARNESS), values.iteration);
+  const out = join(ARTIFACTS_ROOT, HARNESS, `iteration-${iteration}`, profile);
+
+  if (grade(HARNESS, iteration, ['descriptions', '--profile', profile]) !== 0) {
+    process.exit(1);
+  }
+  const descriptions = JSON.parse(readFileSync(join(out, 'descriptions.json'), 'utf8')) as Record<
+    string,
+    string
+  >;
+  const instructions = routingInstructions({ profile, descriptions });
+  const { evals } = JSON.parse(readFileSync(join(EVALS_ROOT, HARNESS, 'evals.json'), 'utf8')) as {
+    evals: RoutingEval[];
+  };
+  const graded = profile === PRESSURE ? evals.filter((entry) => entry.profiles?.[PRESSURE]) : evals;
+
+  // An empty directory outside the repository, so no CLAUDE.md or project skill reaches the session.
+  const cwd = mkdtempSync(join(tmpdir(), 'formio-routing-'));
+  console.log(
+    `${cliVersion}: routing ${graded.length} prompts in ${profile}, iteration-${iteration}`
+  );
+  const concurrency = Number(values.concurrency);
+  const answers = await pool(
+    batches(graded, size).map(
+      (prompts) => () => routeBatch({ prompts, instructions, cwd, model: values.model })
+    ),
+    Number.isInteger(concurrency) && concurrency > 0 ? concurrency : 4
+  );
+  rmSync(cwd, { recursive: true, force: true });
+
+  const choices = Object.assign({}, ...answers.map((answer) => answer.choices)) as Record<
+    string,
+    string
+  >;
+  const problems = answers.flatMap((answer) => answer.problems);
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'choices.json'), `${JSON.stringify(choices, null, 2)}\n`);
+  writeFileSync(
+    join(out, 'run.json'),
+    `${JSON.stringify({ cliVersion, model: values.model ?? 'default', batch: size, problems }, null, 2)}\n`
+  );
+  problems.forEach((problem) => console.error(`  unanswered ${problem}`));
+  process.exit(grade(HARNESS, iteration, ['--profile', profile]));
+}
+
+await main();

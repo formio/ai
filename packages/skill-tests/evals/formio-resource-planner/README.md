@@ -23,6 +23,14 @@ export N=2
 export OUT=.eval-artifacts/formio-resource-planner/iteration-$N
 ```
 
+### Run it
+
+```bash
+pnpm eval:skills formio-resource-planner
+```
+
+The runner does steps 1 to 3 below for every eval and arm (see [`../README.md`](../README.md)): it seeds each workspace, answers the interview and the approval gate from the eval's `turns`, and grades. The change-mode evals start from `fixtures/change-task-manager/` and `fixtures/change-crm/`, which hold the baseline's `template.md`, and the baseline `template.json` is copied in at the repository path the prompt names. The grader reads the pair from `outputs/workspace/` when the runner wrote it there. The manual steps below are the fallback.
+
 ### 1. Seed the iteration directory
 
 ```bash

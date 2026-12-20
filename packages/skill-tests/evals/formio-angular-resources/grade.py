@@ -51,6 +51,12 @@ def read(p):
         return ""
 
 
+def plan_text(out_dir: Path) -> str:
+    """The Phase A plan: phase-a-plan.md from a hand-spawned run, or the reply before
+    the approval turn (turn-1.md) from `pnpm eval:skills`."""
+    return read(out_dir / "phase-a-plan.md") or read(out_dir / "turn-1.md")
+
+
 def grep_all_ts(root):
     out = {}
     if not root.exists():
@@ -61,7 +67,7 @@ def grep_all_ts(root):
 
 
 def grade_eval_0(out_dir):
-    plan = read(out_dir / "phase-a-plan.md")
+    plan = plan_text(out_dir)
     ws = out_dir / "workspace"
     ts_files = grep_all_ts(ws)
     all_src = "\n".join(ts_files.values())
@@ -178,7 +184,7 @@ def grade_eval_0(out_dir):
 
 
 def grade_eval_1(out_dir):
-    plan = read(out_dir / "phase-a-plan.md")
+    plan = plan_text(out_dir)
     ws = out_dir / "workspace"
     ts_files = grep_all_ts(ws)
     all_src = "\n".join(ts_files.values())
@@ -308,7 +314,7 @@ def grade_eval_1(out_dir):
 
 
 def grade_eval_2(out_dir):
-    plan = read(out_dir / "phase-a-plan.md")
+    plan = plan_text(out_dir)
     ws = out_dir / "workspace"
     ts_files = grep_all_ts(ws)
     all_src = "\n".join(ts_files.values())
@@ -560,6 +566,8 @@ def main():
             continue
         for config in ["with_skill", "without_skill"]:
             out_dir = eval_dir / config / "outputs"
+            if not out_dir.exists():
+                continue
             ws = out_dir / "workspace"
             ts_files = grep_all_ts(ws)
             results = grader(out_dir) + template_override_assertions(ws, ts_files)

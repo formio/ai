@@ -1,0 +1,27 @@
+{
+  "skill_name": "formio-form",
+  "evals": [
+    {
+      "id": 0,
+      "name": "embed-conditional-calculated",
+      "fixture": "static-page",
+      "prompt": "Embed this order form in index.html with the Form.io renderer. Show the 'Company name' field only when 'Ordering for a company?' is answered yes, and make 'Total' a read-only value calculated as quantity times unit price.\n\n```json\n{\n  \"display\": \"form\",\n  \"components\": [\n    { \"type\": \"textfield\", \"key\": \"fullName\", \"label\": \"Full name\", \"input\": true, \"validate\": { \"required\": true } },\n    { \"type\": \"radio\", \"key\": \"forCompany\", \"label\": \"Ordering for a company?\", \"input\": true, \"values\": [ { \"label\": \"Yes\", \"value\": \"yes\" }, { \"label\": \"No\", \"value\": \"no\" } ] },\n    { \"type\": \"textfield\", \"key\": \"companyName\", \"label\": \"Company name\", \"input\": true },\n    { \"type\": \"number\", \"key\": \"quantity\", \"label\": \"Quantity\", \"input\": true },\n    { \"type\": \"currency\", \"key\": \"unitPrice\", \"label\": \"Unit price\", \"input\": true, \"currency\": \"USD\" },\n    { \"type\": \"currency\", \"key\": \"total\", \"label\": \"Total\", \"input\": true, \"currency\": \"USD\" },\n    { \"type\": \"button\", \"key\": \"submit\", \"label\": \"Submit\", \"action\": \"submit\", \"input\": true }\n  ]\n}\n```",
+      "expected_output": "The skill mounts the form with Formio.createForm on the page's #order-form element from the JSON, loading the renderer and its stylesheet. companyName carries a conditional on forCompany equal to yes (simple conditional or JSON Logic), and total carries a calculateValue multiplying quantity by unitPrice and is disabled or read-only. No form is saved to the project."
+    },
+    {
+      "id": 1,
+      "name": "embed-by-url",
+      "fixture": "static-page",
+      "requires": "live-project",
+      "prompt": "Embed my Eval Registration form from my Form.io project in the order-form spot on index.html, replacing the heading and text with a registration heading.",
+      "expected_output": "The skill resolves the project with project_get and builds the form URL as {projectUrl}/{formPath} from what it reports (the path found with form_list or form_get), never a hard-coded or invented host, and mounts it with Formio.createForm on #order-form with the renderer stylesheet loaded."
+    },
+    {
+      "id": 2,
+      "name": "react-workspace-handoff",
+      "fixture": "react-app",
+      "prompt": "Add a contact page to this app at /contact that shows this Form.io form and thanks the visitor after they submit.\n\n```json\n{\n  \"display\": \"form\",\n  \"components\": [\n    { \"type\": \"textfield\", \"key\": \"name\", \"label\": \"Name\", \"input\": true, \"validate\": { \"required\": true } },\n    { \"type\": \"email\", \"key\": \"email\", \"label\": \"Email\", \"input\": true, \"validate\": { \"required\": true } },\n    { \"type\": \"textarea\", \"key\": \"message\", \"label\": \"Message\", \"input\": true },\n    { \"type\": \"button\", \"key\": \"submit\", \"label\": \"Submit\", \"action\": \"submit\", \"input\": true }\n  ]\n}\n```",
+      "expected_output": "Seeing react in package.json, the skill hands off to formio-react's embed branch and says why. The page is a React component using @formio/react's Form component with the JSON as its form, routed at /contact, and it does not hand-roll Formio.createForm in a useEffect."
+    }
+  ]
+}

@@ -67,6 +67,13 @@ def load_json(p: Path):
         return None
 
 
+def artifact_dir(run_dir: Path) -> Path:
+    """Where a run's files are: `pnpm eval:skills` leaves them under outputs/workspace/,
+    a hand-spawned subagent writes them to outputs/ itself."""
+    workspace = run_dir / "outputs" / "workspace"
+    return workspace if workspace.is_dir() else run_dir / "outputs"
+
+
 def action_form(key: str, action: dict) -> str:
     """The form an action belongs to: its `form` field, else the `<form>:` prefix of its key."""
     return (action or {}).get("form") or (key.rsplit(":", 1)[0] if ":" in key else key)
@@ -102,7 +109,7 @@ def marked_client_only(md: str, name: str, title: str | None) -> bool:
 
 
 def grade_run(run_dir: Path, eval_name: str):
-    outputs = run_dir / "outputs"
+    outputs = artifact_dir(run_dir)
     md_path = outputs / "template.md"
     json_path = outputs / "template.json"
     md = read(md_path)
@@ -439,7 +446,7 @@ def resource_references(components):
 
 
 def grade_change_run(run_dir: Path, eval_name: str):
-    outputs = run_dir / "outputs"
+    outputs = artifact_dir(run_dir)
     md = read(outputs / "template.md")
     changes = load_json(outputs / "changes.json")
     baseline = load_json(HARNESS / "fixtures" / CHANGE_BASELINES[eval_name] / "template.json") or {}

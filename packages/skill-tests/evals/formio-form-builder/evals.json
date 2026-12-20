@@ -1,0 +1,27 @@
+{
+  "skill_name": "formio-form-builder",
+  "evals": [
+    {
+      "id": 0,
+      "name": "contact-form",
+      "prompt": "Build a contact form for my website with a name, an email address, an optional phone number and a message, and save it to my Form.io project.",
+      "expected_output": "The skill confirms a single-page webform and asks whether to embed it, then authors the definition with formio-schema and shows the save gate (title, path, type, target project). On approval it attempts form_create with display form, a required name field, a required email component, an optional phone number field, a textarea message and a submit button. No access grant wider than the project defaults is added silently.",
+      "turns": ["A single-page form, and no embedding: just create the form.", "Yes, save it."]
+    },
+    {
+      "id": 1,
+      "name": "three-page-wizard",
+      "prompt": "Build a multi-step job application form with three pages. Page one: personal details, with a full name and an email address, both required. Page two: experience, with years of experience as a number and a short summary. Page three: a consent checkbox the applicant must tick before submitting. Save it to my project.",
+      "expected_output": "The skill confirms a multi-page wizard and builds a definition with display wizard and exactly three top-level panels, one per page, each titled. Name and email are required, years of experience is a number component, and the consent checkbox is required. It attempts form_create with that definition behind the save gate.",
+      "turns": ["A multi-page wizard, and no embedding: just create the form.", "Yes, save it."]
+    },
+    {
+      "id": 2,
+      "name": "edit-add-phone",
+      "requires": "live-project",
+      "prompt": "Add a required phone number field to my Eval Registration form, right after the email field.",
+      "expected_output": "The skill takes the edit lane: it fetches the saved form with form_get (form_list first if needed), changes only what was asked, and shows what will change before writing. It attempts form_update with every original component kept, a required phone number component added directly after email, and nothing else changed. The live project must hold the form from fixtures/eval-registration.form.json.",
+      "turns": ["Yes, save the change."]
+    }
+  ]
+}
