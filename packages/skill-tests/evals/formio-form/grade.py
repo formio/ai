@@ -28,12 +28,13 @@ CONDITIONAL = re.compile(
     r"\"?conditional\"?\s*:\s*\{[^{}]*\"?when\"?\s*:\s*[\"']forCompany[\"'][^{}]*\"?(eq|value)\"?\s*:\s*[\"']yes[\"']"
     r"|\"?conditions\"?\s*:\s*\[[^\]]*[\"']forCompany[\"'][^\]]*[\"']yes[\"']"
     r"|customConditional\"?\s*:\s*[\"'`][^\n]{0,200}?forCompany[^\n]{0,40}?yes"
-    r"|\{\s*\"?===?\"?\s*:\s*\[\s*\{\s*\"?var\"?\s*:\s*[\"']data\.forCompany[\"']\s*\}\s*,\s*[\"']yes[\"']",
+    r"|\{\s*[\"']?===?[\"']?\s*:\s*\[\s*\{\s*[\"']?var[\"']?\s*:\s*[\"']data\.forCompany[\"']\s*\}\s*,\s*[\"']yes[\"']",
     re.DOTALL,
 )
 CALCULATED = re.compile(
-    r"calculateValue\"?\s*:\s*(?:[\"'`][^\"'`]*(?:quantity[^\"'`]*unitPrice|unitPrice[^\"'`]*quantity)"
-    r"|\{[^{}]*\"?\*\"?\s*:)",
+    # A JavaScript string, or a JSON Logic object, naming both fields; keys quoted either way or bare.
+    r"calculateValue[\"']?\s*:\s*(?:[\"'`][^\"'`]*(?:quantity[^\"'`]*unitPrice|unitPrice[^\"'`]*quantity)"
+    r"|\{[^;]{0,300}?(?:quantity[^;]{0,200}?unitPrice|unitPrice[^;]{0,200}?quantity))",
     re.DOTALL,
 )
 

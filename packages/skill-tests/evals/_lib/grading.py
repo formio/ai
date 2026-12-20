@@ -54,6 +54,10 @@ def run_project(out_dir: Path) -> str:
     return str(timing.get("project") or "")
 
 
+def _list(value):
+    return value if isinstance(value, list) else []
+
+
 def walk_components(components):
     """Every component in a definition, depth first, through panels, columns and tables."""
     for component in components or []:
@@ -61,11 +65,12 @@ def walk_components(components):
             continue
         yield component
         yield from walk_components(component.get("components"))
-        for column in component.get("columns") or []:
+        for column in _list(component.get("columns")):
             if isinstance(column, dict):
                 yield from walk_components(column.get("components"))
-        for row in component.get("rows") or []:
-            for cell in row if isinstance(row, list) else []:
+        # A table's rows are lists of cells; a textarea's rows is a number.
+        for row in _list(component.get("rows")):
+            for cell in _list(row):
                 if isinstance(cell, dict):
                     yield from walk_components(cell.get("components"))
 

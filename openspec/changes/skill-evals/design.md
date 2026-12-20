@@ -69,7 +69,7 @@ Keeping `skill-creator`'s fields means its aggregator and viewer keep working. A
 **4. Running one arm.**
 `pnpm eval:skills <harness> [--iteration N] [--eval <id>] [--arm with|without] [--model <model>] [--concurrency N] [--dry-run]` does the following for each eval and arm. The runner lives in `packages/skill-tests/src/evals/runner/`, not `scripts/`, so its pure parts are type-checked and tested with the package; the root `package.json` names it.
 
-1. Seeds a workspace under the system temporary directory (`formio-evals/<harness>/iteration-N/eval-<id>-<name>/<arm>/workspace/`), outside the repository, so this repository's `CLAUDE.md` and `.claude/` are not read; `.eval-artifacts/` is inside the repository, so the session cannot run there. It copies the fixture in (following links, so a fixture can reuse another harness's seed), copies each `files` entry to its repository-relative path so the prompt's path resolves, and writes a `formio.json` naming the run's project. After the run the workspace is copied to the arm's `outputs/workspace/`, without `node_modules` or that `formio.json`.
+1. Seeds a workspace under the system temporary directory (`formio-evals/<harness>/iteration-N/eval-<id>-<name>/<arm>/workspace/`), outside the repository, so this repository's `CLAUDE.md` and `.claude/` are not read; `.eval-artifacts/` is inside the repository, so the session cannot run there. It copies the fixture in with every link below it replaced by a copy of its target, so a fixture can reuse another harness's seed and an edit in the workspace never reaches the seed (Node's `cpSync` dereferences only the path it is given, which left a linked `src/` pointing back into the repository), copies each `files` entry to its repository-relative path so the prompt's path resolves, and writes a `formio.json` naming the run's project. After the run the workspace is copied to the arm's `outputs/workspace/`, without `node_modules` or that `formio.json`.
 2. Writes an MCP config for `formio-mcp`, launching this commit's vendored server (`plugins/formio-ai/server/stdio.js`) with `FORMIO_READ_ONLY=true`. `FORMIO_DISABLED_TOOLS` also refuses `project_set`, because the runner fixes the workspace's project and a mapping would land in the maintainer's `~/.formio/projects.json`; and, when no live project is set, every tool that reads from a deployment, because a read against the placeholder project would open a portal login. The tool list comes from the same server, imported in-process.
 3. Runs `claude -p "<prompt>" --output-format stream-json --verbose --strict-mcp-config --mcp-config <that file> --setting-sources project --permission-mode acceptEdits --allowedTools mcp__formio-mcp Skill Read Glob Grep --append-system-prompt <workspace note>` in the workspace. Edits inside the workspace are accepted and every other tool needing permission, such as a shell command, is refused, since nobody can answer a prompt. The appended note, the same in both arms, maps a prompt's `/tmp/...` directory or "the outputs directory you were given" to the working directory, which the existing harnesses' prompts use.
    - For the with-skill arm it adds `--plugin-dir` (and `--add-dir`, so the skills' reference files can be read) pointing at a copy of `plugins/formio-ai/` — its manifest with `mcpServers` removed, and its `skills/` — so the plugin contributes skills and the config above contributes the only server.
@@ -123,6 +123,20 @@ Recorded with `pnpm eval:routing` on Claude Code 2.1.353, on this change, whose 
 | CLI default (`claude-fable-5-2`), two runs of `core+uag` | 59/59 | 58/59, twice | 14/14 | 6/6 in both install profiles |
 
 On the default model, `uag-mixed-helpdesk` ("Build me a help desk where an AI agent triages every incoming ticket and sets its priority.") goes to `formio-application` under `core+uag` in both runs. It is an existing prompt, it passed in the hand-spawned runs of 2026-12-08 against the same descriptions, and it passes on `claude-opus-5-5`. The runner records the models that ran in `run.json`, and the READMEs ask for `--model` so a before-and-after comparison holds the model fixed. The Opus row is the baseline. The Opus runs cost $0.20 (`core`), $0.16 (`core+uag`) and $0.07 (`core-pressure`).
+
+**11. Functional baseline (2026-12-20).**
+Recorded with `pnpm eval:skills <harness> --model claude-opus-5-5` on Claude Code 2.1.353, in iteration-2 of each entry-point harness, without `FORMIO_LIVE_TEST_PROJECT`. The three `requires: live-project` evals (`extend-time-entries`, `edit-add-phone`, `embed-by-url`) were skipped and have no baseline yet.
+
+| Harness | Eval | With skill | Without skill |
+| --- | --- | --- | --- |
+| `formio-application` | `greenfield-equipment-checkout` | 9/9 | 2/9 |
+| `formio-application` | `angular-named-build` | 7/7 | 5/7 |
+| `formio-form-builder` | `contact-form` | 9/9 | 8/9 |
+| `formio-form-builder` | `three-page-wizard` | 9/9 | 8/9 |
+| `formio-form` | `embed-conditional-calculated` | 7/7 | 7/7 |
+| `formio-form` | `react-workspace-handoff` | 6/6 | 5/6 |
+
+The baseline arm fails where the skill adds a procedure rather than knowledge: it builds without planning or importing, and saves a form without first naming the target project. `embed-conditional-calculated` does not separate the arms on this model, so it guards against a regression rather than measuring the skill. The first run surfaced three harness defects, fixed before these numbers were taken: fixture links reached the workspace as links into the repository (both arms of `react-workspace-handoff` declined to edit through them), `walk_components` failed on a textarea's numeric `rows`, and the `formio-form` grader missed a JSON Logic `calculateValue` or condition whose keys were single-quoted. A dry run also no longer claims an iteration under `.eval-artifacts/`. The twelve sessions cost about $35, of which the two `formio-application` evals were $29.
 
 ## Risks / Trade-offs
 

@@ -11,6 +11,7 @@ import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { StreamSummary, readStream } from './cli.js';
+import { copyResolved } from './copy.js';
 import {
   ARTIFACTS_ROOT,
   EVALS_ROOT,
@@ -142,9 +143,9 @@ function seedWorkspace({
   rmSync(workspace, { recursive: true, force: true });
   mkdirSync(workspace, { recursive: true });
   if (entry.fixture) {
-    cpSync(join(EVALS_ROOT, harness, 'fixtures', entry.fixture), workspace, {
-      recursive: true,
-      dereference: true,
+    copyResolved({
+      source: join(EVALS_ROOT, harness, 'fixtures', entry.fixture),
+      target: workspace,
     });
   }
   (entry.files ?? []).forEach((file) => {
@@ -152,7 +153,7 @@ function seedWorkspace({
     const source = existsSync(fromHarness) ? fromHarness : resolve(REPO_ROOT, file);
     const target = join(workspace, relative(REPO_ROOT, source));
     mkdirSync(join(target, '..'), { recursive: true });
-    cpSync(source, target, { dereference: true });
+    copyResolved({ source, target });
   });
   const fixtureHasProject = existsSync(join(workspace, PROJECT_FILE));
   if (!fixtureHasProject) {
@@ -179,9 +180,10 @@ function saveOutputs({
   const outputs = join(armDir, 'outputs');
   rmSync(outputs, { recursive: true, force: true });
   mkdirSync(outputs, { recursive: true });
-  cpSync(workspace, join(outputs, 'workspace'), {
-    recursive: true,
-    filter: (source) => !/[/\\](node_modules|\.git)([/\\]|$)/.test(source),
+  copyResolved({
+    source: workspace,
+    target: join(outputs, 'workspace'),
+    skip: (source) => /[/\\](node_modules|\.git)([/\\]|$)/.test(source),
   });
   if (wroteProject) {
     rmSync(join(outputs, 'workspace', PROJECT_FILE), { force: true });
@@ -328,8 +330,9 @@ async function main(): Promise<void> {
   const server = await connectServer();
   const disabledTools = refusedTools({ tools: server.tools, live: Boolean(liveProject) });
   const pluginDir = arms.includes('with_skill') ? pluginCopy(revision) : undefined;
-  mkdirSync(iterationDir, { recursive: true });
-  const mcpConfigPath = join(iterationDir, 'mcp.json');
+  // The config lives with the workspaces, so a dry run claims no iteration under .eval-artifacts.
+  mkdirSync(workDir, { recursive: true });
+  const mcpConfigPath = join(workDir, 'mcp.json');
   writeFileSync(
     mcpConfigPath,
     `${JSON.stringify(mcpConfig({ serverEntry: join(SERVER_ROOT, 'stdio.js'), disabledTools, command: process.execPath }), null, 2)}\n`
@@ -382,6 +385,8 @@ async function main(): Promise<void> {
     console.log(`dry run: seeded ${tasks.length} runs under ${workDir}; no session started`);
     process.exit(0);
   }
+  mkdirSync(iterationDir, { recursive: true });
+  cpSync(mcpConfigPath, join(iterationDir, 'mcp.json'));
   await pool(tasks, Number.isInteger(concurrency) && concurrency > 0 ? concurrency : 2);
   process.exit(tasks.length ? grade(harness, iteration) : 1);
 }

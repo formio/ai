@@ -79,7 +79,7 @@
 - [x] 5.2 Write the `formio-application` harness: evals (greenfield, Angular-named, extend with a seeded workspace), fixtures, and a grader asserting on the plan, `template.json` and the attempted `project_import`
 - [x] 5.3 Write the `formio-form-builder` harness: evals (contact form, three-page wizard, edit of a fixture form marked `live-project`) and a grader asserting on the attempted `form_create` / `form_update` arguments
 - [x] 5.4 Write the `formio-form` harness: evals (embed with conditional and calculated fields from inline JSON, embed by URL marked `live-project`, a React workspace fixture handed to `formio-react`) and a grader asserting on the written files and the hand-off
-- [ ] 5.5 Run each new harness once with the runner (maintainer's login), with and without the skill, and record the pass rates in design.md
+- [x] 5.5 Run each new harness once with the runner (maintainer's login), with and without the skill, and record the pass rates in design.md
 
 ### Refactor
 
