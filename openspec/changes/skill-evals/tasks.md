@@ -26,7 +26,7 @@
 ### Green
 
 - [x] 2.2 Before adding prompts, snapshot descriptions on the base commit; add prompts until coverage holds (at least `formio-resource-planner`, `formio-api`, `formio-schema`, `formio-sdk`, and the boundary prompts any skill lacks)
-- [ ] 2.3 Run the routing eval (with the runner from group 3 once it exists, otherwise by hand) in every profile and record the new prompts' baseline pass rates in design.md
+- [x] 2.3 Run the routing eval (with the runner from group 3 once it exists, otherwise by hand) in every profile and record the new prompts' baseline pass rates in design.md
 
 ### Refactor
 

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   batches,
   parseRoutingAnswer,
+  readRoutingResult,
   routingArgs,
   routingInstructions,
   routingRequest,
@@ -114,5 +115,24 @@ describe('parseRoutingAnswer', () => {
 describe('batches', () => {
   it('splits in order', () => {
     expect(batches([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+  });
+});
+
+describe('readRoutingResult', () => {
+  it('reads the answer text, the models that ran and the cost', () => {
+    const stdout = JSON.stringify({
+      result: '{"a": "none"}',
+      modelUsage: { 'claude-fable-5-2': { inputTokens: 10 } },
+      total_cost_usd: 0.02,
+    });
+    expect(readRoutingResult(stdout)).toEqual({
+      text: '{"a": "none"}',
+      models: ['claude-fable-5-2'],
+      costUsd: 0.02,
+    });
+  });
+
+  it('reads output that is not JSON as an empty answer', () => {
+    expect(readRoutingResult('oops')).toEqual({ text: '', models: [], costUsd: 0 });
   });
 });

@@ -114,6 +114,16 @@ A test asserts that the payload the runner builds carries none of the answer fie
 - The evals section of `CLAUDE.md` names the two commands.
 - A short `packages/skill-tests/evals/README.md` describes the schema and the runner once.
 
+**10. Routing baseline (2026-12-19).**
+Recorded with `pnpm eval:routing` on Claude Code 2.1.353, on this change, whose skill descriptions are identical to the base commit's. The six new prompts are `planner-model-only`, `api-curl-submissions`, `api-form-definition-endpoint`, `sdk-load-submission`, `schema-datagrid-json` and `auth-okta-oidc`; none is graded in `core-pressure`.
+
+| Model | `core` | `core+uag` | `core-pressure` | New prompts |
+| --- | --- | --- | --- | --- |
+| `claude-opus-5-5` | 59/59 | 59/59 | 14/14 | 6/6 in both install profiles |
+| CLI default (`claude-fable-5-2`), two runs of `core+uag` | 59/59 | 58/59, twice | 14/14 | 6/6 in both install profiles |
+
+On the default model, `uag-mixed-helpdesk` ("Build me a help desk where an AI agent triages every incoming ticket and sets its priority.") goes to `formio-application` under `core+uag` in both runs. It is an existing prompt, it passed in the hand-spawned runs of 2026-12-08 against the same descriptions, and it passes on `claude-opus-5-5`. The runner records the models that ran in `run.json`, and the READMEs ask for `--model` so a before-and-after comparison holds the model fixed. The Opus row is the baseline. The Opus runs cost $0.20 (`core`), $0.16 (`core+uag`) and $0.07 (`core-pressure`).
+
 ## Risks / Trade-offs
 
 - [Results differ from run to run] → The rule is the one the routing eval already uses: compare the same model and settings before and after, and no eval passing before may fail after. The runner records the model id, the CLI version and the commit in each arm's `timing.json`.

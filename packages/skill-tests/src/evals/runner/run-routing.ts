@@ -20,6 +20,7 @@ import {
   RoutingPrompt,
   batches,
   parseRoutingAnswer,
+  readRoutingResult,
   routingArgs,
   routingInstructions,
   routingMessage,
@@ -53,7 +54,7 @@ async function routeBatch({
   instructions: string;
   cwd: string;
   model?: string;
-}): Promise<RoutingAnswer> {
+}): Promise<RoutingAnswer & { models: string[]; costUsd: number }> {
   const ids = prompts.map((prompt) => prompt.id);
   const args = routingArgs({
     message: routingMessage(routingRequest(prompts)),
@@ -65,10 +66,12 @@ async function routeBatch({
     return {
       choices: {},
       problems: ids.map((id) => `${id}: the session failed: ${stderr.trim() || stdout.trim()}`),
+      models: [],
+      costUsd: 0,
     };
   }
-  const result = (JSON.parse(stdout) as { result?: unknown }).result;
-  return parseRoutingAnswer(typeof result === 'string' ? result : '', ids);
+  const { text, models, costUsd } = readRoutingResult(stdout);
+  return { ...parseRoutingAnswer(text, ids), models, costUsd };
 }
 
 async function main(): Promise<void> {
@@ -118,7 +121,18 @@ async function main(): Promise<void> {
   writeFileSync(join(out, 'choices.json'), `${JSON.stringify(choices, null, 2)}\n`);
   writeFileSync(
     join(out, 'run.json'),
-    `${JSON.stringify({ cliVersion, model: values.model ?? 'default', batch: size, problems }, null, 2)}\n`
+    `${JSON.stringify(
+      {
+        cliVersion,
+        model: values.model ?? 'default',
+        models: [...new Set(answers.flatMap((answer) => answer.models))].sort(),
+        costUsd: answers.reduce((total, answer) => total + answer.costUsd, 0),
+        batch: size,
+        problems,
+      },
+      null,
+      2
+    )}\n`
   );
   problems.forEach((problem) => console.error(`  unanswered ${problem}`));
   process.exit(grade(HARNESS, iteration, ['--profile', profile]));

@@ -52,7 +52,7 @@ Without a live project, the workspace names a placeholder project and every tool
 
 ### Comparing runs
 
-Results vary between runs. Compare the same model and settings before and after a change, and treat any eval or assertion that passed before and fails after as a regression. Carry baselines forward with `--arm with` when only the skill changed. Aggregate and view with `skill-creator`'s `scripts.aggregate_benchmark` and `eval-viewer/generate_review.py`, as each harness's README shows.
+Results vary between runs and between models. Pass `--model` on both sides of a comparison, since without it a session uses whatever model your Claude Code defaults to (each arm's `timing.json` and the routing run's `run.json` record the models that ran). Compare the same model and settings before and after a change, and treat any eval or assertion that passed before and fails after as a regression. Carry baselines forward with `--arm with` when only the skill changed. Aggregate and view with `skill-creator`'s `scripts.aggregate_benchmark` and `eval-viewer/generate_review.py`, as each harness's README shows.
 
 ## Adding a harness
 

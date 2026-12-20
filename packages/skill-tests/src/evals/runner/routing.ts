@@ -110,3 +110,27 @@ export function parseRoutingAnswer(text: string, ids: readonly string[]): Routin
       .map((id) => `${id}: the answer gave no answer for it`),
   };
 }
+
+export interface RoutingResult {
+  text: string;
+  models: string[];
+  costUsd: number;
+}
+
+/** Reads one `--output-format json` routing session: its answer, the models that ran, its cost. */
+export function readRoutingResult(stdout: string): RoutingResult {
+  try {
+    const value = JSON.parse(stdout) as {
+      result?: unknown;
+      modelUsage?: Record<string, unknown>;
+      total_cost_usd?: unknown;
+    };
+    return {
+      text: typeof value.result === 'string' ? value.result : '',
+      models: Object.keys(value.modelUsage ?? {}),
+      costUsd: typeof value.total_cost_usd === 'number' ? value.total_cost_usd : 0,
+    };
+  } catch {
+    return { text: '', models: [], costUsd: 0 };
+  }
+}
