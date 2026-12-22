@@ -34,6 +34,8 @@ pnpm eval:tools --model claude-opus-5-5       # repeat --model for more than one
 pnpm eval:tools --case form-get-plain --case form-get-draft
 ```
 
+Instead of exporting the key, you can put `ANTHROPIC_API_KEY=...` in `.env` at the repository root, which git ignores. An exported key wins over the file. A git worktree has its own root, so it needs its own `.env`.
+
 Without `ANTHROPIC_API_KEY` the runner stops before sending anything. Each run writes `.eval-artifacts/tool-selection/<timestamp>/<model>.json`, holding the model id, the settings, the pass rate and every case's calls and verdict, and prints each failure.
 
 The defaults are a capable model and a small one, because a weak description shows first on the small model. The tools and instructions are sent with prompt caching, so after the first case each request pays mostly for its own prompt.
