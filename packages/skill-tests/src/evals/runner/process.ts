@@ -17,13 +17,15 @@ export interface Captured {
   stderr: string;
 }
 
+export interface RunOptions {
+  command: string;
+  args: readonly string[];
+  cwd: string;
+  env?: NodeJS.ProcessEnv;
+}
+
 /** Runs a command to completion, capturing its output. stdin is closed. */
-export function run(
-  command: string,
-  args: readonly string[],
-  cwd: string,
-  env = process.env
-): Promise<Captured> {
+export function run({ command, args, cwd, env = process.env }: RunOptions): Promise<Captured> {
   return new Promise((done, fail) => {
     const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
     const stdout: Buffer[] = [];
@@ -66,6 +68,15 @@ export function commit(): string {
 }
 
 /** The iteration to write: the one named, or one past the highest that exists. */
+/** Whether the plugin's skills or manifest differ from the commit a run records. */
+export function uncommittedSkillChanges(): boolean {
+  const result = spawnSync('git', ['status', '--porcelain', '--', 'plugins/formio-ai'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+  });
+  return result.stdout.trim() !== '';
+}
+
 export function iterationNumber(harnessArtifacts: string, named: string | undefined): number {
   if (named !== undefined) {
     const parsed = Number(named);
@@ -84,8 +95,14 @@ export function iterationNumber(harnessArtifacts: string, named: string | undefi
   return Math.max(0, ...existing) + 1;
 }
 
+export interface GradeOptions {
+  harness: string;
+  iteration: number;
+  args?: readonly string[];
+}
+
 /** Runs a harness's grade.py for one iteration, printing its report. */
-export function grade(harness: string, iteration: number, args: readonly string[] = []): number {
+export function grade({ harness, iteration, args = [] }: GradeOptions): number {
   const result = spawnSync('python3', [join(EVALS_ROOT, harness, 'grade.py'), ...args], {
     cwd: REPO_ROOT,
     env: { ...process.env, ITERATION: `iteration-${iteration}` },
@@ -94,13 +111,26 @@ export function grade(harness: string, iteration: number, args: readonly string[
   return result.status ?? 1;
 }
 
-/** Runs tasks with at most `size` in flight, keeping their order in the result. */
-export async function pool<T>(tasks: (() => Promise<T>)[], size: number): Promise<T[]> {
-  const results: T[] = [];
+export type Settled<T> = { ok: true; value: T } | { ok: false; error: unknown };
+
+export interface PoolOptions<T> {
+  tasks: (() => Promise<T>)[];
+  size: number;
+}
+
+/**
+ * Runs tasks with at most `size` in flight, keeping their order in the result. Each
+ * task settles on its own, so one that throws leaves the others to finish and be graded.
+ */
+export async function pool<T>({ tasks, size }: PoolOptions<T>): Promise<Settled<T>[]> {
+  const results: Settled<T>[] = [];
   const queue = tasks.map((task, index) => ({ task, index }));
   const worker = async (): Promise<void> => {
     for (let next = queue.shift(); next; next = queue.shift()) {
-      results[next.index] = await next.task();
+      results[next.index] = await next.task().then(
+        (value): Settled<T> => ({ ok: true, value }),
+        (error: unknown): Settled<T> => ({ ok: false, error })
+      );
     }
   };
   await Promise.all(Array.from({ length: Math.min(size, tasks.length) }, worker));

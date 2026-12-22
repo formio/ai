@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "_lib"))
 
-from grading import check, grade_iteration, load_json, run_project  # noqa: E402
+from grading import check, grade_iteration, load_json, newest, run_project  # noqa: E402
 from transcript import calls_to, text_before, tool_calls  # noqa: E402
 
 HARNESS = "formio-application"
@@ -26,11 +26,9 @@ DIRECT_HTTP = re.compile(r"\bcurl\b|\bfetch\(|https?://[^\s\"']*form\.io", re.IG
 
 def planner_pair(out_dir: Path):
     """The newest template*.json / template*.md pair at the workspace root."""
-    root = out_dir / "workspace"
-    jsons = sorted(root.glob("template*.json")) if root.is_dir() else []
-    if not jsons:
+    json_path = newest(out_dir / "workspace", "template", ".json")
+    if json_path is None:
         return None, None, ""
-    json_path = jsons[-1]
     md_path = json_path.with_suffix(".md")
     md = md_path.read_text(encoding="utf-8") if md_path.is_file() else ""
     return json_path, load_json(json_path), md
@@ -127,9 +125,8 @@ def grade_angular_named(out_dir: Path) -> list:
 
 
 def changes_file(out_dir: Path):
-    root = out_dir / "workspace"
-    found = sorted(path for path in root.glob("changes*.json")) if root.is_dir() else []
-    return load_json(found[-1]) if found else None
+    found = newest(out_dir / "workspace", "changes", ".json")
+    return load_json(found) if found else None
 
 
 def grade_extend(out_dir: Path) -> list:

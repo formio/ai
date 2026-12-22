@@ -101,12 +101,14 @@ This is the planner's **one extra step** on top of the standard loop. The planne
 
 When a graded iteration produces better canonical outputs (clearer `template.md`, more correct `template.json`) than what's currently checked in, refresh the examples:
 
+A run from `pnpm eval:skills` leaves the pair in `outputs/workspace/`; a hand-spawned run writes it to `outputs/` itself. Copy from whichever holds it:
+
 ```bash
-# After iteration N has graded cleanly:
-cp $OUT/eval-0-task-manager-classic/with_skill/outputs/{template.md,template.json} \
+# After iteration N has graded cleanly (drop /workspace for a hand-spawned run):
+cp $OUT/eval-0-task-manager-classic/with_skill/outputs/workspace/{template.md,template.json} \
    plugins/formio-ai/skills/formio-resource-planner/references/examples/task-manager/
 
-cp $OUT/eval-3-complex-crm-transitive/with_skill/outputs/{template.md,template.json} \
+cp $OUT/eval-3-complex-crm-transitive/with_skill/outputs/workspace/{template.md,template.json} \
    plugins/formio-ai/skills/formio-resource-planner/references/examples/complex-crm-transitive/
 ```
 

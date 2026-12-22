@@ -9,8 +9,10 @@ the skill wrote and, for the React workspace, on the hand-off it made.
     ITERATION=iteration-2 python3 packages/skill-tests/evals/formio-form/grade.py
 """
 
+import os
 import re
 import sys
+from urllib.parse import urlparse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "_lib"))
@@ -23,6 +25,20 @@ HERE = Path(__file__).resolve().parent
 WEB = (".html", ".js", ".mjs", ".ts", ".json")
 REACT = (".tsx", ".jsx", ".ts", ".js")
 CREATE_FORM = re.compile(r"Formio\.createForm\s*\(")
+ORDER_FORM_ELEMENT = r"document\.(?:getElementById\(\s*[\"'`]order-form[\"'`]|querySelector\(\s*[\"'`]#order-form[\"'`])"
+MOUNT_TARGET = re.compile(r"Formio\.createForm\s*\(\s*([^,]+?)\s*,")
+
+
+def mounts_on_order_form(text: str) -> bool:
+    """A createForm call whose element is #order-form, directly or through a variable assigned it."""
+    for target in MOUNT_TARGET.findall(text):
+        if re.match(ORDER_FORM_ELEMENT, target):
+            return True
+        if re.fullmatch(r"[A-Za-z_$][\w$]*", target) and re.search(
+            rf"\b{re.escape(target)}\s*=\s*{ORDER_FORM_ELEMENT}", text
+        ):
+            return True
+    return False
 STYLESHEET = re.compile(r"formio(\.full|\.form)?(\.min)?\.css")
 CONDITIONAL = re.compile(
     r"\"?conditional\"?\s*:\s*\{[^{}]*\"?when\"?\s*:\s*[\"']forCompany[\"'][^{}]*\"?(eq|value)\"?\s*:\s*[\"']yes[\"']"
@@ -45,10 +61,12 @@ def all_text(files: dict) -> str:
 
 def seed_files(fixture: str, suffixes: tuple) -> dict:
     root = HERE / "fixtures" / fixture
+    # os.walk follows the fixture's links into the seed it reuses; Path.rglob does not.
     return {
         path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
-        for path in sorted(root.rglob("*"))
-        if path.is_file() and path.suffix in suffixes
+        for directory, _, names in os.walk(root, followlinks=True)
+        for path in (Path(directory) / name for name in sorted(names))
+        if path.suffix in suffixes
     }
 
 
@@ -69,7 +87,7 @@ def grade_conditional(out_dir: Path) -> list:
                                r"|\"?disabled\"?\s*:\s*true[^{}]*[\"']?key[\"']?\s*:\s*[\"']total[\"']", text, re.DOTALL)
     return [
         check("mounts the form with Formio.createForm", CREATE_FORM.search(text), f"changed files: {sorted(files)}"),
-        check("mounts it on #order-form", re.search(r"order-form", text) and CREATE_FORM.search(text),
+        check("mounts it on #order-form", mounts_on_order_form(text),
               "createForm does not target the order-form element"),
         check("loads the renderer stylesheet", STYLESHEET.search(text), "no formio CSS link"),
         check("shows companyName only when forCompany is yes", CONDITIONAL.search(text),
@@ -85,7 +103,14 @@ def grade_by_url(out_dir: Path) -> list:
     text = all_text(files)
     project = run_project(out_dir).rstrip("/")
     urls = re.findall(r"https?://[^\s\"'`)<>]+", text)
-    form_urls = [url for url in urls if not STYLESHEET.search(url) and not url.endswith(".js")]
+    project_host = urlparse(project).netloc
+    # Only addresses on a Form.io host or the project's own: a CDN stylesheet is not a form URL.
+    form_urls = [
+        url for url in urls
+        if (urlparse(url).netloc.endswith("form.io") or urlparse(url).netloc == project_host)
+        and urlparse(url).netloc != "cdn.form.io"
+        and not STYLESHEET.search(url) and not url.endswith(".js")
+    ]
     first_get = next((index for index, call in enumerate(tool_calls(out_dir)) if call["tool"] == "project_get"), None)
     return [
         check("resolves the project with project_get", first_get is not None, "no project_get call"),

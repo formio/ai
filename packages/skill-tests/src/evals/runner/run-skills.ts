@@ -18,6 +18,7 @@ import {
   REPO_ROOT,
   checkCli,
   commit,
+  uncommittedSkillChanges,
   grade,
   iterationNumber,
   pool,
@@ -112,9 +113,13 @@ async function connectServer(): Promise<Connected> {
   };
 }
 
-/** The local plugin's skills behind a manifest with no server, so the run's MCP config is the only one. */
-function pluginCopy(revision: string): string {
-  const dir = join(WORK_ROOT, `plugin-${revision.slice(0, 12)}`);
+/**
+ * The local plugin's skills behind a manifest with no server, so the run's MCP config is
+ * the only one. Each run gets its own copy, beside its workspaces, so a second run cannot
+ * replace it while this run's sessions still load it.
+ */
+function pluginCopy(workDir: string): string {
+  const dir = join(workDir, 'plugin');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, '.claude-plugin'), { recursive: true });
   const manifest = JSON.parse(
@@ -124,7 +129,12 @@ function pluginCopy(revision: string): string {
     join(dir, '.claude-plugin/plugin.json'),
     JSON.stringify(pluginManifestWithoutServers(manifest), null, 2)
   );
-  cpSync(join(PLUGIN_ROOT, 'skills'), join(dir, 'skills'), { recursive: true, dereference: true });
+  // The manifest names files under assets/, such as its icon.
+  ['skills', 'assets']
+    .filter((entry) => existsSync(join(PLUGIN_ROOT, entry)))
+    .forEach((entry) =>
+      copyResolved({ source: join(PLUGIN_ROOT, entry), target: join(dir, entry) })
+    );
   return dir;
 }
 
@@ -251,7 +261,7 @@ async function runArm({
       resume,
       model: values.model,
     });
-    const { code, stdout, stderr } = await run('claude', args, workspace);
+    const { code, stdout, stderr } = await run({ command: 'claude', args, cwd: workspace });
     const stream = readStream(stdout);
     if (!streams.length) {
       console.log(`${label}: ${describeInit(stream)}`);
@@ -315,6 +325,7 @@ async function main(): Promise<void> {
   const arms = chosenArms(values.arm);
   const cliVersion = values['dry-run'] ? 'dry run' : checkCli();
   const revision = commit();
+  const skillsChanged = uncommittedSkillChanges();
   const iteration = iterationNumber(join(ARTIFACTS_ROOT, harness), values.iteration);
   const iterationDir = join(ARTIFACTS_ROOT, harness, `iteration-${iteration}`);
   const workDir = join(WORK_ROOT, harness, `iteration-${iteration}`);
@@ -329,7 +340,7 @@ async function main(): Promise<void> {
   const projectUrl = liveProject || PLACEHOLDER_PROJECT;
   const server = await connectServer();
   const disabledTools = refusedTools({ tools: server.tools, live: Boolean(liveProject) });
-  const pluginDir = arms.includes('with_skill') ? pluginCopy(revision) : undefined;
+  const pluginDir = arms.includes('with_skill') ? pluginCopy(workDir) : undefined;
   // The config lives with the workspaces, so a dry run claims no iteration under .eval-artifacts.
   mkdirSync(workDir, { recursive: true });
   const mcpConfigPath = join(workDir, 'mcp.json');
@@ -371,6 +382,7 @@ async function main(): Promise<void> {
                 provenance: {
                   cli_version: cliVersion,
                   commit: revision,
+                  uncommitted_skill_changes: skillsChanged,
                   server: SERVER_NAME,
                   project: projectUrl,
                 },
@@ -387,8 +399,21 @@ async function main(): Promise<void> {
   }
   mkdirSync(iterationDir, { recursive: true });
   cpSync(mcpConfigPath, join(iterationDir, 'mcp.json'));
-  await pool(tasks, Number.isInteger(concurrency) && concurrency > 0 ? concurrency : 2);
-  process.exit(tasks.length ? grade(harness, iteration) : 1);
+  const outcomes = await pool({
+    tasks,
+    size: Number.isInteger(concurrency) && concurrency > 0 ? concurrency : 2,
+  });
+  const failed = outcomes.filter((outcome) => !outcome.ok);
+  outcomes.forEach((outcome, index) => {
+    if (!outcome.ok) {
+      console.error(`run ${index + 1} of ${outcomes.length} failed: ${String(outcome.error)}`);
+    }
+  });
+  if (!tasks.length) {
+    process.exit(1);
+  }
+  const graded = grade({ harness, iteration });
+  process.exit(failed.length ? 1 : graded);
 }
 
 await main();

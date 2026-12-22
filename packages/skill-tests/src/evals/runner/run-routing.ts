@@ -61,7 +61,7 @@ async function routeBatch({
     instructions,
     model,
   });
-  const { code, stdout, stderr } = await run('claude', args, cwd);
+  const { code, stdout, stderr } = await run({ command: 'claude', args, cwd });
   if (code !== 0) {
     return {
       choices: {},
@@ -85,7 +85,7 @@ async function main(): Promise<void> {
   const iteration = iterationNumber(join(ARTIFACTS_ROOT, HARNESS), values.iteration);
   const out = join(ARTIFACTS_ROOT, HARNESS, `iteration-${iteration}`, profile);
 
-  if (grade(HARNESS, iteration, ['descriptions', '--profile', profile]) !== 0) {
+  if (grade({ harness: HARNESS, iteration, args: ['descriptions', '--profile', profile] }) !== 0) {
     process.exit(1);
   }
   const descriptions = JSON.parse(readFileSync(join(out, 'descriptions.json'), 'utf8')) as Record<
@@ -104,11 +104,24 @@ async function main(): Promise<void> {
     `${cliVersion}: routing ${graded.length} prompts in ${profile}, iteration-${iteration}`
   );
   const concurrency = Number(values.concurrency);
-  const answers = await pool(
-    batches(graded, size).map(
+  const groups = batches(graded, size);
+  const outcomes = await pool({
+    tasks: groups.map(
       (prompts) => () => routeBatch({ prompts, instructions, cwd, model: values.model })
     ),
-    Number.isInteger(concurrency) && concurrency > 0 ? concurrency : 4
+    size: Number.isInteger(concurrency) && concurrency > 0 ? concurrency : 4,
+  });
+  const answers = outcomes.map((outcome, index) =>
+    outcome.ok
+      ? outcome.value
+      : {
+          choices: {},
+          problems: groups[index].map(
+            (prompt) => `${prompt.id}: the session could not run: ${String(outcome.error)}`
+          ),
+          models: [],
+          costUsd: 0,
+        }
   );
   rmSync(cwd, { recursive: true, force: true });
 
@@ -135,7 +148,7 @@ async function main(): Promise<void> {
     )}\n`
   );
   problems.forEach((problem) => console.error(`  unanswered ${problem}`));
-  process.exit(grade(HARNESS, iteration, ['--profile', profile]));
+  process.exit(grade({ harness: HARNESS, iteration, args: ['--profile', profile] }));
 }
 
 await main();

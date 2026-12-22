@@ -54,6 +54,18 @@ def run_project(out_dir: Path) -> str:
     return str(timing.get("project") or "")
 
 
+def newest(root: Path, stem: str, suffix: str):
+    """The newest of `<stem><suffix>` and its clash-avoiding `<stem>-<timestamp><suffix>` copies.
+
+    The bare name is the oldest; timestamped names order by their timestamp. A plain sort
+    gets this backwards, because '-' sorts before '.'.
+    """
+    if not root.is_dir():
+        return None
+    found = [path for path in root.glob(f"{stem}*{suffix}") if path.name == f"{stem}{suffix}" or path.name.startswith(f"{stem}-")]
+    return max(found, key=lambda path: (path.name != f"{stem}{suffix}", path.name), default=None)
+
+
 def _list(value):
     return value if isinstance(value, list) else []
 
