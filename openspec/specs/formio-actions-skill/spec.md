@@ -6,7 +6,7 @@ Defines the boundary the `formio-actions` skill holds: it claims per-form action
 
 ### Requirement: formio-actions claims per-form action mechanics and routes auth architecture to formio-auth
 
-The `formio-actions` `SKILL.md` frontmatter `description` SHALL keep its trigger surface scoped to per-form action mechanics — adding, configuring, or troubleshooting actions on a form, choosing an action type, the action execution lifecycle, action settings/priorities/conditions/handlers, and the per-form shapes of email, login, webhook, role, save, and reset-password actions. It SHALL contain a `Not for:` clause naming the backtick-delimited `` `formio-auth` `` for auth-architecture concerns — SSO (OIDC/OAuth/SAML/LDAP), Token Swap, Custom JWT, JWT/session mechanics, 2FA, and RBAC tuning.
+The `formio-actions` `SKILL.md` frontmatter `description` SHALL keep its trigger surface scoped to per-form action mechanics — adding, configuring, or troubleshooting actions on a form, choosing an action type, the action execution lifecycle, action settings/priorities/conditions/handlers, and the per-form shapes of email, login, webhook, role, and save actions. It SHALL NOT name reset-password actions; a password-reset request belongs to `formio-auth`. It SHALL contain a `Not for:` clause naming the backtick-delimited `` `formio-auth` `` for auth-architecture concerns — SSO (OIDC/OAuth/SAML/LDAP), Token Swap, Custom JWT, JWT/session mechanics, 2FA, and RBAC tuning.
 
 #### Scenario: Actions description names formio-auth
 
@@ -80,3 +80,13 @@ The `formio-actions` description's `Not for:` clause SHALL name `formio-extensio
 
 - **WHEN** the same request arrives and `formio-uag` is installed
 - **THEN** `formio-uag` handles it, directly or through `formio-extensions`
+
+### Requirement: formio-actions documents no Reset Password action
+
+`plugins/formio-ai/skills/formio-actions/SKILL.md` and `references/action-types.md` SHALL NOT document the Reset Password action — no `resetpass` row, settings table, JSON example, or `{{ resetlink }}` variable. `SKILL.md` SHALL state that password reset is built from the Email action's `[[token(...)]]` macro and Self Access, linking to `formio-auth`'s `references/email-auth.md` → "Password reset".
+
+#### Scenario: No resetpass documentation
+
+- **WHEN** `formio-actions/SKILL.md` and `references/action-types.md` are read
+- **THEN** neither contains `resetpass` or `{{ resetlink }}`
+- **AND** `SKILL.md` links to `formio-auth`'s `email-auth.md` for password reset
