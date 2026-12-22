@@ -26,8 +26,10 @@ describe('the tool-selection runner', () => {
 
   // The script loads the file, not run.ts: the test above starts run.ts with no key, and
   // must never pick up a maintainer's real one and send paid requests.
-  it('reads the repository root .env through the package script only', () => {
-    const { scripts } = JSON.parse(readFileSync(join(here, '../../package.json'), 'utf8')) as {
+  it('reads the repository root .env through the root script only', () => {
+    const { scripts } = JSON.parse(
+      readFileSync(join(here, '../../../../package.json'), 'utf8')
+    ) as {
       scripts: Record<string, string>;
     };
     expect(scripts['eval:tools']).toContain('--env-file-if-exists=../../.env');

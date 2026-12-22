@@ -16,12 +16,7 @@
 
 ### Requirement: A local runner grades the cases against real models
 
-`pnpm eval:tools` SHALL send each case's prompt to each requested model with the server's own `tools/list` and instructions, taken from an in-process server, and grade the model's first tool call that is neither a preflight nor listed in the case's `reads` against `expected` and `must_not`. It SHALL read the maintainer's `ANTHROPIC_API_KEY` from the environment or, when it is not set there, from the git-ignored `.env` at the repository root, refuse to start without one, run two models by default with `--model` to choose others, and write each model's results and pass rate under `.eval-artifacts/tool-selection/`.
-
-#### Scenario: Missing key
-
-- **WHEN** `pnpm eval:tools` runs with `ANTHROPIC_API_KEY` in neither the environment nor `.env`
-- **THEN** it exits non-zero naming the variable, before any request
+`pnpm eval:tools` SHALL send each case's prompt to each requested model with the server's own `tools/list` and instructions, taken from an in-process server, and grade the model's first tool call that is neither a preflight nor listed in the case's `reads` against `expected` and `must_not`. It SHALL run two models by default, with `--model` to choose others, and write each model's results and pass rate under `.eval-artifacts/tool-selection/`.
 
 #### Scenario: The grader matches a subset of arguments
 
@@ -37,6 +32,15 @@
 
 - **WHEN** a case lists `form_update` under `must_not` and the model's first call is `form_update`
 - **THEN** the case fails
+
+### Requirement: The runner uses the maintainer's own key
+
+`pnpm eval:tools` SHALL read `ANTHROPIC_API_KEY` from the environment or, when it is not set there, from the git-ignored `.env` at the repository root, and refuse to start without one.
+
+#### Scenario: Missing key
+
+- **WHEN** `pnpm eval:tools` runs with `ANTHROPIC_API_KEY` in neither the environment nor `.env`
+- **THEN** it exits non-zero naming the variable, before any request
 
 ### Requirement: CI runs no model and holds no model secret
 
