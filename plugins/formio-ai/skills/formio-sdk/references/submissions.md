@@ -41,7 +41,7 @@ Instance methods (on a Formio whose URL is form-scoped or submission-scoped):
 - `loadSubmission(query?, opts?): Promise<Submission>` — `GET ${submissionUrl}`.
 - `saveSubmission(data?, opts?): Promise<Submission>` — `POST ${formUrl}/submission` to create, `PUT ${submissionUrl}` to update (depending on whether `submissionId` is in the URL).
 - `deleteSubmission(opts?): Promise<void>` — `DELETE ${submissionUrl}`.
-- `loadSubmissions(query?, opts?): Promise<Submission[]>` — `GET ${formUrl}/submission?<query>`. Mongo-style filters: `data.email=alice@example.com`, `created__gt=2024-01-01`, `sort=-created`, `limit`, `skip`.
+- `loadSubmissions(query?, opts?): Promise<Submission[]>` — `GET ${formUrl}/submission?<query>`. Mongo-style filters: `data.email=alice@example.com`, `created__gt=2024-01-01`, `sort=-created`, `limit`, `skip`. The returned array carries the total as `serverCount`. The promise rejects when `skip` is past the last record (the server answers 416, not an empty list).
 - `availableActions(): Promise<ActionInfo[]>` — `GET ${formUrl}/actions`.
 - `actionInfo(name): Promise<ActionInfo>` — `GET ${formUrl}/actions/<name>` — return the action type's settings schema.
 - `userPermissions(user?, form?, submission?): Promise<{ create, read, edit, delete }>` — compute the current user's access flags for a submission. Loads the form / current user if not passed.

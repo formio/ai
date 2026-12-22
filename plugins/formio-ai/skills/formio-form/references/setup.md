@@ -16,6 +16,8 @@ const form = await Formio.createForm(
 );
 ```
 
+The form also needs a Bootstrap 5 stylesheet and, for the icons on its buttons, `import 'bootstrap-icons/font/bootstrap-icons.css'` (package `bootstrap-icons`): the default template emits `bi bi-*` classes, and without that font a date field's calendar button is blank.
+
 Prefer this everywhere you have a build step: the renderer is pinned by your lockfile, audited by your dependency scanner, and served from your own origin.
 
 ## CDN inclusion (plain HTML pages, no build step)

@@ -106,6 +106,8 @@ List submissions for the form. Supports Form.io's standard list controls and `da
 
 Response: JSON array of submission documents. When the form's `submissionAccess` restricts callers to their own data, the server transparently filters the list to submissions the caller owns.
 
+**A `skip` past the last record answers `416`**, not an empty list. `skip=0` on an empty form answers `200` with `[]`. Compare `skip` with the total from the `Content-Range` header before asking for another page, and read a `416` as "no more records".
+
 Errors: `401` missing JWT; `403` no read access to the form's submissions.
 
 Example:
