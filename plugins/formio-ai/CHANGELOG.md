@@ -1,5 +1,19 @@
 # @formio/ai
 
+## 1.3.0
+
+### Minor Changes
+
+- 8240c77: `formio-angular` and `formio-react` now hold their embed and resources branches as branch documents — `embed/EMBED.md` and `resources/RESOURCES.md` — instead of nested sub-skills (`formio-angular-form`, `formio-angular-resources`, `formio-react-form`, `formio-react-resources`). Clients disagreed about a nested `SKILL.md`: Codex listed each as a skill of its own, while Claude Code and the Skills CLI ignored them. Codex now lists only the thirteen top-level skills; anything that loaded a sub-skill by its old path should load the branch document instead. Claude Code routing is unchanged.
+  
+  The renderer's security rules now have one home, `formio-form`'s `## Security` section. `formio-angular/SKILL.md` and `formio-react/SKILL.md` each carry a short section of their own covering what their framework's mounting adds, and point to it.
+- 0e589d5: The skills cover more ways into a build. A Form.io project built in the portal can now get a front end: `formio-application` derives the planner files from the project instead of planning a new one. The framework is checked before anything is planned or changed, and a framework without a skill of its own (Vue, Svelte, Next.js) is built on `@formio/js` instead of ending in an unsupported branch.
+  
+  Changes to an existing project now account for the Save action every new form starts with, and can alter an existing action. The planner grants every declared role, custom roles included, access to load form definitions. The React scaffold runs beside the planner's files, project configuration is set in the portal, and several examples and field descriptions in the Form.io API, schema, React and Angular references are corrected.
+- 0e589d5: `project_import` accepts `templatePath`, the absolute path of a template file, so an agent no longer writes a whole template out as an argument; `template` still takes one inline. A successful response that is not Form.io's, such as a sign-in page or a wrong Project URL's web page, is now an `UPSTREAM_ERROR` that names the URL and the likely cause. Tool results are unindented JSON, which cuts a large export roughly in half.
+- 175fa46: Add two opt-in restrictions, both off by default. `FORMIO_READ_ONLY` refuses every tool that writes to a Form.io deployment, and `FORMIO_DISABLED_TOOLS` refuses each tool it names. A refused tool stays listed and returns the new `TOOL_DISABLED` error code, naming the variable that disabled it. `server_status` reports the active restrictions, including deny-list names that match no tool. The server options are now documented in one table in the `@formio/mcp` README, which also explains how each client can be made to ask before calling the tools annotated destructive.
+- 294e32c: Install the plugins in Codex and GitHub Copilot. The repository now carries a marketplace index for each — `.agents/plugins/marketplace.json` for Codex and `.github/plugin/marketplace.json` for the GitHub Copilot CLI and VS Code — beside the Claude Code and Cursor ones, and each plugin's `plugin.json` carries its Codex listing (display name, descriptions, default prompts, logo and policy links) under `extensions["com.openai"]`. Both clients read the vendor-neutral Agent Plugins `plugin.json`, so no new manifest is added. The README gives every client's install steps and what each install delivers.
+
 ## 1.2.1
 
 ### Patch Changes
