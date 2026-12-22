@@ -48,6 +48,7 @@ Request body (JSON):
       "type": "password",
       "label": "Password",
       "key": "password",
+      "protected": true,
       "validate": { "required": true }
     },
     { "type": "email", "label": "Email", "key": "email", "validate": { "required": true } }
@@ -56,6 +57,8 @@ Request body (JSON):
 ```
 
 Required fields: `title`, `type` (must be `resource` for a user type), `name`, `path`, `components` including at least an `email` textfield/email component and a `password` component.
+
+Keep `protected: true` on every password component: it leaves the field out of API responses.
 
 Response: the created resource document with server-assigned `_id`, `machineName`, `owner`, `created`, and `modified`. Persist the `_id` as `employeeResourceId` and `path` as `employeeResourcePath` for later steps.
 
@@ -74,7 +77,7 @@ Request body (JSON):
 }
 ```
 
-Required fields: `title`. Optional: `description`, `default` (boolean), `admin` (boolean).
+Required fields: `title`. Optional: `description`, `default` (boolean — leave it out here: it marks the role of requests that are not signed in), `admin` (boolean).
 
 Response: the created role document: `_id`, `title`, `description`, `default`, `admin`, `project`, `created`, `modified`, `machineName`. Persist `_id` as `employeeRoleId`.
 
@@ -156,12 +159,14 @@ Request body (JSON):
       "type": "password",
       "key": "password",
       "label": "Password",
+      "protected": true,
       "validate": { "required": true }
     },
     {
       "type": "password",
       "key": "verifyPassword",
       "label": "Verify Password",
+      "protected": true,
       "validate": {
         "required": true,
         "custom": "valid = input === data.password ? true : 'Passwords must match'"
@@ -177,13 +182,13 @@ Errors: `400` for duplicate path/name; `401`/`403` for insufficient access.
 
 ### PUT {projectUrl}/:employeeLoginFormPath
 
-Update the custom login form to allow anonymous submissions so unauthenticated users can log in. Full-document PUT — send the complete form definition plus an `access` array that includes the `Anonymous` role for `create_own`/`read_all` as appropriate.
+Update the custom login form to allow anonymous submissions so unauthenticated users can log in. Full-document PUT — send the complete form definition with the Anonymous role's `_id` added to two lists: `submissionAccess` → `create_own`, which lets a visitor submit the form, and `access` → `read_all`, which lets the page load its definition.
 
-Request body: the full form document (as returned by the create call), plus an explicit `access` array granting the Anonymous role the permissions needed to submit.
+Request body: the full form document (as returned by the create call), with both lists as they should be stored: a list that is sent replaces the stored one.
 
-Response: the updated form document with the expanded `access` list.
+Response: the updated form document with the expanded lists.
 
-Errors: `400` for invalid access entries; `404` if the form path does not exist.
+Errors: `400` for invalid entries in either list; `404` if the form path does not exist.
 
 ### GET {projectUrl}/:employeeLoginFormPath/action
 

@@ -68,29 +68,22 @@ Wait for explicit approval. Declining returns to the skip path (Step 4 next, no 
 
 ### Call `project_import`
 
-On approval, invoke the MCP tool with the template content loaded from the planner's `template.json` file path. Pass `cwd` set to the directory the Preflight's `project_get` reported (its `cwd` field), so the import resolves the same record that call named. A different directory can resolve a different record: at best the import fails with "No Form.io project is configured", at worst it merges the template into whatever project that other directory is mapped to.
+On approval, invoke the MCP tool with `templatePath` set to the absolute path of the planner's `template.json`, so the file is read from disk rather than written out again. Pass the template itself as `template` only when the tool lists no `templatePath` argument, or when its error says the server cannot read that path (a server in a container, for example). Pass `cwd` set to the directory the Preflight's `project_get` reported (its `cwd` field), so the import resolves the same record that call named. A different directory can resolve a different record: at best the import fails with "No Form.io project is configured", at worst it merges the template into whatever project that other directory is mapped to.
 
 ```
-mcp__formio-mcp__project_import({ cwd: <the cwd project_get reported>, template: <the template object> })
+mcp__formio-mcp__project_import({ cwd: <the cwd project_get reported>, templatePath: <absolute path of template.json> })
 ```
 
 The tool returns the server's response text on success. Surface it to the user in one sentence ("Imported X resources, Y roles, Z forms into `<project URL>`.") and advance to the config check.
 
 ### Post-import — project public config for `{{ config.<key> }}` tokens
 
-Any `{{ config.<key> }}` token in an email template, subject, or other server-rendered string reads from the **project's public configuration**. If the key is absent from the project config, the token renders empty (e.g. an email's "return to app" link ships blank). The importer does NOT populate this — you must set it.
+Any `{{ config.<key> }}` token in an email template, subject, or other server-rendered string reads from the **project's public configuration**. If the key is absent from the project config, the token renders empty (e.g. an email's "return to app" link ships blank). The importer does NOT populate this — it has to be set separately.
 
 After a successful import, scan the imported `template.json` for `{{ config.<something> }}` tokens (commonly `{{ config.appUrl }}` in Email actions). For each distinct key found:
 
 1. Ask the user for its value (e.g. "What URL should emails link back to? This is your deployed app's address."). Do not guess. If the user is building a 'localhost' application, then use the correct localhost url and inform the user that this will need to be changed when the application is published to a live environment.
-2. `PUT` the merged config to the project endpoint:
-
-   ```jsonc
-   // PUT <projectUrl>
-   { "config": { "appUrl": "<value the user gave>" /* , other keys */ } }
-   ```
-
-   `config` merges into the project's existing public configuration. Send all discovered keys in one PUT.
+2. Ask the user to add them in the Form.io portal: open the project, go to **Settings → Public Configurations**, add each key with its value, and save. No MCP tool writes this, and you do not send the request yourself. Give them the list of keys and values to enter, say that those emails go out with a blank in place of the token until it is done, and continue without waiting.
 
 If no `{{ config.* }}` tokens are present, skip this step. Then advance to Step 4.
 
@@ -114,7 +107,7 @@ The project URL did not resolve. Tell the user plainly and offer:
 2. Skip import and continue to Step 4.
 3. Bail out.
 
-**Do NOT** auto-create the project. If the user needs to create one, point them at the `formio-api` skill (platform-projects reference): "You can create a new project via the `formio-api` skill's `platform-projects` reference, then re-run this flow once it exists."
+**Do NOT** auto-create the project. If the user needs to create one, point them at the portal: "Create the project in the Form.io portal, then re-run this flow with its URL."
 
 #### 3. Import validation failure (400)
 

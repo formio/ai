@@ -113,6 +113,8 @@ const SERVER_ARGUMENTS = [
   'sort',
   'select',
   'tags',
+  'template',
+  'templatePath',
   'projectUrl',
   'baseUrl',
 ];

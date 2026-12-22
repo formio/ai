@@ -74,7 +74,7 @@ describe('role_create tool', () => {
       method: 'POST',
       body: { title: 'Employee' },
     });
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created) }]);
   });
 
   it('includes all fields in request body when provided', async () => {

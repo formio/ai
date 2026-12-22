@@ -38,7 +38,7 @@ The `Project` envelope ships with a small family of types that describe project 
 | `title` | `string` | Display title of the role. |
 | `description` | `string` | Free-text description. |
 | `admin` | `boolean` | `true` if the role grants administrative privileges within the project. |
-| `default` | `boolean` | `true` if this role is assigned by default to new users created in this project. |
+| `default` | `boolean` | `true` on the role `default` requests run as: the one the server gives a request that is not signed in. Exactly one role carries it, normally Anonymous. New users do not receive it; a Role Assignment action gives them theirs. |
 
 `ProjectRole` is the same role document shipped by the project-roles API; it is reproduced here as a convenience type for the `ProjectAccessInfo.roles` map.
 

@@ -98,7 +98,7 @@ describe('form_update tool', () => {
       },
     });
 
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(updated, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(updated) }]);
   });
 
   it('returns isError true on API error', async () => {

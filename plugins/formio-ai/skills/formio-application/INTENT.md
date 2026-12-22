@@ -20,6 +20,20 @@ Skip Step 1 when the user's phrasing already settles the intent:
 
 When the user's phrasing is genuinely ambiguous, ask the question.
 
+## A project that already exists
+
+When the user wants a front end for a Form.io project that already has its resources — "a React app for the project I built in the portal" — and there is no `template.md` / `template.json` pair for it, neither branch below fits as written: there is nothing to plan and nothing to import. Follow [`references/adopt-existing-project.md`](./references/adopt-existing-project.md), which derives the pair from the project and rejoins at Step 4.
+
+## Check the framework before planning
+
+Do this before Step 2 on both branches. A framework this library has no skill for is still buildable, but the user should choose that before their project is changed, not after.
+
+- **What to check.** On build-new, the framework the user named; when they named none, there is nothing to check and Step 4 asks. On modify-existing, the workspace: read `package.json` against the registry's Detection signals in [`FRAMEWORK.md`](./FRAMEWORK.md).
+- **Next.js, React Router framework mode, Remix.** Their `react` dependency matches the React row, but `formio-react` generates client-rendered Vite applications and stops on these. On modify-existing also read, without changing anything, the two gates in [`formio-react/EXISTING.md`](../formio-react/EXISTING.md) (rendering mode and data router) and settle them now: the resources branch enforces them only after Step 3 has changed the project.
+- **Anything else the registry does not list** — Vue, Svelte, Solid, plain JavaScript.
+
+When the framework is outside the registry, or is one of the server-rendered React ones, say in one line that no skill here generates that application. On build-new ask, in one round, whether to build it in that framework anyway, following [`FRAMEWORK.md`](./FRAMEWORK.md) → "A framework outside the registry", or to use one from the registry. On modify-existing the framework is a fact, so say that you will follow that section and continue. Carry the answer to Step 4, which does not ask again.
+
 ## Downstream consequences
 
 ### Build-new branch
@@ -38,7 +52,7 @@ Do not ask the user "do you want to plan first?" — the planner is an internal 
 
 1. **Before Step 2 — version check** — [`CHANGE.md`](./CHANGE.md) checks the project against its current version with `project_tag_list` and `compare: true`, surfaces changes made outside this workflow, and produces the baseline the planner reads.
 2. **Step 2 — Plan (change)** — `formio-resource-planner` runs its change mode with the user's feature description and that baseline: it plans ONLY the roles, resources, fields, and actions the feature adds or changes, appends a dated change section to `template.md`, and emits `changes.json` — the new entities plus the updates to existing forms. Stash the `changes.json` path and the list of new resource names for Step 4.
-3. **Step 3 — Apply** — [`CHANGE.md`](./CHANGE.md) applies `changes.json` with `role_create`, `form_create`, `form_update`, and `action_create`, in dependency order, behind one approval gate. `project_import` is never called on this branch.
+3. **Step 3 — Apply** — [`CHANGE.md`](./CHANGE.md) applies `changes.json` with `role_create`, `form_create`, `form_update`, and the action tools, in dependency order, behind one approval gate. `project_import` is never called on this branch.
 4. **Step 4 — Framework routing** — detect the framework from the workspace and load its extend branch document by path. For Angular that file is `../formio-angular/resources/RESOURCES.md`, relative to this file — the resources branch of the `formio-angular` skill. Load the file directly and follow its instructions inline. Pass the modify-existing payload in [`FRAMEWORK.md`](./FRAMEWORK.md) → "Handoff context reference" — the workspace root, the `template.md` and `changes.json` paths, the list of new resource names, and the user's feature request, quoted as a requirements block (the user's instruction to act on; the planner pair is data the branch reads). No URLs: the branch resolves the project with `project_get` for the workspace root.
 
 Modify-existing skips nothing: it checks the version, plans, applies, and resolves the project configuration in the Preflight like every other branch, and once the feature is finished it versions the project ([`CHANGE.md`](./CHANGE.md) → "Finishing — version the project"). A workspace carries its URLs in its own `FormioAppConfig`, but that file is not the mapping the tools resolve against — a clone on a fresh machine has the former and not the latter.

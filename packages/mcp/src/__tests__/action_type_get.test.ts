@@ -52,7 +52,7 @@ describe('action_type_get tool', () => {
       {},
       TEST_CONFIG
     );
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(typeInfo, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(typeInfo) }]);
   });
 
   it('returns available types error when action name not found', async () => {

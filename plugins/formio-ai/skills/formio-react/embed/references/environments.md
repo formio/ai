@@ -29,7 +29,7 @@ Import the component dynamically with server rendering disabled:
 
 ```tsx
 'use client';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import type { Webform } from '@formio/js';
 
@@ -37,10 +37,12 @@ const Form = dynamic(() => import('@formio/react').then((m) => m.Form), { ssr: f
 
 export default function Page() {
   const instance = useRef<Webform | null>(null);
+  // Stable identity: a new function on each render would rebuild the form.
+  const handleReady = useCallback((form: Webform) => { instance.current = form; }, []);
   return (
     <Form
       src="https://yourproject.form.io/yourform"
-      onFormReady={(i) => { instance.current = i; }}
+      onFormReady={handleReady}
     />
   );
 }

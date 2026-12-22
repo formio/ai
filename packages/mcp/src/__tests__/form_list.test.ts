@@ -50,7 +50,7 @@ describe('form_list tool', () => {
     expect(result.content).toEqual([
       {
         type: 'text',
-        text: JSON.stringify({ forms: page, total: 2, hasMore: false }, null, 2),
+        text: JSON.stringify({ forms: page, total: 2, hasMore: false }),
       },
     ]);
   });

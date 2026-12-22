@@ -33,7 +33,14 @@ describe('core skills name no extension skill', () => {
   // a part of a request no core skill owns; the planner calls no other skill.
   it('the orchestrator and planner name no extension subject or action', () => {
     const owners = coreDocs.filter((doc) =>
-      /^plugin\/skills\/(formio-application|formio-resource-planner)\//.test(doc.path)
+      /^plugins\/formio-ai\/skills\/(formio-application|formio-resource-planner)\//.test(doc.path)
+    );
+    // An empty list would pass the check below whatever the documents say.
+    expect(owners.map((doc) => doc.path)).toEqual(
+      expect.arrayContaining([
+        'plugins/formio-ai/skills/formio-application/SKILL.md',
+        'plugins/formio-ai/skills/formio-resource-planner/SKILL.md',
+      ])
     );
     const offenders = owners
       .filter((doc) => /agentRunTask|\bUAG\b|Universal Agent Gateway/.test(doc.body))

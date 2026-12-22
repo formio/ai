@@ -76,7 +76,7 @@ Load [`EXISTING.md`](./EXISTING.md). It inspects the application and reports bef
 
 This skill never runs the planner and never imports. `formio-resource-planner` and template import into a Form.io project both belong to `formio-application`.
 
-When you are invoked directly by a React-explicit trigger, expect an already-approved `template.json` and a project the template has been imported into. **When neither exists, hand the request to `formio-application`, carrying React as the chosen framework** — say so in one line, then load it — rather than planning yourself or asking the user to re-invoke anything. That skill runs the planner, imports, and hands back to you without asking the framework question again. The chain cannot usefully proceed without the plan in any case: BOOTSTRAP sizes the workspace against it, AUTH renders the planner's login and registration forms, and Resources generates from it.
+When you are invoked directly by a React-explicit trigger, expect an already-approved `template.json` and a project the template has been imported into. **When neither exists, hand the request to `formio-application`, carrying React as the chosen framework** — say so in one line, then load it — rather than planning yourself or asking the user to re-invoke anything. For a project that already has its resources but no planner files, it adopts the project — deriving the pair from it — instead of planning. That skill runs the planner, imports, and hands back to you without asking the framework question again. The chain cannot usefully proceed without the plan in any case: BOOTSTRAP sizes the workspace against it, AUTH renders the planner's login and registration forms, and Resources generates from it.
 
 ## Target stack
 
@@ -84,7 +84,7 @@ When you are invoked directly by a React-explicit trigger, expect an already-app
 
 React Router's data-router API (`createBrowserRouter` with `RouteObject` arrays) is what this skill generates against: loaders, actions, `errorElement`, and post-action revalidation are what let the generated code drop the service, registry, alert bus, and refresh emitter that `@formio/angular` needs. React Router is not the only router in React, and the kernel's domain logic is router-agnostic by design — see `resources/references/app-integration.md` for what another router would have to supply. What cannot host the generated resources is a router with **no data phase**: `<BrowserRouter>` with `<Routes>` alone has nowhere to put a loader.
 
-**Out of scope:** Next.js App Router, and server-rendered React Router **framework mode**. Both server-render, and `@formio/js` is DOM-only — a loader that runs on the server cannot feed a server-rendered form screen. Say this plainly rather than generating output that will not run.
+**Out of scope:** Next.js App Router, and server-rendered React Router **framework mode**. Both server-render, and `@formio/js` is DOM-only — a loader that runs on the server cannot feed a server-rendered form screen. Say this plainly rather than generating output that will not run. An application in one of them is built through [`formio-application/FRAMEWORK.md`](../formio-application/FRAMEWORK.md) → "A framework outside the registry".
 
 ## Handoff contract with the resources branch
 
@@ -95,7 +95,7 @@ Payload — the fields `formio-application` sends are defined in [`formio-applic
 - `workspacePath`
 - `templateMdPath` and `templateJsonPath`
 - `userRequest` (extend path)
-- `newResourceNames` (extend path)
+- `newResourceNames` (extend path, and an adopted project, where it names the only resources to generate)
 - `frontendDesignStatus`
 - `branch` — `'greenfield'` or `'existing'`
 - On the existing branch: the inspection findings — design conventions, authentication arrangement, current-user source

@@ -75,7 +75,7 @@ Every project has these three by default. Add custom roles with `admin: false, d
 
 The top-level `access` array controls who can perform **project-scoped** operations — listing the project's forms, creating new forms at the project level, reading the project itself, etc. It is distinct from the per-resource `access` array (which controls reading the resource definition) and from `submissionAccess` (which controls reading/writing submission rows). Every template MUST include a top-level `access` array.
 
-Default shape — grant `read_all` to the three default roles so the project is discoverable, and restrict all write operations to `administrator`:
+Default shape — grant `read_all` to every role the template declares (the three default roles, shown here, plus each custom role) so the project is discoverable, and restrict all write operations to `administrator`:
 
 ```jsonc
 "access": [
@@ -89,8 +89,8 @@ Default shape — grant `read_all` to the three default roles so the project is 
 Notes:
 
 - This is a literal array of `{ type, roles }` objects — same vocabulary as `submissionAccess`, different scope.
-- Unless the plan says otherwise, emit the default shape above verbatim. Tightening it (e.g., dropping `anonymous` from `read_all`) locks anonymous users out of the portal's form list and usually is NOT what the user wants.
-- If the plan includes custom roles that should see the project (e.g., `moderator`, `salesRep`), add them to `read_all`. Never add custom roles to `create_all` / `update_all` / `delete_all` **in this project-level `access` array** — those are project-administration operations (creating forms, editing the project). The rule is scoped to this array and says nothing about per-resource `submissionAccess`, where end-user roles routinely hold `create_own` (and must, for any resource the app's own users create).
+- Unless the plan says otherwise, emit the default shape above, adding only the custom roles to `read_all`. Tightening it (e.g., dropping `anonymous` from `read_all`) locks anonymous users out of the portal's form list and usually is NOT what the user wants.
+- Add every custom role (e.g., `moderator`, `salesRep`) to `read_all`: a user whose only role is a custom one gets nothing from a grant to `authenticated`. Never add custom roles to `create_all` / `update_all` / `delete_all` **in this project-level `access` array** — those are project-administration operations (creating forms, editing the project). The rule is scoped to this array and says nothing about per-resource `submissionAccess`, where end-user roles routinely hold `create_own` (and must, for any resource the app's own users create).
 - `access` MUST be the LAST key in the emitted template.json, after `resources`. That ordering is what makes the project's data model (resources/forms/actions) readable before the access footer.
 
 ## Resources & Forms — shared shape
@@ -117,10 +117,12 @@ See `formio-resource-planner/SKILL.md` → "Resources vs. Forms — the core mod
 
 ## `access` vs `submissionAccess` — keep these straight
 
-- **`access`** — who can **read the form/resource definition** (the component tree, not the data). For resources, the default is wide open: grant `read_all` to `administrator`, `anonymous`, and `authenticated`. Locking this down is rarely what anyone wants.
+- **`access`** — who can **read the form/resource definition** (the component tree, not the data). For resources, the default is wide open: grant `read_all` to every role in `roles` — `administrator`, `anonymous`, `authenticated`, and each custom role. A signed-in user holds only the roles on their own record, so a custom role left out of this list cannot load the form at all. Locking this down is rarely what anyone wants.
 - **`submissionAccess`** — who can **create/read/update/delete submissions** (the actual data rows). This is where row-level access policy lives.
 
 ### Default `access` for every resource
+
+Shown for a template with no custom roles; append each custom role's machine name to the list, on resources and forms alike.
 
 ```jsonc
 "access": [
@@ -791,7 +793,7 @@ Before emitting the Phase B JSON, walk through this list:
 - [ ] Top-level has all eight keys in EXACTLY this order: `title`, `version`, `name`, `roles`, `forms`, `actions`, `resources`, `access`. `description` is optional; if included, it goes immediately after `title`. `access` is a non-empty array (see "Top-level `access`").
 - [ ] `version` is `"2.0.0"`.
 - [ ] `roles` contains `administrator`, `authenticated`, `anonymous` plus any custom roles from the plan; exactly one has `default: true`.
-- [ ] Every resource has an `access` array. `read_all` to all three base roles is the default (form definitions are public metadata); tighten it only when the plan calls for a resource whose definition should not be world-readable.
+- [ ] Every resource has an `access` array. `read_all` to every role in `roles`, custom roles included, is the default (form definitions are public metadata), and the top-level `access` `read_all` lists the same roles; tighten it only when the plan calls for a resource whose definition should not be world-readable.
 - [ ] Every resource with user data has a meaningful `submissionAccess` reflecting the plan (owner, group, role-based, public).
 - [ ] Every resource or form **meant to persist** has a Save Submission action in `actions` (a missing one there silently drops submissions). Forms/resources that don't persist — login forms, notification-only forms (email/webhook), client-only forms (e.g. an embedded Search form) — may have no Save, or no actions at all. That is valid.
 - [ ] Every `select` with `dataSrc: "resource"` has a `data.resource` key that matches an actual `resources.<key>` machineName.

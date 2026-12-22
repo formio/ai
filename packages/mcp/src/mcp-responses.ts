@@ -2,7 +2,7 @@ import { toolErrorDetails } from './tool-errors.js';
 
 export function toMcpTextResult(data: unknown) {
   return {
-    content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+    content: [{ type: 'text' as const, text: JSON.stringify(data) }],
   };
 }
 
@@ -14,13 +14,14 @@ export function toMcpTextResult(data: unknown) {
  * why list tools name their array (`{ forms: [...] }`) rather than returning it
  * bare.
  *
- * `text` defaults to the payload as pretty JSON so the two views agree. Pass it
+ * `text` defaults to the payload as JSON so the two views agree — unindented, because a
+ * model reads every character and indentation can double a large export. Pass it
  * explicitly only where the text is deliberately written for a human, such as a
  * connectivity check or a bare acknowledgement.
  */
 export function toMcpStructuredResult(structured: Record<string, unknown>, text?: string) {
   return {
-    content: [{ type: 'text' as const, text: text ?? JSON.stringify(structured, null, 2) }],
+    content: [{ type: 'text' as const, text: text ?? JSON.stringify(structured) }],
     structuredContent: structured,
   };
 }

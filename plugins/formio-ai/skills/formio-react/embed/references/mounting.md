@@ -45,11 +45,12 @@ Where React does get involved is when the application wants to **own the wizard'
 ```tsx
 const wizard = useRef<Wizard | null>(null);
 const [page, setPage] = useState(0);
+const handleReady = useCallback((instance: Webform) => { wizard.current = instance as Wizard; }, []);
 
 <Form
   src={wizardJson}
   options={HIDE_BUILTIN_NAV}
-  onFormReady={(instance) => { wizard.current = instance as Wizard; }}
+  onFormReady={handleReady}
   onNextPage={() => setPage(wizard.current?.page ?? 0)}
   onPrevPage={() => setPage(wizard.current?.page ?? 0)}
 />

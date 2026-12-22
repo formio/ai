@@ -6,6 +6,19 @@ Greenfield branch only. The existing-application branch never loads this documen
 
 A **Vite + React + TypeScript** workspace, created with the Vite React TypeScript template in the workspace root captured during SETUP.
 
+The root is rarely empty by now: it holds the planner's `template.md` and `template.json`, and perhaps a committed `formio.json`. `create-vite` cancels in a directory that is not empty, and its `--overwrite` flag deletes what is there. So scaffold in a temporary directory, then copy the result in:
+
+```bash
+SCAFFOLD="$(mktemp -d)"
+cd "$SCAFFOLD" && npm create vite@latest app -- --template react-ts --no-interactive
+cp -Rn "$SCAFFOLD/app/." "<workspaceRoot>/"
+```
+
+- `cp -n` keeps a file the root already has, and may then exit non-zero. Compare the two listings: for each name in both (a `README.md` or `.gitignore`, usually) keep the user's file, and add to an existing `.gitignore` the scaffold's lines it lacks.
+- Set `name` in the copied `package.json` to the workspace folder's name; the scaffold calls it `app`.
+- Never pass `--overwrite`, and never clear the root to make the command run.
+- Confirm that `package.json`, `index.html` and `src/main.tsx` are in the root, and that every file that was there before still is, before installing anything.
+
 ## 2. Match the workspace's package manager
 
 **Detect it before installing anything.** Read `packageManager` in `package.json` first, then look for a lockfile: `yarn.lock` → Yarn, `pnpm-lock.yaml` → pnpm, `bun.lock` or `bun.lockb` → Bun, `package-lock.json` → npm. `packageManager` wins over any lockfile, and when more than one lockfile is present the first hit in that order wins — `package-lock.json` is checked last because it is the one a stray `npm install` leaves behind in a workspace that belongs to another tool. Default to npm only when the workspace has none of them, and use that one package manager for every install, script and dependency query for the rest of the session.

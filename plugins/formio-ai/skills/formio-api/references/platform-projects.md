@@ -12,7 +12,7 @@ Every request to these endpoints MUST include an `x-jwt-token` header holding th
 
 ## MCP Tool Preference
 
-No MCP tool covers this operation — use the HTTP endpoint directly.
+No MCP tool covers creating, listing, updating or deleting projects, and you do not send these requests yourself in a session. Point the user at the Form.io portal, which does all of them; the endpoints below are for the user's own scripts and CI, run with their own credentials. For the project's content use the tools: `project_export`, `project_import`, and the form, role and action tools.
 
 ## Endpoints
 

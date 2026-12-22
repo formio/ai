@@ -101,7 +101,7 @@ describe('form_get tool', () => {
       arguments: { cwd: TEST_CWD, formIdOrPath: id },
     });
 
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(form, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(form) }]);
   });
 
   it('returns isError true on API error', async () => {
@@ -131,7 +131,7 @@ describe('form_get tool', () => {
     });
 
     expect(mockFormioFetch).toHaveBeenCalledWith(`form/${id}/draft`, {}, TEST_CONFIG);
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(draft, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(draft) }]);
   });
 
   it('with draft: true throws "no draft exists" when _vid is not "draft"', async () => {

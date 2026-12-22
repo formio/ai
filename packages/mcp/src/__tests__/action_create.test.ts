@@ -58,7 +58,7 @@ describe('action_create tool', () => {
       method: 'POST',
       body: actionDef,
     });
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created) }]);
   });
 
   it('sends POST with full definition including settings, condition, and priority', async () => {
@@ -97,7 +97,7 @@ describe('action_create tool', () => {
       method: 'POST',
       body: actionDef,
     });
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created) }]);
   });
 
   it('validates action type against server catalog and returns available types on mismatch', async () => {

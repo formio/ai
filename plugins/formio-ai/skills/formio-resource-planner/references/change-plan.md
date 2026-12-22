@@ -28,14 +28,14 @@ When a `template.md` exists, update its map sections in place so they describe t
 ## Change — <YYYY-MM-DD> — <one-line title>
 
 - Creates: <each new role, resource, form, and action, by machine name>
-- Updates: <each existing form, by baseline machine name, and what changes on it>
+- Updates: <each existing form or action, by baseline machine name, and what changes on it>
 - Access: <each access the change adds or alters, or "none">
 - Companion: changes.json
 ```
 
 ### `changes.json`
 
-`changes.json` uses the template's own entity maps, holding only what the change creates, plus an `updates` list for existing forms:
+`changes.json` uses the template's own entity maps, holding only what the change creates, plus an `updates` list for existing forms and an `updateActions` list for existing actions:
 
 ```json
 {
@@ -56,6 +56,9 @@ When a `template.md` exists, update its map sections in place so they describe t
       "removeComponents": [],
       "set": {}
     }
+  ],
+  "updateActions": [
+    { "action": "task:email", "set": { "settings": { "subject": "Task updated: {{ data.title }}" } } }
   ]
 }
 ```
@@ -64,12 +67,13 @@ The rules:
 
 - **`title`** — one line naming the change; it becomes the change section's title and the version description `formio-application` proposes.
 - **`roles`, `resources`, `forms`** — only entities the change creates, each in the full canonical shape from [`template-json.md`](template-json.md). An entity whose machine name is already in the baseline never appears here; a change to it is an `updates` entry. The plan never repeats an unchanged entity.
-- **`actions`** — only actions the change creates, keyed `<form>:<name>` as in a full template, where `<form>` is a new entity or a baseline machine name. Every new resource, and every new form meant to persist, gets its Save, following [`phase-b-emission.md`](phase-b-emission.md) → "Actions emission — per use-case"; an action already in the baseline is never repeated.
+- **`actions`** — only actions the change creates, keyed `<form>:<name>` as in a full template, where `<form>` is a new entity or a baseline machine name. Every new resource, and every new form meant to persist, gets its Save, following [`phase-b-emission.md`](phase-b-emission.md) → "Actions emission — per use-case"; an action already in the baseline is never repeated here; a change to it is an `updateActions` entry.
 - **`updates`** — one entry per existing form or resource the change alters, named by its baseline machine name in `form`:
   - `addComponents` — `{ "after": "<existing key>", "component": {…} }`; omit `after` to place the component before the submit button.
   - `updateComponents` — `{ "key": "<existing key>", "set": {…} }`; `set` holds only the properties that change, each replaced whole.
   - `removeComponents` — keys to remove; only when the user asked for the removal, because it drops the field from every future submission view.
   - `set` — top-level form properties to replace whole (`access`, `submissionAccess`, `title`, …); only those the change alters.
+- **`updateActions`** — one entry per existing action the change alters: `action` is its key in the baseline's `actions`, and `set` holds only what changes. Inside `settings`, name only the settings that change; whoever applies the plan merges them into the stored ones. Omit the list when no existing action changes.
 - **References** — a `select` that references an existing resource uses its baseline machine name in `data.resource`; one that references a new resource uses the new machine name. Group-scoped access on a new child follows [`access-patterns.md`](access-patterns.md) exactly as in a full plan — the field-based `submissionAccess` block on its group-reference select, and the transitive hidden mirror when it sits two or more levels below the group.
 - **No top-level `access`.** `changes.json` has no top-level `access` key and no `name` or `version`; project-level access is unchanged by a change plan. When the change genuinely alters project access, say so in the change section's `Access:` line for the user to make in the portal.
 
@@ -85,7 +89,7 @@ Render the updated `template.md` change section, then the `changes.json` block, 
 
 - Every key in `roles`, `resources`, and `forms` is absent from the baseline.
 - Every key in `actions` is absent from the baseline's `actions`.
-- Every `updates[].form` is a baseline resource or form.
+- Every `updates[].form` is a baseline resource or form, and every `updateActions[].action` a key of the baseline's `actions`.
 - Every `select` reference names a baseline machine name or a new entity.
 - Every new resource has its Save.
 - No top-level `access`, `name`, or `version`.

@@ -1,4 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestClient, TEST_CONFIG, TEST_CWD } from './test-helpers.js';
 import { ERROR_META_KEY } from '../mcp-responses.js';
 import { FormioNetworkError } from '../tool-errors.js';
@@ -200,6 +203,110 @@ describe('project_import tool', () => {
       expect(result.isError).toBeFalsy();
       expect(mockFormioFetch).toHaveBeenCalledOnce();
     });
+  });
+
+  // A template passed inline is written out by the model token by token; one the planner
+  // wrote to disk is read from there.
+  describe('reads the template from templatePath', () => {
+    let directory: string;
+
+    beforeEach(() => {
+      directory = mkdtempSync(join(tmpdir(), 'formio-import-'));
+      mockFormioFetch.mockResolvedValue('Ok');
+    });
+
+    afterEach(() => {
+      rmSync(directory, { recursive: true, force: true });
+    });
+
+    interface ImportResult {
+      isError?: boolean;
+      content: Array<{ text?: string }>;
+      _meta?: Record<string, { code?: string } | undefined>;
+    }
+
+    async function callImport(args: Record<string, unknown>): Promise<ImportResult> {
+      const { client } = await createTestClient(registerProjectImportTool);
+      return (await client.callTool({
+        name: 'project_import',
+        arguments: { cwd: TEST_CWD, ...args },
+      })) as ImportResult;
+    }
+
+    function writeTemplate(content: string): string {
+      const path = join(directory, 'template.json');
+      writeFileSync(path, content);
+      return path;
+    }
+
+    const text = (result: ImportResult) => result.content.map((part) => part.text ?? '').join('');
+
+    function expectRefusal(result: ImportResult): void {
+      expect(result.isError).toBe(true);
+      expect(result._meta?.[ERROR_META_KEY]?.code).toBe('INVALID_ARGUMENT');
+      expect(text(result)).toContain('Nothing was imported');
+      expect(mockFormioFetch).not.toHaveBeenCalled();
+    }
+
+    it('sends the template the file holds', async () => {
+      const template = { name: 'app', forms: {}, resources: {} };
+
+      const result = await callImport({ templatePath: writeTemplate(JSON.stringify(template)) });
+
+      expect(result.isError).toBeFalsy();
+      expect(mockFormioFetch).toHaveBeenCalledWith(
+        'import',
+        {},
+        TEST_CONFIG,
+        expect.objectContaining({ body: { template } })
+      );
+    });
+
+    it('accepts a file that begins with a byte order mark', async () => {
+      const path = writeTemplate(`\uFEFF${JSON.stringify({ forms: {}, resources: {} })}`);
+      expect((await callImport({ templatePath: path })).isError).toBeFalsy();
+    });
+
+    it('checks the shape of a template read from a file', async () => {
+      const result = await callImport({ templatePath: writeTemplate('{"forms":{}}') });
+      expectRefusal(result);
+      expect(text(result)).toContain('`resources`');
+    });
+
+    it('refuses both arguments, and neither', async () => {
+      const path = writeTemplate('{"forms":{},"resources":{}}');
+      const both = await callImport({
+        templatePath: path,
+        template: { forms: {}, resources: {} },
+      });
+      expectRefusal(both);
+      expectRefusal(await callImport({}));
+    });
+
+    it('refuses a relative path', async () => {
+      const result = await callImport({ templatePath: './template.json' });
+      expectRefusal(result);
+      expect(text(result)).toMatch(/absolute/);
+    });
+
+    it('names a file it cannot read, and the inline alternative', async () => {
+      const path = join(directory, 'missing.json');
+      const result = await callImport({ templatePath: path });
+      expectRefusal(result);
+      expect(text(result)).toContain(path);
+      expect(text(result)).toContain('ENOENT');
+      expect(text(result)).toContain('`template`');
+    });
+
+    it.each(['SECRET=hunter2', '["SECRET=hunter2"]'])(
+      'refuses a file that is not a JSON object without quoting it: %s',
+      async (content) => {
+        const result = await callImport({ templatePath: writeTemplate(content) });
+        expectRefusal(result);
+        expect(text(result)).not.toContain('hunter2');
+        expect(text(result)).not.toContain('SECRET');
+      }
+    );
   });
 
   // FORMIO_REQUEST_TIMEOUT can lengthen a template transfer, never shorten it.

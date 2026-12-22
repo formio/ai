@@ -93,7 +93,7 @@ describe('form_create tool', () => {
       arguments: { cwd: TEST_CWD, form },
     });
 
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(created) }]);
   });
 
   it('returns isError true on API error', async () => {

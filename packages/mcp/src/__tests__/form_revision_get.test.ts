@@ -29,6 +29,6 @@ describe('form_revision_get tool', () => {
     });
 
     expect(mockFormioFetch).toHaveBeenCalledWith(`form/${id}/v/3`, {}, TEST_CONFIG);
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(revision, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(revision) }]);
   });
 });
