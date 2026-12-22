@@ -156,7 +156,7 @@ describe('the registry', () => {
     expect(uag?.['Cursor install']).toContain('`formio-ai-uag`');
     expect(uag?.['Cursor install']).toContain('~/.cursor/plugins/local/');
     expect(uag?.['Cursor install']).toContain('https://github.com/formio/ai#cursor');
-    expect(uag?.['Codex install']).toContain('`formio-ai-uag`');
+    expect(uag?.['Codex install']).toContain('`codex plugin add formio-ai-uag@formio`');
     expect(uag?.['Codex install']).toContain('IDE extension');
     expect(uag?.['GitHub Copilot install']).toContain(
       '`copilot plugin install formio-ai-uag@formio`'

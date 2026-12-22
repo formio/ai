@@ -158,14 +158,14 @@ Every tool-calling skill checks whether `form_list` is callable **at the moment 
 
 ### Project resolution — which project am I writing to?
 
-There is one value to supply: the **Project URL**. The **Base URL** (the deployment hosting it) is derived from it wherever it can be. Before its first deployment-touching call, a skill calls `project_get` with `cwd` set to your working directory and branches on the `status` it gets back.
+There is one value to supply: the **Project URL**. The **Base URL** (the deployment hosting it) is derived from it wherever it can be. Before its first deployment-touching call, a skill calls `project_get` and branches on the `status` it gets back. It leaves `cwd` out: the server takes the directory from your client's workspace, and the skill passes `cwd` afterwards only when the server reports that it had to guess.
 
 ```mermaid
 flowchart TD
-    Start["First call that reads or writes"] --> PG["project_get(cwd)"]
+    Start["First call that reads or writes"] --> PG["project_get"]
     PG --> R{"Resolution order,<br/>narrowest scope first"}
-    R -->|1| J["committed <b>formio.json</b><br/>walking up from cwd, stopping at .git"]
-    R -->|2| M["<b>~/.formio/projects.json</b><br/>mapping for this cwd"]
+    R -->|1| J["committed <b>formio.json</b><br/>walking up from the directory, stopping at .git"]
+    R -->|2| M["<b>~/.formio/projects.json</b><br/>mapping for this directory"]
     R -->|3| Env["<b>FORMIO_PROJECT_URL</b> / <b>FORMIO_BASE_URL</b><br/>environment — weakest source"]
     J --> S{"status"}
     M --> S
@@ -259,7 +259,7 @@ sequenceDiagram
     Plan-->>App: both file paths
 
     Note over App,FIO: Step 3 — IMPORT. First tool call, so preflight and project_get run here
-    App->>MCP: project_get(cwd)
+    App->>MCP: project_get
     MCP-->>App: status, resolved Project URL, resolved Base URL
     App->>U: gate — URLs, template summary, overwrite warning
     U-->>App: approve

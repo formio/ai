@@ -4,7 +4,7 @@ The Form.io Coding Agent (Claude, Codex, Cursor, Copilot, etc) plugin (`formio-a
 
 Use it to plan a data model, generate a single form, add server-side actions, scaffold a Form.io backed CRUD application, snapshot a project, look up any REST endpoint, or build a complete app from one prompt — same plugin, same skills, same MCP tools.
 
-> Looking for the full project documentation — architecture, use cases, MCP server transports, sample resource maps, skill flow diagrams, development workflow? **See the [root README](https://github.com/formio/ai#readme).** This file is the plugin-specific quickstart.
+> Looking for the full project documentation — every client's install steps, examples, the MCP tools, project setup? **See the [root README](https://github.com/formio/ai#readme).** This file is the plugin-specific quickstart.
 
 ## What each client consumes
 
@@ -17,16 +17,18 @@ The plugin directory carries three manifests over one `skills/` tree and one `mc
 | `.claude-plugin/plugin.json` | Claude Code | `skills/` and its own `mcpServers`, which runs the server under `server/` against dependencies Claude Code installs from `package-lock.json`; no install-time prompt |
 
 
-Installing without a plugin also works: `npx skills add formio/ai` installs `skills/` into any agent, and the bundled `formio-mcp-setup` skill connects the server on first use.
+Installing without a plugin also works: `npx skills add formio/ai` installs `skills/` into any skills-capable agent. The bundled `formio-mcp-setup` skill then connects the server on first use in Claude Code, Cursor, VS Code and Codex; in any other agent, add it from the [per-client table](https://github.com/formio/ai#manual-configuration).
 
 ## Install
 
-From inside Claude Code (for Cursor, Codex, the GitHub Copilot CLI and VS Code, follow the [root README's install steps](https://github.com/formio/ai#option-2-agent-plugin-installation)):
+From inside Claude Code (for Cursor, Codex, the GitHub Copilot CLI, VS Code and Kiro, follow the [root README's install steps](https://github.com/formio/ai#option-2-agent-plugin-installation)):
 
 ```text
 /plugin marketplace add https://github.com/formio/ai.git
 /plugin install formio-ai@formio
 ```
+
+Already added the marketplace? Run `/plugin marketplace update formio` in place of the first command.
 
 Nothing is prompted on install; every client sets the project per directory with `project_set`. Claude Code installs the server's dependencies from the plugin's `package-lock.json` straight from the public npm registry, without reading `.npmrc` — on a network that reaches npm only through a private mirror, connect the server with the `formio-mcp-setup` skill's `npx` configuration instead. Then describe what you want — the agent picks the right skill:
 
@@ -66,11 +68,11 @@ Every step has an approval gate before any file is written or any MCP call hits 
 
 | Extension | Skill | Install |
 | --- | --- | --- |
-| Universal Agent Gateway (UAG) 2.0 — agentic forms | `formio-uag` | Claude Code: `/plugin install formio-ai-uag@formio`, which installs this plugin with it. Any skills-capable agent: `npx skills add formio/uag`. |
+| Universal Agent Gateway (UAG) 2.0 — agentic forms | `formio-uag` | Claude Code: `/plugin install formio-ai-uag@formio`, which installs this plugin with it. Other plugin clients: install `formio-ai-uag` [the way you installed this plugin](https://github.com/formio/ai#option-2-agent-plugin-installation). Any skills-capable agent: `npx skills add formio/uag`. |
 
 > **Many skills installed?** Claude Code lists every installed skill's description within a budget of 1% of the model's context window (about 8,000 characters on a 200k-token model) and, over it, keeps only the names of the skills you use least, so it is less likely to choose them on its own. This library keeps its descriptions under 7,200 characters combined, which leaves room in that listing for an extension or two, but every other skill and plugin you have installed shares the same budget. If Form.io requests stop reaching the right skill, check the Skills row in `/context`, and raise the budget with the `skillListingBudgetFraction` setting (for example `0.02`) or the `SLASH_COMMAND_TOOL_CHAR_BUDGET` environment variable.
 
-See the [root README's "How it works"](https://github.com/formio/ai#how-it-works) for the orchestrator, planner, and Angular flow diagrams, plus full sample resource maps.
+See [PROCESS.md](https://github.com/formio/ai/blob/main/PROCESS.md) for how the skills work together, with diagrams of every flow.
 
 ## Environment variables
 

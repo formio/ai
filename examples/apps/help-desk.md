@@ -1,6 +1,6 @@
 # Help desk
 
-A support ticket system with two user populations (customers and agents) and an email notification. Exercises the Resource-vs-Form decision (the ticket intake is form-like but ticket is a Resource), role-differentiated access, an Email Action, and — because of the SSO line — the orchestrator's Step 5.5 handoff to `formio-auth` after import.
+A support ticket system with two user populations (customers and agents) and an email notification. Exercises the Resource-vs-Form decision (the ticket intake is form-like but ticket is a Resource), role-differentiated access, an Email Action, and — because of the SSO line — the orchestrator's Step 3.5 handoff to `formio-auth` after import.
 
 ## Prompt
 
@@ -12,5 +12,5 @@ A support ticket system with two user populations (customers and agents) and an 
 
 - Ticket as a Resource with owner-scoped customer access and role-scoped agent access; internal notes either a separate agent-only resource or a field with restricted access — the planner should ask rather than guess.
 - The Email Action on ticket creation should appear in the planner's actions with the support-inbox recipient.
-- The Okta/OIDC line means the Resource Map's `Users & Auth` section emits a non-`none` SSO field — after import, the orchestrator must invoke `formio-auth` (Step 5.5) before framework routing. If it routes straight to Angular, the auth handoff regressed.
+- The Okta/OIDC line means the Resource Map's `Users & Auth` section emits a non-`none` SSO field — after import, the orchestrator must invoke `formio-auth` (Step 3.5) before framework routing. If it routes straight to a framework, the auth handoff regressed.
 - Two registration paths (SSO agents vs email/password customers) should NOT collapse into one login form.

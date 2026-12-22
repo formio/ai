@@ -10,7 +10,7 @@ A Trello-style kanban board. Exercises three-level nesting (Board → Swimlane �
 
 ## What to look for
 
-- Three-level hierarchy: Story → Swimlane → Board references; the ER diagram should show the chain, and the Angular plan should mount lanes and stories under the board route.
+- Three-level hierarchy: Story → Swimlane → Board references; the ER diagram should show the chain, and the framework plan should mount lanes and stories under the board route.
 - Drag-and-drop should land as an explicit ordering field on both Swimlane and Story (a numeric order/position), with the drop handler patching that field — not as an invented reordering endpoint.
 - "assign the team to a board" should push the planner toward a Team resource with a group join and group-scoped `submissionAccess` on Board, plus the transitive hidden-mirror pattern for lanes and stories (grandchildren of the board).
 - "can't see boards belonging to teams they're not on" should surface as group-scoped submission access, not a front-end filter.

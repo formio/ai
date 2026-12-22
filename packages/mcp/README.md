@@ -1,10 +1,9 @@
 ## Formio MCP server
 
 [![npm: @formio/mcp](https://img.shields.io/npm/v/%40formio%2Fmcp?label=%40formio%2Fmcp)](https://www.npmjs.com/package/@formio/mcp)
-[![Smithery](https://img.shields.io/badge/Smithery-formio%2Fmcp-blue)](https://smithery.ai/servers/formio/mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.form%2Fformio--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.form/formio-mcp)
 
-The MCP server (`@formio/mcp`) is independently usable from any MCP-aware client. It speaks **stdio**: the client spawns it and owns stdin/stdout. There is no port to open and nothing to start by hand.
+The MCP server (`@formio/mcp`) is independently usable from any MCP-aware client. It speaks **stdio**: the client spawns it and owns stdin/stdout. There is no port to open and nothing to start by hand. It needs Node.js 22.12 or newer.
 
 From a clone of this repo, the entry point is `src/stdio.ts`:
 
@@ -19,13 +18,13 @@ Run that way it waits for MCP traffic on stdin, which only tells you it starts c
 
 | Transport | Command | Compatible with |
 | --- | --- | --- |
-| stdio | `npx -y @formio/mcp@1.1.0` (or `node dist/stdio.js`) | Claude Code, Claude Desktop, Cursor, VS Code, Codex, Windsurf, Cline — anything that speaks MCP over stdio |
+| stdio | `npx -y @formio/mcp@1.1.0` (or `node dist/stdio.js`) | Claude Code, Claude Desktop, Cursor, VS Code, GitHub Copilot CLI, Codex, Kiro, Antigravity, OpenCode, Cline, Devin Desktop, Zed — anything that speaks MCP over stdio |
 
 There is no HTTP or SSE transport. The server's only HTTP listener is the temporary browser-login page described under [Authentication](#authentication), which carries no MCP traffic.
 
 ### Connect a client
 
-The same stdio entry works everywhere, but the file it goes in **and the key it goes under** both vary by client — `.mcp.json` under `mcpServers` for Claude Code, `.cursor/mcp.json` under `mcpServers` for Cursor, `.vscode/mcp.json` under **`servers`** for VS Code, and `.codex/config.toml` as TOML for Codex. There is no universal `.mcp.json`. The [root README](https://github.com/formio/ai#manual-configuration) carries the full per-client table; the JSON `mcpServers` shape is:
+The same stdio entry works everywhere, but the file it goes in **and the key it goes under** both vary by client — `.mcp.json` under `mcpServers` for Claude Code, `.cursor/mcp.json` under `mcpServers` for Cursor, `.vscode/mcp.json` under **`servers`** for VS Code, `.codex/config.toml` as TOML for Codex, and others for Kiro, Antigravity, OpenCode, Cline, Devin Desktop and Zed. There is no universal `.mcp.json`. The [root README](https://github.com/formio/ai#manual-configuration) carries the full per-client table; the JSON `mcpServers` shape is:
 
 ```json
 {

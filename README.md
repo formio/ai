@@ -4,7 +4,6 @@
 [![npm: @formio/ai](https://img.shields.io/npm/v/%40formio%2Fai?label=%40formio%2Fai)](https://www.npmjs.com/package/@formio/ai)
 [![npm: @formio/mcp](https://img.shields.io/npm/v/%40formio%2Fmcp?label=%40formio%2Fmcp)](https://www.npmjs.com/package/@formio/mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.form%2Fformio--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.form/formio-mcp)
-[![Smithery](https://img.shields.io/badge/Smithery-formio%2Fmcp-blue)](https://smithery.ai/servers/formio/mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 `@formio/ai` is what brings Form.io into your agentic coding environment. It provides a series of tools that enable any developer to perform a number of complex actions against the Form.io Enterprise Server using their favorite Agentic Coding toolsets. This turns the Form.io Enterprise Server into a **Composable Backend for Agentically Coded Applications**.
@@ -23,6 +22,7 @@
   - [Make forms agent-ready](#make-forms-agent-ready)
   - [Work the REST API via prompt](#work-the-rest-api-via-prompt)
 - [Using the MCP server without the skills](#using-the-mcp-server-without-the-skills)
+  - [Manual configuration](#manual-configuration)
 - [MCP server tools](#mcp-server-tools)
   - [Forms](#forms)
   - [Roles](#roles)
@@ -37,21 +37,26 @@
 
 ## Getting Started
 
-To get started, open up your Terminal within your application folder, and then use one of the following methods to install this plugin within your application folder.
+You need a coding agent, [Node.js 22.12 or newer](https://nodejs.org) for the MCP server, and a Form.io project. Then choose **one** of the two options below. If your agent has its own section under [Option 2](#option-2-agent-plugin-installation), use that; otherwise use Option 1.
 
 ### Option 1: Skills.sh Installation
+
+Run this in a terminal, in your application folder:
 
 ```bash
 npx skills add formio/ai
 ```
 
-The command installs the skill library into `.agents/skills/` folder within your application, which every skills-capable agent reads. It installs **skills only** — the Form.io MCP server, which is what gives the agent tools like `form_create`, `form_list`, and `project_import`, is connected on first use by the bundled `formio-mcp-setup` skill: it writes the MCP configuration for your client, asks you to approve it, and tells you to reload.
+The command installs the skill library into the `.agents/skills/` folder within your application, which most skills-capable agents read, and links it into `.claude/skills/` when you choose Claude Code. It installs **skills only**. The Form.io MCP server, which is what gives the agent tools like `form_create`, `form_list`, and `project_import`, is connected separately:
+
+- **Claude Code, Cursor, VS Code or Codex:** ask for what you want to build. On first use the bundled `formio-mcp-setup` skill writes the MCP configuration for your client, asks you to approve it, and tells you to reload.
+- **Any other agent** (Antigravity, OpenCode, Cline, Devin Desktop, Zed…): add the server yourself, once, from the table in [Manual configuration](#manual-configuration), then reload.
 
 ### Option 2: Agent Plugin Installation
 
-If your agent supports plugins, installing the plugin is an **alternative** to the command above. A plugin install already includes the skills *and* the MCP server. Each extension is a plugin of its own, installed beside `formio-ai` the same way; it uses `formio-ai`'s MCP server rather than starting one of its own.
+If your agent has a section below, installing the plugin is an **alternative** to the command above. A plugin install already includes the skills *and* the MCP server. Each extension is a plugin of its own, installed beside `formio-ai` the same way; it uses `formio-ai`'s MCP server rather than starting one of its own.
 
-The Claude Code install is verified end to end. The other clients' steps follow each client's own documentation, and `pnpm check:clients` confirms that every client's marketplace index resolves to the skills and MCP server it would load, but not every client has been tried by hand yet. If an install fails for you, please [open an issue](https://github.com/formio/ai/issues) naming the client and its version.
+The Claude Code install is verified end to end. The Codex CLI and GitHub Copilot CLI commands are verified to install both plugins and register the MCP server. The Cursor, VS Code and Kiro steps follow each client's own documentation and have not been tried by hand yet. For the clients that install from a marketplace, `pnpm check:clients` confirms that the marketplace index resolves to the skills and MCP server the client would load. If an install fails for you, please [open an issue](https://github.com/formio/ai/issues) naming the client and its version.
 
 | Client | `formio-ai` | `formio-ai-uag` |
 | --- | --- | --- |
@@ -60,37 +65,47 @@ The Claude Code install is verified end to end. The other clients' steps follow 
 | Codex | Skills and MCP server | Skills |
 | GitHub Copilot CLI | Skills and MCP server | Skills |
 | VS Code | Skills and MCP server | Skills |
+| Kiro IDE | Skills and MCP server | Skills |
 | Codex IDE extension | Skills only, with `npx skills add formio/ai` | Skills only, with `npx skills add formio/uag` |
 | Any other skills-capable agent | Skills only, with `npx skills add formio/ai` | Skills only, with `npx skills add formio/uag` |
 
 #### Claude Code
+
+Run these inside Claude Code, one at a time:
 
 ```
 /plugin marketplace add https://github.com/formio/ai.git
 /plugin install formio-ai@formio
 ```
 
-Add an extension with `/plugin install formio-ai-uag@formio`.
+Add an extension with `/plugin install formio-ai-uag@formio`. Start a new session after installing.
+
+If the first command answers `Cannot add marketplace "formio": its source doesn't match its extraKnownMarketplaces entry`, you already added this marketplace, written as `formio/ai` instead of the full URL. Nothing is wrong: run `/plugin marketplace update formio` to refresh it, then the install command.
 
 #### Cursor
 
-Cursor loads plugins from its local plugins folder. Clone this repository once, link the plugin into that folder, and restart Cursor:
+Cursor loads plugins from its local plugins folder. In a terminal, clone this repository into that folder and link the plugin beside it, then restart Cursor:
 
 ```bash
-git clone https://github.com/formio/ai.git ~/.cursor/formio-ai
 mkdir -p ~/.cursor/plugins/local
-ln -s ~/.cursor/formio-ai/plugins/formio-ai ~/.cursor/plugins/local/formio-ai
+git clone https://github.com/formio/ai.git ~/.cursor/plugins/local/.formio-ai
+ln -s .formio-ai/plugins/formio-ai ~/.cursor/plugins/local/formio-ai
 ```
 
-Link `plugins/formio-ai-uag` the same way to add the extension. `git -C ~/.cursor/formio-ai pull` updates both.
+To add the extension, link it the same way: `ln -s .formio-ai/plugins/formio-ai-uag ~/.cursor/plugins/local/formio-ai-uag`. `git -C ~/.cursor/plugins/local/.formio-ai pull` updates both. Open **Customize** to confirm the skills and the `formio-mcp` server are listed.
+
+- **Keep the clone inside `~/.cursor/plugins/local`.** Cursor ignores a link that points outside that folder. If you followed an earlier version of these steps, which cloned into `~/.cursor/formio-ai`, remove the old link with `rm ~/.cursor/plugins/local/formio-ai` and run the commands above.
+- **On Windows**, copy the `plugins/formio-ai` folder into `%USERPROFILE%\.cursor\plugins\local\formio-ai` instead of linking it, and copy it again to update.
+- **On a Cursor Enterprise plan**, an admin must turn on **Allow local plugin imports** first. It is off by default.
 
 #### Codex
 
 ```bash
 codex plugin marketplace add formio/ai
+codex plugin add formio-ai@formio
 ```
 
-Then run `/plugins` in the Codex CLI, open the **Form.io** marketplace, and install `formio-ai` (and `formio-ai-uag` for the extension). The skills load in your next session. The Codex IDE extension does not load plugins; there, use `npx skills add formio/ai` from Option 1.
+Add an extension with `codex plugin add formio-ai-uag@formio`. You can also install both from the **Form.io** marketplace under `/plugins` in the Codex CLI. The skills load in your next session. The Codex IDE extension does not load plugins; there, use `npx skills add formio/ai` from Option 1.
 
 #### GitHub Copilot CLI
 
@@ -103,9 +118,10 @@ Add an extension with `copilot plugin install formio-ai-uag@formio`.
 
 #### VS Code
 
-Turn on agent plugins with the `chat.plugins.enabled` setting, then add this repository as a plugin marketplace:
+Turn on agent plugins with the `chat.plugins.enabled` setting, then add this repository as a plugin marketplace in your user `settings.json`:
 
 ```json
+"chat.plugins.enabled": true,
 "chat.plugins.marketplaces": ["formio/ai"]
 ```
 
@@ -117,9 +133,19 @@ vscode://chat-plugin/install?source=formio%2Fai&plugin=formio-ai
 
 Plugins installed with the GitHub Copilot CLI also appear in VS Code.
 
+#### Kiro
+
+Kiro installs the plugin as a power. In the Kiro IDE, open the Powers panel, choose **Add Custom Power**, then **Import power from a repository URL** (**Import power from GitHub** in versions before 1.4.236), and enter the plugin's folder:
+
+```text
+https://github.com/formio/ai/tree/main/plugins/formio-ai
+```
+
+Add the extension the same way with `https://github.com/formio/ai/tree/main/plugins/formio-ai-uag`. In the Kiro CLI, use Option 1 and add the server from [Manual configuration](#manual-configuration).
+
 ### Project Setup <!-- omit from toc -->
 
-Neither install route asks for a URL. Both are resolved per working directory, so one install can serve several projects, and the answer travels with the code rather than with your machine. The first Form.io tool call that needs a project reports what is missing and names the command that supplies it:
+Neither install route asks for a URL. The Project URL and Base URL are resolved per working directory, so one install can serve several projects, and the answer travels with the code rather than with your machine. The first Form.io tool call that needs a project reports what is missing and names the command that supplies it:
 
 ```bash
 # What does this directory resolve to?
@@ -167,8 +193,8 @@ npx -y @formio/mcp@1.1.0 project logout --cwd "$(pwd)"
 
 ## What you get
 
-- **Agent plugin: `@formio/ai`.** One-command install wherever the agent has a marketplace — Claude Code, Cursor, GitHub Copilot CLI, VS Code, Codex. Bundles the MCP server and the skill library, and each client reads the manifest it understands.
-- **MCP server: `@formio/mcp`.** Form.io operations (`form_*`, `role_*`, `action_*`, `project_*`) as MCP tools. Works with any MCP-aware client: Claude Code, Claude Desktop, VS Copilot, and whatever comes next.
+- **Agent plugin: `@formio/ai`.** Installs the MCP server and the skill library together in Claude Code, Cursor, Codex, GitHub Copilot CLI, VS Code and Kiro. Each client reads the manifest it understands.
+- **MCP server: `@formio/mcp`.** Form.io operations (`form_*`, `role_*`, `action_*`, `project_*`) as MCP tools. Works with any client that can start a local (stdio) MCP server; [Manual configuration](#manual-configuration) lists twelve.
 - **Skills library:** Coding agent skills covering app orchestration, form building (webforms and wizards), form embedding, resource planning, JSON-schema authoring, action configuration, authentication & authorization, the `@formio/js` SDK surface, and the full Form.io REST surface.
 
 ## Why this exists
@@ -183,7 +209,7 @@ Form.io has been the data standardization layer for enterprise data for a decade
 
 ## Agentic Skill Library
 
-The plugin ships an activatable skill library. Claude loads the relevant skill on demand based on what you ask — you rarely need to name one explicitly.
+The plugin ships an activatable skill library. Your agent loads the relevant skill on demand based on what you ask — you rarely need to name one explicitly.
 
 ### How it all works together
 
@@ -228,15 +254,15 @@ Some Form.io capabilities ship as an **extension**: a plugin of its own, install
 
 ## Examples and Use Cases
 
-Ready-to-paste example prompts live in [`examples/`](./examples/) — each file is one self-contained prompt plus notes on what it should exercise. To try one, create a new folder, start Claude Code inside it, and paste the prompt:
+Ready-to-paste example prompts live in [`examples/`](./examples/) — each file is one self-contained prompt plus notes on what it should exercise. To try one, [install the plugin](#getting-started) in your agent, open the agent in a new, empty folder, and paste the prompt:
 
 ```bash
 mkdir form-app
 cd form-app
-claude
-/plugin marketplace add https://github.com/formio/ai.git
-/plugin install formio-ai@formio
+claude          # or codex, copilot, cursor .
 ```
+
+Each prompt starts with a skill's name written as a Claude Code command, such as `/formio-application`. In a client that calls skills differently, leave that word out: the rest of the prompt is enough for the agent to choose the skill.
 
 ### Build complete applications
 
@@ -265,11 +291,11 @@ Embed an existing form or wizard within any HTML-based application using the `fo
 
 ### Make forms agent-ready
 
-Put AI agents in front of your forms with the [Form.io Universal Agent Gateway (UAG)](https://github.com/formio/uag) using the `formio-uag` skill, from the [UAG extension](#extensions) (`/plugin install formio-ai-uag@formio`, or `npx skills add formio/uag`). The agent tags and configures your forms for agents, designs their tasks, deploys the UAG and its model engines, and wires your application to it: conversation forms over MCP, a chat widget, forms that fill themselves in from a description, and agents that work on every submission. Each prompt below builds one of the [live demos](https://ai.form.io/examples) on the UAG's site, the UAG's own documentation is at [ai.form.io/developers](https://ai.form.io/developers), and [ai.form.io/developers/agentic-coding](https://ai.form.io/developers/agentic-coding) walks through building with this plugin.
+Put AI agents in front of your forms with the [Form.io Universal Agent Gateway (UAG)](https://github.com/formio/uag) using the `formio-uag` skill, from the [UAG extension](#extensions) ([install it](#extensions)). The agent tags and configures your forms for agents, designs their tasks, deploys the UAG and its model engines, and wires your application to it: conversation forms over MCP, a chat widget, forms that fill themselves in from a description, and agents that work on every submission. Each prompt below builds a feature shown in the [live demos](https://formio.github.io/uag/examples) on the UAG's site. The UAG's own documentation is at [formio.github.io/uag/developers](https://formio.github.io/uag/developers), and its [agentic coding guide](https://formio.github.io/uag/developers/agentic-coding) walks through building with this plugin.
 
-- [A claim wizard that fills itself in](./plugins/formio-ai-uag/examples/claim-formflow.md) — Agent Input decides the wizard's pages and prefills them; the server re-decides before the save. [Live demo](https://ai.form.io/examples/formflow)
-- [Two agents that review every application](./plugins/formio-ai-uag/examples/admissions-workflow.md) — chained "Agent: Run task" actions with an agent role and owned fields. [Live demo](https://ai.form.io/examples/workflow)
-- [A chat that files service requests](./plugins/formio-ai-uag/examples/service-chat.md) — the chat widget on a public form, on Form.io Open Source with no license. [Live demo](https://ai.form.io/examples/conversation)
+- [A claim wizard that fills itself in](./plugins/formio-ai-uag/examples/claim-formflow.md) — Agent Input decides the wizard's pages and prefills them; the server re-decides before the save. [Live demo](https://formio.github.io/uag/examples/fill-from-description)
+- [Two agents that review every application](./plugins/formio-ai-uag/examples/admissions-workflow.md) — chained "Agent: Run task" actions with an agent role and owned fields. [Live demo](https://formio.github.io/uag/examples/run-task)
+- [A chat that files service requests](./plugins/formio-ai-uag/examples/service-chat.md) — the chat widget on a public form, on Form.io Open Source with no license. [Live demo](https://formio.github.io/uag/examples/chat-widget)
 
 ### Work the REST API via prompt
 
@@ -279,11 +305,32 @@ The `formio-api` skill knows the full REST surface of your Form.io deployment �
 
 ## Using the MCP server without the skills
 
-The bundled MCP server is also published standalone as [`@formio/mcp`](https://www.npmjs.com/package/@formio/mcp) — you do not need the agent plugin or the skill library to use it. Any MCP-aware client (Claude Code, Claude Desktop, Cursor, VS Code Copilot) can spawn the server directly and call the [tools below](#mcp-server-tools).
+The bundled MCP server is also published standalone as [`@formio/mcp`](https://www.npmjs.com/package/@formio/mcp) — you do not need the agent plugin or the skill library to use it. Any client that can start a local (stdio) MCP server can run it directly and call the [tools below](#mcp-server-tools).
 
 It is also listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.form/formio-mcp) as **`io.form/formio-mcp`**, so clients that browse the registry can discover and install it without any manual configuration.
 
-### Manual configuration <!-- omit from toc -->
+### Manual configuration
+
+The server needs Node.js 22.12 or newer. The command is the same in every client; the file it goes in and the key it goes under are not, so there is **no universal `.mcp.json`**:
+
+| Client | File, or command | Key |
+| --- | --- | --- |
+| Claude Code | `.mcp.json` in the project root | `mcpServers` |
+| Claude Desktop | The `.mcpb` bundle from the [latest release](https://github.com/formio/ai/releases/latest), or `claude_desktop_config.json` (**Settings → Developer → Edit Config**) | `mcpServers` |
+| Cursor | `.cursor/mcp.json`, or `~/.cursor/mcp.json` for every project | `mcpServers` |
+| VS Code | `.vscode/mcp.json` | **`servers`** |
+| GitHub Copilot CLI | `.mcp.json` or `.github/mcp.json`, or run `copilot mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
+| Codex | `.codex/config.toml` or `~/.codex/config.toml`, or run `codex mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | TOML `[mcp_servers.formio-mcp]` |
+| Kiro | `.kiro/settings/mcp.json`, or `~/.kiro/settings/mcp.json` for every project | `mcpServers` |
+| Antigravity | `.agents/mcp_config.json`, or `~/.gemini/config/mcp_config.json` for every project; or run `agy mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
+| OpenCode | `opencode.json` in the project root | **`mcp.servers`** |
+| Cline | Editor extension: **MCP Servers → Configure → Configure MCP Servers**. CLI: `cline mcp add formio-mcp --yes -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
+| Devin Desktop (formerly Windsurf) | **Open MCP config file** in Cascade's MCP menu, which opens `~/.config/devin/mcp_config.json` on macOS and Linux | `mcpServers` |
+| Zed | Settings file (`zed: open settings file`) | **`context_servers`** |
+
+If the file already exists, add the `formio-mcp` entry beside the servers it holds. Reload the client afterwards: MCP servers are read when a session starts.
+
+**`mcpServers`** is the most common shape:
 
 ```json
 {
@@ -296,9 +343,7 @@ It is also listed in the [official MCP Registry](https://registry.modelcontextpr
 }
 ```
 
-That is the **JSON `mcpServers`** shape — what Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), Claude Desktop, Windsurf, and Cline expect. Both the filename and the top-level key vary by client, so there is **no universal `.mcp.json`**.
-
-**Copilot uses `servers`, not `mcpServers`.** In `.vscode/mcp.json` the top-level key is **`servers`** — everything inside the entry is identical.
+**VS Code uses `servers`**, and **Zed uses `context_servers`**. Everything inside the entry is identical:
 
 ```json
 {
@@ -306,6 +351,22 @@ That is the **JSON `mcpServers`** shape — what Claude Code (`.mcp.json`), Curs
     "formio-mcp": {
       "command": "npx",
       "args": ["-y", "@formio/mcp@1.1.0"]
+    }
+  }
+}
+```
+
+**OpenCode** names a type and takes the command as one list:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "formio-mcp": {
+        "type": "local",
+        "command": ["npx", "-y", "@formio/mcp@1.1.0"]
+      }
     }
   }
 }
@@ -333,7 +394,7 @@ Using the formio-mcp form_create tool, create a new form called "Contact Us" wit
 
 Ready-to-paste versions of these live in [`examples/mcp/`](./examples/mcp/): [Inspect and Export a Project](./examples/mcp/inspect-and-export.md) and [Create a Form Directly](./examples/mcp/create-form-direct.md).
 
-One caveat: without the skills, the agent authors Form.io JSON (form schemas, action settings, access arrays) from its own general knowledge instead of the conventions the skill library encodes — every operation the tools cover still works, but you give up the guardrails. For other transports (Streamable HTTP for remote clients, SSE for Claude Desktop) and running the server from a clone of this repo, see the [MCP server README](./packages/mcp/README.md).
+One caveat: without the skills, the agent authors Form.io JSON (form schemas, action settings, access arrays) from its own general knowledge instead of the conventions the skill library encodes — every operation the tools cover still works, but you give up the guardrails. The server speaks stdio only, so a client that connects only to remote MCP servers by URL cannot use it. To run it in Docker or from a clone of this repo, see the [MCP server README](./packages/mcp/README.md).
 
 ## MCP server tools
 
@@ -377,7 +438,7 @@ The bundled `@formio/mcp` server exposes these 25 tools. Skills prefer these ove
 | Tool | Purpose |
 | --- | --- |
 | `project_export` | Export the project's complete template (roles, resources, forms, actions) as a portable JSON document. With `tag`, export the template a version tag stored — how a workspace's `template.json` is refreshed. |
-| `project_import` | Import a template JSON for a first build. Each form it names is replaced in place with its actions deleted and recreated, and a template `access` replaces the project's; forms, roles and actions it does not name are kept. Change an existing project with the form, role and action tools. |
+| `project_import` | Import a template JSON for a first build, from a file with `templatePath` (an absolute path the server can read) or inline with `template`. Each form it names is replaced in place with its actions deleted and recreated, and a template `access` replaces the project's; forms, roles and actions it does not name are kept. Change an existing project with the form, role and action tools. |
 | `project_tag_list` | The project's current version and its version tags, newest first. With `compare: true`, the roles, resources, forms and actions changed since the current version. |
 | `project_tag_create` | Version the project: Form.io snapshots its current state under a semver `tag` with a `description`. |
 | `project_get` | Report which project a directory resolves to, which deployment hosts it, and which layer supplied each. The preflight to run before the first call that reads or writes — it answers from inside the server, with the same resolver every other tool uses, so no shell command is needed to ask it. Returns a `status` of `ok`, `not-configured`, or `base-url-unresolved`. |
