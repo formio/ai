@@ -81,6 +81,11 @@ export interface ToolRestrictions {
  * Wraps `server.registerTool` so each restricted tool registers a handler that
  * refuses at once — before input reaches resolution, login or a request — and every
  * other tool registers untouched. Install it before any tool registers.
+ *
+ * The refused tool keeps its input schema, so it is listed unchanged, and the SDK
+ * checks arguments against that schema before any handler runs: a call with
+ * malformed arguments gets the usual input error, and the refusal comes once they
+ * are well formed.
  */
 export function restrictToolRegistrations(
   server: McpServer,

@@ -72,7 +72,7 @@ export function userMessage(suite: ToolSelectionSuite, testCase: ToolSelectionCa
   return [testCase.context ?? suite.context, testCase.prompt].filter(Boolean).join('\n\n');
 }
 
-interface CaseResult extends Verdict {
+export interface CaseResult extends Verdict {
   id: string;
   calls: ToolCall[];
   stopReason: string | null;
@@ -140,11 +140,23 @@ async function runCase({
   return { id: testCase.id, ...verdict, calls, stopReason };
 }
 
-async function mapWithConcurrency<T, R>(
-  items: readonly T[],
-  limit: number,
-  run: (item: T) => Promise<R>
-): Promise<R[]> {
+/** A case whose request failed after the SDK's retries, recorded so the other cases still report. */
+export function failedCase({ id, error }: { id: string; error: unknown }): CaseResult {
+  const message = error instanceof Error ? error.message : String(error);
+  return { id, pass: false, reason: `the request failed: ${message}`, calls: [], stopReason: null };
+}
+
+export interface MapWithConcurrencyOptions<T, R> {
+  items: readonly T[];
+  limit: number;
+  run: (item: T) => Promise<R>;
+}
+
+export async function mapWithConcurrency<T, R>({
+  items,
+  limit,
+  run,
+}: MapWithConcurrencyOptions<T, R>): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let next = 0;
   const worker = async () => {
@@ -195,9 +207,14 @@ async function main(): Promise<void> {
   mkdirSync(outDir, { recursive: true });
 
   for (const model of models) {
-    const results = await mapWithConcurrency(cases, CONCURRENCY, (testCase) =>
-      runCase({ client, model, surface, suite, testCase })
-    );
+    const results = await mapWithConcurrency({
+      items: cases,
+      limit: CONCURRENCY,
+      run: (testCase) =>
+        runCase({ client, model, surface, suite, testCase }).catch((error: unknown) =>
+          failedCase({ id: testCase.id, error })
+        ),
+    });
     const passed = results.filter(({ pass }) => pass).length;
     const report = {
       model,

@@ -330,7 +330,7 @@ Two options restrict the tools an agent can run. The server enforces both, whate
 - **`FORMIO_READ_ONLY`** refuses every tool that writes to a Form.io deployment: the tools annotated `readOnlyHint: false` and `openWorldHint: true`. `project_get`, `project_set` and `server_status` still work, so a read-only server can still be pointed at a project.
 - **`FORMIO_DISABLED_TOOLS`** refuses each tool it names, exactly as written. A name that matches no tool is written to stderr when the server starts and reported by `server_status`; the server still starts.
 
-A refused tool stays listed with its description and schemas unchanged, because the skills read a missing Form.io tool as a server that is not connected. A call to it returns a `TOOL_DISABLED` error before any project is resolved, any login starts or any request is sent. The error names the tool and the variable that disabled it, so the agent can tell the user why. `server_status` reports the active restrictions as `restrictions: { readOnly, disabledTools, unknownTools }`.
+A refused tool stays listed with its description and schemas unchanged, because the skills read a missing Form.io tool as a server that is not connected. A call to it returns a `TOOL_DISABLED` error before any project is resolved, any login starts or any request is sent. Its input schema still applies, so a call whose arguments fail it gets the SDK's input error first, as any tool's would. The error names the tool and the variable that disabled it, so the agent can tell the user why. `server_status` reports the active restrictions as `restrictions: { readOnly, disabledTools, unknownTools }`.
 
 For example, an agent that may read a production project but never change it:
 
