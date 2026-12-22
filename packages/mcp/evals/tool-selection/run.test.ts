@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -21,6 +22,16 @@ describe('the tool-selection runner', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('ANTHROPIC_API_KEY');
   }, 30_000);
+
+  // The script loads the file, not run.ts: the test above starts run.ts with no key, and
+  // must never pick up a maintainer's real one and send paid requests.
+  it('reads the repository root .env through the package script only', () => {
+    const { scripts } = JSON.parse(readFileSync(join(here, '../../package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    expect(scripts['eval:tools']).toContain('--env-file-if-exists=../../.env');
+    expect(readFileSync(join(here, 'run.ts'), 'utf8')).not.toMatch(/loadEnvFile|dotenv/);
+  });
 
   it('runs a capable model and a small one by default', () => {
     expect(DEFAULT_MODELS).toEqual(['claude-sonnet-5-5', 'claude-haiku-5-5']);

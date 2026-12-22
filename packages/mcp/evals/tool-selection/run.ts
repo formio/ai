@@ -185,7 +185,7 @@ async function main(): Promise<void> {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     process.stderr.write(
-      'pnpm eval:tools needs ANTHROPIC_API_KEY: export your own key. No request was sent.\n'
+      'pnpm eval:tools needs ANTHROPIC_API_KEY: export your own key, or set it in .env at the repository root. No request was sent.\n'
     );
     process.exit(1);
   }
