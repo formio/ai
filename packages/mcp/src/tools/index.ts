@@ -26,6 +26,7 @@ import { registerRoleListTool } from './role_list.js';
 import { registerRoleUpdateTool } from './role_update.js';
 import { registerServerStatusTool } from './server_status.js';
 import { stripSchemaDialect } from '../tool-list-schemas.js';
+import { restrictToolRegistrations } from '../tool-restrictions.js';
 
 export interface RegisterAllToolsOptions {
   cwd?: () => string;
@@ -36,8 +37,15 @@ export function registerAllTools(
   config: FormioConfig,
   options: RegisterAllToolsOptions = {}
 ) {
-  // Reports the same resolution as project_get, so it takes the same cwd fallback.
-  registerServerStatusTool(server, config, { cwd: options.cwd });
+  // Installed before any tool registers: a tool FORMIO_READ_ONLY or
+  // FORMIO_DISABLED_TOOLS restricts registers a handler that refuses at once.
+  const restrictions = restrictToolRegistrations(server, config);
+  // Reports the same resolution as project_get, so it takes the same cwd fallback,
+  // and the restrictions, read when it is called — every tool has registered by then.
+  registerServerStatusTool(server, config, {
+    cwd: options.cwd,
+    restrictions: restrictions.report,
+  });
   registerFormCreateTool(server, config);
   registerFormGetTool(server, config);
   registerFormListTool(server, config);
@@ -74,5 +82,6 @@ export function registerAllTools(
   registerActionGetTool(server, config);
   registerActionUpdateTool(server, config);
   registerActionDeleteTool(server, config);
+  restrictions.warnUnknown();
   stripSchemaDialect(server);
 }

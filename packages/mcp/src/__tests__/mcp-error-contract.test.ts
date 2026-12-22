@@ -86,6 +86,7 @@ describe('toMcpError returns a structured code beside the message', () => {
         'NO_DRAFT',
         'UNKNOWN_ACTION_TYPE',
         'REDIRECTED',
+        'TOOL_DISABLED',
         'UPSTREAM_ERROR',
         'NETWORK_ERROR',
         'INTERNAL',

@@ -19,6 +19,7 @@ export const TOOL_ERROR_CODES = [
     'NO_DRAFT',
     'UNKNOWN_ACTION_TYPE',
     'REDIRECTED',
+    'TOOL_DISABLED',
     'UPSTREAM_ERROR',
     'NETWORK_ERROR',
     'INTERNAL',

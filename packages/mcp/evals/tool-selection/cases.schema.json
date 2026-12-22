@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Tool-selection cases",
+  "description": "Prompts mapped to the tool call each should produce, for packages/mcp/evals/tool-selection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "cases"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "context": {
+      "type": "string",
+      "description": "Sent before every prompt whose case has no context of its own."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "prompt", "expected"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "prompt": { "type": "string", "minLength": 1 },
+          "context": {
+            "type": "string",
+            "description": "Replaces the shared context for this case."
+          },
+          "expected": {
+            "oneOf": [
+              { "const": "none" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["tool"],
+                "properties": {
+                  "tool": { "type": "string", "pattern": "^[a-z_]+$" },
+                  "arguments": {
+                    "type": "object",
+                    "description": "A subset of the arguments the call must carry."
+                  }
+                }
+              }
+            ]
+          },
+          "must_not": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z_]+$" },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

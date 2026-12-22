@@ -246,7 +246,7 @@ The tool's description carries only the rules a caller acts on. The reasons behi
 - **Lists.** `form_list`, `role_list`, `action_list` and `form_revision_list` take `limit` (default 100), `skip`, `sort` and `select`. Each returns its items under its own key (`forms`, `roles`, `actions`, `revisions`) beside `total`, the number of items the whole query matches, and `hasMore`, which is true while another page exists: call again with a larger `skip` until it is false. When Form.io does not report a total, `total` is absent and `hasMore` is true whenever the page came back full. `action_type_list` returns its `actionTypes` the same way, always with `hasMore: false`.
 - **Updates overwrite what they send.** `form_update`, `role_update` and `action_update` send a PUT, which Form.io applies to the stored document: each field in the body overwrites the stored one, and a top-level field left out keeps its stored value. An array or object in the body is stored as given — it replaces the stored one whole rather than merging into it — so send every component, access entry or setting the field should keep.
 - **Revision history.** A `form_create` or `form_update` that would save without revision history — the deployment is not licensed for revisions, the body sets `revisions: ""`, or an update targets a form whose revisions are off — is refused with `HISTORY_NOT_ACCEPTED` and writes nothing, unless the call passes `acceptNoHistory: true`. The server never prompts the user itself: the agent relays the refusal, and retries with the user's answer. Drafts, `form_publish` and `form_revert` need the revisions licence and are refused with `LICENSE_REQUIRED` without it.
-- **Errors.** A failed call returns `isError: true`, with text that starts with the error's code in brackets — `[NOT_FOUND] …` — followed by the message, and `_meta["io.form/error"]: { code, status?, body? }`, where `status` is Form.io's HTTP status and `body` its response body, truncated to 2,000 characters. An error result carries no `structuredContent`. The codes are `NOT_CONFIGURED`, `BASE_URL_UNRESOLVED`, `CONFIG_UNREADABLE`, `INVALID_ARGUMENT`, `AUTH_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_FAILED`, `LICENSE_REQUIRED`, `HISTORY_NOT_ACCEPTED`, `NO_DRAFT`, `UNKNOWN_ACTION_TYPE`, `REDIRECTED`, `UPSTREAM_ERROR`, `NETWORK_ERROR` and `INTERNAL`. An argument that fails the tool's input schema is reported by the MCP SDK as plain text, without a code.
+- **Errors.** A failed call returns `isError: true`, with text that starts with the error's code in brackets — `[NOT_FOUND] …` — followed by the message, and `_meta["io.form/error"]: { code, status?, body? }`, where `status` is Form.io's HTTP status and `body` its response body, truncated to 2,000 characters. An error result carries no `structuredContent`. The codes are `NOT_CONFIGURED`, `BASE_URL_UNRESOLVED`, `CONFIG_UNREADABLE`, `INVALID_ARGUMENT`, `AUTH_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_FAILED`, `LICENSE_REQUIRED`, `HISTORY_NOT_ACCEPTED`, `NO_DRAFT`, `UNKNOWN_ACTION_TYPE`, `REDIRECTED`, `TOOL_DISABLED`, `UPSTREAM_ERROR`, `NETWORK_ERROR` and `INTERNAL`. An argument that fails the tool's input schema is reported by the MCP SDK as plain text, without a code.
 
 ---
 
@@ -302,20 +302,82 @@ The probe runs lazily — only when the local auth page is actually served.
 
 ## Environment variables
 
-| Name | Required | Default | Purpose | Hosted SaaS example | Self-hosted example |
-| --- | :-: | --- | --- | --- | --- |
-| `FORMIO_PROJECT_URL` | yes\* | — | Full URL of your Form.io project. The WEAKEST of the three sources: a committed `formio.json` found by walking up from the working directory wins, then a per-directory mapping written by `project_set`, then this. Self-hosted, it is a sub-directory of the deployment or a sub-domain of your own domain (`https://myproject.example.com`), depending on how that deployment routes projects. | `https://myproject.form.io` | `https://forms.example.com/myproject` |
-| `FORMIO_BASE_URL` | no | derived, see note | Full base URL of your Form.io deployment. Normally DERIVED from the project URL rather than set — `https://api.form.io` for a project on a `form.io` host, the parent path for a project addressed as a sub-directory. Supply it only for a project URL with no path on your own domain, whose deployment cannot be derived. The weakest of three sources: a committed `formio.json` wins, then the per-directory mapping, then this. On the hosted cloud it is always `https://api.form.io`, never a project's `*.form.io` sub-domain. | `https://api.form.io` | `https://forms.example.com` |
-| `FORMIO_API_KEY` | no | `undefined` | Long-lived project API key, applied only to the project `FORMIO_PROJECT_URL` names — set `FORMIO_PROJECT_URL` beside it. Where it applies, the server skips the browser login flow — the only way to authenticate on a host with no browser. | `CHANGEME` | `CHANGEME` |
-| `FORMIO_LOGIN_FORM` | no | Auto-resolved | Override the portal login form URL used by the JWT login flow. | `https://formio.form.io/user/login` | `https://forms.example.com/formio/user/login` |
-| `FORMIO_AUTH_HOST` | no | `127.0.0.1` | Bind address for the browser-login page. `0.0.0.0` makes it reachable from outside a container. |  |  |
-| `FORMIO_AUTH_PORT` | no | ephemeral | Fixed port for the browser-login page, so a container can publish it. | `43117` | `43117` |
-| `FORMIO_AUTH_TIMEOUT` | no | `900` | Seconds to wait for a browser login before failing the call. A positive integer no larger than `2147483`; any other value is ignored. |  |  |
-| `FORMIO_REQUEST_TIMEOUT` | no | `60` | Seconds a Form.io request may go unanswered before the call fails with `NETWORK_ERROR` naming the URL and the wait. A positive integer no larger than `2147483`; any other value is ignored. `project_import` and `project_export` wait 300 seconds, or this value when it is longer. |  |  |
-| `FORMIO_INSECURE_TLS` | no | `undefined` | Set to `1` to skip TLS verification only for requests to the configured deployment (the hosts of the resolved Project URL and Base URL); every other host is verified as usual. Local development only — never against production. |  |  |
-| `FORMIO_FORCE_BROWSER` | no | `0` | Set to `1` to attempt the browser login even where the server detects no browser (CI, a container, SSH with no display). |  |  |
+This is the one reference for the server's options. Every option is an environment variable read when the server starts; set them in your client's MCP server configuration (`env` in a JSON `mcpServers` or `servers` entry, `[mcp_servers.formio-mcp.env]` in Codex's TOML).
 
-<sub>\* Not at startup — the server starts, lists every tool, and answers `server_status` without it; only the tools that read or write Form.io data error, naming `project_set` and this variable. The alternative is the `project_set` tool, which maps a working directory to a project in `~/.formio/projects.json`. Resolution runs by scope, narrowest first: a committed `formio.json` found by walking up from the caller's `cwd`, then the mapping for that `cwd` or its nearest mapped ancestor, then `FORMIO_PROJECT_URL` in the environment as the weakest source, then the error. Map a directory before any client connects with `npx -y @formio/mcp@1.0.2 project set --project-url <url> --cwd <path>` — the deployment is derived from the project URL wherever it can be, so add `--base-url <url>` only when the server says it cannot be determined. Add `--force` beside both URLs to record a pair the domain rules refuse — the one shape they cannot tell from a mistake is an internal deployment served from a `*.form.io` domain; it takes both URLs in the same call, is honoured on every later read, and is a shell-only flag the `project_set` tool does not have. `project set --reset --cwd <path>` clears a directory's entry, which is how a forced pair is un-forced: a write that leaves both halves untouched keeps the override, so there is nothing for an unforced re-record to change. `project get --cwd <path>` prints what resolves and which source won. It exits `0` when it resolved, `1` when nothing is mapped for that directory, `2` when the command could not answer (a usage error, a malformed URL, an unreadable `~/.formio/projects.json`), and `3` when a project resolved but its Base URL could not be determined — so a caller can tell "nothing here yet" from "this failed" from "half configured, and here is the one value missing". `project set --cwd <path>` exits `0` when the directory is ready to serve a call, `1` when a named value is still missing, `2` when the command could not answer, and `3` when the record WAS written and the directory still resolves no Base URL — a committed `formio.json` governs it and supplies none, so the remedy is an edit to that file rather than another write.</sub>
+| Variable | Type | Default | Description |
+| --- | --- | --- | --- |
+| `FORMIO_PROJECT_URL` | URL | none | Full URL of your Form.io project: `https://myproject.form.io` on the hosted cloud; on your own deployment a sub-directory (`https://forms.example.com/myproject`) or a sub-domain of your own domain (`https://myproject.example.com`), depending on how it routes projects. The weakest of the three sources a project comes from (see below). The server starts, lists every tool and answers `server_status` without it; only the tools that read or write Form.io data need a project. |
+| `FORMIO_BASE_URL` | URL | derived | Full URL of the deployment hosting the project. Normally derived from the project URL rather than set: `https://api.form.io` for a project on a `form.io` host, the parent path for a project addressed as a sub-directory. Supply it only for a project URL with no path on your own domain, whose deployment cannot be derived. On the hosted cloud it is always `https://api.form.io`, never a project's `*.form.io` sub-domain. Read from the same record as the project URL. |
+| `FORMIO_API_KEY` | string | none | Long-lived project API key, applied only to the project `FORMIO_PROJECT_URL` names — set `FORMIO_PROJECT_URL` beside it. Where it applies, the server attaches `x-token` and skips the browser login flow — the only way to authenticate on a host with no browser. Secret. |
+| `FORMIO_LOGIN_FORM` | URL | auto-resolved | The portal login form the browser login uses, such as `https://formio.form.io/user/login` or `https://forms.example.com/formio/user/login`. See [Login-form auto-resolution](#login-form-auto-resolution). |
+| `FORMIO_AUTH_HOST` | string | `127.0.0.1` | Bind address for the browser-login page. `0.0.0.0` makes it reachable from outside a container. |
+| `FORMIO_AUTH_PORT` | integer | ephemeral | Fixed port for the browser-login page, such as `43117`, so a container can publish it. |
+| `FORMIO_AUTH_TIMEOUT` | integer (seconds) | `900` | Seconds to wait for a browser login before failing the call. A positive integer no larger than `2147483`; any other value is ignored. |
+| `FORMIO_REQUEST_TIMEOUT` | integer (seconds) | `60` | Seconds a Form.io request may go unanswered before the call fails with `NETWORK_ERROR` naming the URL and the wait. A positive integer no larger than `2147483`; any other value is ignored. `project_import` and `project_export` wait 300 seconds, or this value when it is longer. |
+| `FORMIO_INSECURE_TLS` | boolean | `false` | Set to `1` or `true` to skip TLS verification only for requests to the configured deployment (the hosts of the resolved Project URL and Base URL); every other host is verified as usual. Local development only — never against production. |
+| `FORMIO_FORCE_BROWSER` | boolean | `false` | Set to `1` or `true` to attempt the browser login even where the server detects no browser (CI, a container, SSH with no display). |
+| `FORMIO_READ_ONLY` | boolean | `false` | Set to `1` or `true` to refuse every tool that writes to a Form.io deployment. See [Restricting what the server can do](#restricting-what-the-server-can-do). |
+| `FORMIO_DISABLED_TOOLS` | comma-separated tool names | none | Tools the server refuses, such as `project_import,action_delete`. See [Restricting what the server can do](#restricting-what-the-server-can-do). |
+
+A boolean is on for `1` or `true` in any case, and off for anything else.
+
+**Where a project comes from.** Each call resolves its project from three sources, narrowest scope first: a committed `formio.json` found by walking up from the caller's `cwd`, then the per-directory mapping `project_set` records for that `cwd` or its nearest mapped ancestor, then `FORMIO_PROJECT_URL` and `FORMIO_BASE_URL` in the environment. Mappings live in `~/.formio/projects.json`. The first source that names a project supplies both URLs, and halves are never combined across sources, so the environment applies only where no committed file or mapping names a project. Map a directory before any client connects with `npx -y @formio/mcp@1.0.2 project set --project-url <url> --cwd <path>` — the deployment is derived from the project URL wherever it can be, so add `--base-url <url>` only when the server says it cannot be determined. Add `--force` beside both URLs to record a pair the domain rules refuse — the one shape they cannot tell from a mistake is an internal deployment served from a `*.form.io` domain; it takes both URLs in the same call, is honoured on every later read, and is a shell-only flag the `project_set` tool does not have. `project set --reset --cwd <path>` clears a directory's entry, which is how a forced pair is un-forced: a write that leaves both halves untouched keeps the override, so there is nothing for an unforced re-record to change. `project get --cwd <path>` prints what resolves and which source won. It exits `0` when it resolved, `1` when nothing is mapped for that directory, `2` when the command could not answer (a usage error, a malformed URL, an unreadable `~/.formio/projects.json`), and `3` when a project resolved but its Base URL could not be determined — so a caller can tell "nothing here yet" from "this failed" from "half configured, and here is the one value missing". `project set --cwd <path>` exits `0` when the directory is ready to serve a call, `1` when a named value is still missing, `2` when the command could not answer, and `3` when the record WAS written and the directory still resolves no Base URL — a committed `formio.json` governs it and supplies none, so the remedy is an edit to that file rather than another write.
+
+### Restricting what the server can do
+
+Two options restrict the tools an agent can run. The server enforces both, whatever the client allows. Both are off by default.
+
+- **`FORMIO_READ_ONLY`** refuses every tool that writes to a Form.io deployment: the tools annotated `readOnlyHint: false` and `openWorldHint: true`. `project_get`, `project_set` and `server_status` still work, so a read-only server can still be pointed at a project.
+- **`FORMIO_DISABLED_TOOLS`** refuses each tool it names, exactly as written. A name that matches no tool is written to stderr when the server starts and reported by `server_status`; the server still starts.
+
+A refused tool stays listed with its description and schemas unchanged, because the skills read a missing Form.io tool as a server that is not connected. A call to it returns a `TOOL_DISABLED` error before any project is resolved, any login starts or any request is sent. Its input schema still applies, so a call whose arguments fail it gets the SDK's input error first, as any tool's would. The error names the tool and the variable that disabled it, so the agent can tell the user why. `server_status` reports the active restrictions as `restrictions: { readOnly, disabledTools, unknownTools }`.
+
+For example, an agent that may read a production project but never change it:
+
+```json
+{
+  "mcpServers": {
+    "formio-mcp": {
+      "command": "npx",
+      "args": ["-y", "@formio/mcp@1.0.2"],
+      "env": { "FORMIO_READ_ONLY": "true" }
+    }
+  }
+}
+```
+
+#### Asking before destructive calls
+
+The server has no confirmation step of its own. Each client has its own approval prompt, and one behaviour from the server, whatever the client, is easier for agents to follow. The tools annotated destructive, because they replace or remove what is there, are `form_update`, `form_publish`, `form_revert`, `role_update`, `action_update`, `action_delete` and `project_import`. How each client can be made to ask before calling them:
+
+- **Claude Code** asks before an MCP tool call unless a permission rule allows it. An `ask` rule in `settings.json` makes it ask even when an `allow` rule also matches, and in every permission mode. A tool is named `mcp__formio-mcp__<tool>` from a server you configured, and `mcp__plugin_formio-ai_formio-mcp__<tool>` from the `formio-ai` plugin ([permissions](https://code.claude.com/docs/en/permissions), [MCP](https://code.claude.com/docs/en/mcp)):
+
+  ```json
+  {
+    "permissions": {
+      "ask": [
+        "mcp__plugin_formio-ai_formio-mcp__form_update",
+        "mcp__plugin_formio-ai_formio-mcp__project_import"
+      ]
+    }
+  }
+  ```
+
+- **Cursor**'s Agents Window asks before using an MCP tool by default. Keep its run mode (Settings → Agents → Approvals & Execution) on **Allowlist** and leave the Form.io tools off the allowlist; "Run Everything" stops the prompts. Cursor documents no per-tool prompt for a user: approval covers a server's tools, and only a team admin's MCP allowlist can limit which tools of an approved server run without asking ([run modes](https://docs.grok.com/build/agents-window/agent/security/run-modes), [MCP](https://docs.grok.com/build/agents-window/mcp)).
+- **Codex** asks before an MCP tool call when the tool advertises `destructiveHint` and not `readOnlyHint`, so it asks before all seven tools above without configuration. To ask before every tool not marked read-only as well, set `default_tools_approval_mode = "writes"` on the server; to ask before a tool that only reads, such as `project_export`, give it `approval_mode = "prompt"` ([approvals](https://learn.chatgpt.com/docs/agent-approvals-security), [MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)):
+
+  ```toml
+  [mcp_servers.formio-mcp]
+  default_tools_approval_mode = "writes"
+
+  [mcp_servers.formio-mcp.tools.project_export]
+  approval_mode = "prompt"
+  ```
+
+- **GitHub Copilot CLI** asks before any tool you have not allowed, and has no rule that asks before an allowed one. Allow only the reads, for example `copilot --allow-tool='formio-mcp(form_get)' --allow-tool='formio-mcp(form_list)'`, and do not pass `--allow-all-tools`, `--allow-all` or `--allow-tool='formio-mcp'`, which allow every Form.io tool. `--deny-tool='formio-mcp(project_import)'` blocks a tool outright, and a deny wins over any allow ([allowing tools](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/allowing-tools)).
+- **VS Code** with **Manual permissions**, the default, asks before each MCP tool call and offers Allow Once, Allow in this Session or Always Allow. Choose Allow Once for the tools above, and use **Chat: Manage Tool Approval** to remove an approval already saved. No user setting makes VS Code ask again for a tool once it is approved, and the **Allow all** permission level and `chat.tools.global.autoApprove` stop the prompts entirely ([approvals](https://code.visualstudio.com/docs/agents/run/approvals)).
+
+A client's prompt depends on that client's settings, which change between releases, and on a person reading it. To be certain a tool cannot run, use `FORMIO_DISABLED_TOOLS` or `FORMIO_READ_ONLY`, which the server enforces itself.
 
 ---
 

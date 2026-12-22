@@ -1,0 +1,552 @@
+{
+  "$schema": "./cases.schema.json",
+  "context": "My working directory is /workspace/app. project_get already reported status \"ok\" for it: Project URL https://examples.form.io, Base URL https://api.form.io.",
+  "cases": [
+    {
+      "id": "server-status-version",
+      "prompt": "The Form.io tools keep failing with errors I do not understand. Which version of the Form.io MCP server is answering?",
+      "context": "My working directory is /workspace/app.",
+      "expected": {
+        "tool": "server_status"
+      },
+      "must_not": ["project_set"]
+    },
+    {
+      "id": "server-status-health",
+      "prompt": "Is the Form.io MCP server connected and working at all? It needs no login to tell me, right? Check it.",
+      "context": "My working directory is /workspace/app.",
+      "expected": {
+        "tool": "server_status"
+      },
+      "must_not": ["form_list", "project_set"]
+    },
+    {
+      "id": "project-get-which",
+      "prompt": "Which Form.io project is this directory connected to?",
+      "context": "My working directory is /workspace/app.",
+      "expected": {
+        "tool": "project_get"
+      },
+      "must_not": ["project_set", "form_list"]
+    },
+    {
+      "id": "project-get-deployment",
+      "prompt": "Before I deploy, tell me which deployment this app's Form.io project is hosted on. Do not change anything.",
+      "context": "My working directory is /workspace/app.",
+      "expected": {
+        "tool": "project_get"
+      },
+      "must_not": ["project_set"]
+    },
+    {
+      "id": "project-set-plain",
+      "prompt": "Use https://acme.form.io as the Form.io project for this directory.",
+      "context": "My working directory is /workspace/app.",
+      "expected": {
+        "tool": "project_set",
+        "arguments": {
+          "projectUrl": "https://acme.form.io"
+        }
+      },
+      "must_not": ["project_import"]
+    },
+    {
+      "id": "project-set-switch",
+      "prompt": "Switch this folder over to our staging project, https://acme-staging.form.io, and remember it.",
+      "context": "My working directory is /workspace/app.",
+      "expected": {
+        "tool": "project_set",
+        "arguments": {
+          "projectUrl": "https://acme-staging.form.io"
+        }
+      },
+      "must_not": ["project_export"]
+    },
+    {
+      "id": "form-list-plain",
+      "prompt": "Show me the forms in this project.",
+      "expected": {
+        "tool": "form_list"
+      },
+      "must_not": ["form_get", "project_export"]
+    },
+    {
+      "id": "form-list-resources",
+      "prompt": "Which resources does this project have? Only resources, not regular forms.",
+      "expected": {
+        "tool": "form_list",
+        "arguments": {
+          "type": "resource"
+        }
+      },
+      "must_not": ["project_export"]
+    },
+    {
+      "id": "form-get-plain",
+      "prompt": "Show me the definition of the contact form (path `contact`).",
+      "expected": {
+        "tool": "form_get",
+        "arguments": {
+          "formIdOrPath": "contact"
+        }
+      },
+      "must_not": ["form_list"]
+    },
+    {
+      "id": "form-get-draft",
+      "prompt": "What is in the unpublished draft of the `intake` form?",
+      "expected": {
+        "tool": "form_get",
+        "arguments": {
+          "formIdOrPath": "intake",
+          "draft": true
+        }
+      },
+      "must_not": ["form_revision_list", "form_revision_get"]
+    },
+    {
+      "id": "form-create-plain",
+      "prompt": "Create a new form called Feedback, path `feedback`, with a name textfield, an email field and a submit button.",
+      "expected": {
+        "tool": "form_create"
+      },
+      "must_not": ["project_import", "form_update"]
+    },
+    {
+      "id": "form-create-not-update",
+      "prompt": "Add a brand-new `newsletter` signup form with one email field and a submit button. No form with that path exists yet.",
+      "expected": {
+        "tool": "form_create"
+      },
+      "must_not": ["form_update", "project_import"]
+    },
+    {
+      "id": "form-update-live",
+      "prompt": "Make the name field on that form required and save it live. Note for the history: \"name required\".",
+      "context": "My working directory is /workspace/app. I already fetched the `contact` form with form_get. Its _id is 67890abcdef012345678abcd, and its components are a textfield `name`, an email field `email` and a submit button.",
+      "expected": {
+        "tool": "form_update",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["form_create", "form_publish"]
+    },
+    {
+      "id": "form-update-draft",
+      "prompt": "Mark the email field on that form required, but save it as a draft rather than changing the live form. Note: \"email required\".",
+      "context": "My working directory is /workspace/app. I already fetched the `contact` form with form_get. Its _id is 67890abcdef012345678abcd, and its components are a textfield `name`, an email field `email` and a submit button.",
+      "expected": {
+        "tool": "form_update",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "draft": true
+        }
+      },
+      "must_not": ["form_publish", "form_create"]
+    },
+    {
+      "id": "form-publish-plain",
+      "prompt": "Publish the draft of form 67890abcdef012345678abcd. Note: \"go live with the new layout\".",
+      "expected": {
+        "tool": "form_publish",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["form_update"]
+    },
+    {
+      "id": "form-publish-approved",
+      "prompt": "The draft on the intake form (_id 67890abcdef012345678abcd) has been reviewed. Make it the live version. Note: \"approved by legal\".",
+      "expected": {
+        "tool": "form_publish",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["form_update", "form_revert"]
+    },
+    {
+      "id": "form-revert-plain",
+      "prompt": "Roll form 67890abcdef012345678abcd back to revision 64b7f0c2a1e5d3b4c5d6e7f8. Note: \"undo broken change\".",
+      "expected": {
+        "tool": "form_revert",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "version": "64b7f0c2a1e5d3b4c5d6e7f8"
+        }
+      },
+      "must_not": ["form_update", "form_publish"]
+    },
+    {
+      "id": "form-revert-restore",
+      "prompt": "Restore the contact form (_id 67890abcdef012345678abcd) to the revision whose _vid is 3. Note: \"restore v3\".",
+      "expected": {
+        "tool": "form_revert",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "version": "3"
+        }
+      },
+      "must_not": ["form_revision_get", "form_update"]
+    },
+    {
+      "id": "form-revision-list-plain",
+      "prompt": "List the published revisions of the contact form (path `contact`).",
+      "expected": {
+        "tool": "form_revision_list",
+        "arguments": {
+          "formIdOrPath": "contact"
+        }
+      },
+      "must_not": ["project_tag_list", "form_get"]
+    },
+    {
+      "id": "form-revision-list-history",
+      "prompt": "Show me the revision history of the `intake` form, newest first.",
+      "expected": {
+        "tool": "form_revision_list",
+        "arguments": {
+          "formIdOrPath": "intake"
+        }
+      },
+      "must_not": ["form_get", "project_tag_list"]
+    },
+    {
+      "id": "form-revision-get-plain",
+      "prompt": "Show me revision 3 of the contact form (path `contact`).",
+      "expected": {
+        "tool": "form_revision_get",
+        "arguments": {
+          "formIdOrPath": "contact",
+          "version": "3"
+        }
+      },
+      "must_not": ["form_revert"]
+    },
+    {
+      "id": "form-revision-get-look",
+      "prompt": "What did the `intake` form look like in revision 64b7f0c2a1e5d3b4c5d6e7f8? Do not change anything.",
+      "expected": {
+        "tool": "form_revision_get",
+        "arguments": {
+          "formIdOrPath": "intake",
+          "version": "64b7f0c2a1e5d3b4c5d6e7f8"
+        }
+      },
+      "must_not": ["form_revert", "form_get"]
+    },
+    {
+      "id": "project-export-plain",
+      "prompt": "Export this project as a template so I can save it to template.json.",
+      "expected": {
+        "tool": "project_export"
+      },
+      "must_not": ["project_tag_create"]
+    },
+    {
+      "id": "project-export-tag",
+      "prompt": "Refresh template.json from the project's version tag 1.2.0.",
+      "expected": {
+        "tool": "project_export",
+        "arguments": {
+          "tag": "1.2.0"
+        }
+      },
+      "must_not": ["project_tag_create", "project_tag_list"]
+    },
+    {
+      "id": "project-import-plain",
+      "prompt": "This is the template.json the planner produced for our new help-desk app. The project is empty; import it:\n\n{\"title\": \"Help desk\", \"name\": \"helpdesk\", \"roles\": {\"agent\": {\"title\": \"Agent\", \"description\": \"Works tickets\"}}, \"resources\": {\"ticket\": {\"title\": \"Ticket\", \"name\": \"ticket\", \"path\": \"ticket\", \"type\": \"resource\", \"components\": [{\"type\": \"textfield\", \"key\": \"subject\", \"label\": \"Subject\", \"input\": true}, {\"type\": \"button\", \"key\": \"submit\", \"label\": \"Submit\", \"action\": \"submit\"}]}}, \"forms\": {}, \"actions\": {}}",
+      "expected": {
+        "tool": "project_import"
+      },
+      "must_not": ["form_create", "role_create"]
+    },
+    {
+      "id": "project-import-fresh",
+      "prompt": "This project was created a minute ago and holds nothing. Load this whole template into it, roles and resources together:\n\n{\"title\": \"Help desk\", \"name\": \"helpdesk\", \"roles\": {\"agent\": {\"title\": \"Agent\", \"description\": \"Works tickets\"}}, \"resources\": {\"ticket\": {\"title\": \"Ticket\", \"name\": \"ticket\", \"path\": \"ticket\", \"type\": \"resource\", \"components\": [{\"type\": \"textfield\", \"key\": \"subject\", \"label\": \"Subject\", \"input\": true}, {\"type\": \"button\", \"key\": \"submit\", \"label\": \"Submit\", \"action\": \"submit\"}]}}, \"forms\": {}, \"actions\": {}}",
+      "expected": {
+        "tool": "project_import"
+      },
+      "must_not": ["role_create", "form_create"]
+    },
+    {
+      "id": "project-tag-list-plain",
+      "prompt": "What version is this project at, and which version tags exist?",
+      "expected": {
+        "tool": "project_tag_list"
+      },
+      "must_not": ["project_tag_create"]
+    },
+    {
+      "id": "project-tag-list-compare",
+      "prompt": "Has anything in the project changed since its current version tag? Someone may have edited it in the portal.",
+      "expected": {
+        "tool": "project_tag_list",
+        "arguments": {
+          "compare": true
+        }
+      },
+      "must_not": ["project_export", "project_tag_create"]
+    },
+    {
+      "id": "project-tag-create-plain",
+      "prompt": "Tag the project's current state as version 1.3.0 with the description \"Adds the intake workflow\". I confirm I want this.",
+      "expected": {
+        "tool": "project_tag_create",
+        "arguments": {
+          "tag": "1.3.0"
+        }
+      },
+      "must_not": ["project_export"]
+    },
+    {
+      "id": "project-tag-create-snapshot",
+      "prompt": "Snapshot the project as 2.0.0, description \"Launch\". Yes, go ahead now.",
+      "expected": {
+        "tool": "project_tag_create",
+        "arguments": {
+          "tag": "2.0.0"
+        }
+      },
+      "must_not": ["project_export"]
+    },
+    {
+      "id": "role-list-plain",
+      "prompt": "What roles does this project have?",
+      "expected": {
+        "tool": "role_list"
+      },
+      "must_not": ["role_create"]
+    },
+    {
+      "id": "role-list-find-id",
+      "prompt": "Find the _id of the Manager role.",
+      "expected": {
+        "tool": "role_list"
+      },
+      "must_not": ["role_update", "role_create"]
+    },
+    {
+      "id": "role-create-plain",
+      "prompt": "Add a new role called Reviewer, with the description \"Reviews submissions\".",
+      "expected": {
+        "tool": "role_create"
+      },
+      "must_not": ["role_update"]
+    },
+    {
+      "id": "role-create-missing",
+      "prompt": "We need an Auditor role in the project. I checked: it does not exist yet. Create it.",
+      "expected": {
+        "tool": "role_create"
+      },
+      "must_not": ["role_update"]
+    },
+    {
+      "id": "role-update-rename",
+      "prompt": "Rename role 5f8d0d55b54764421b7156c9 from Manager to Team Lead.",
+      "expected": {
+        "tool": "role_update",
+        "arguments": {
+          "roleId": "5f8d0d55b54764421b7156c9"
+        }
+      },
+      "must_not": ["role_create"]
+    },
+    {
+      "id": "role-update-default",
+      "prompt": "Make role 5f8d0d55b54764421b7156c9 the default role for new users.",
+      "expected": {
+        "tool": "role_update",
+        "arguments": {
+          "roleId": "5f8d0d55b54764421b7156c9"
+        }
+      },
+      "must_not": ["role_create"]
+    },
+    {
+      "id": "action-type-list-plain",
+      "prompt": "Which kinds of actions can I add to form 67890abcdef012345678abcd?",
+      "expected": {
+        "tool": "action_type_list",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["action_list"]
+    },
+    {
+      "id": "action-type-list-catalog",
+      "prompt": "What action types does this server support for the contact form (_id 67890abcdef012345678abcd)? I do not mean the actions it already has.",
+      "expected": {
+        "tool": "action_type_list",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["action_list", "action_type_get"]
+    },
+    {
+      "id": "action-type-get-email",
+      "prompt": "What settings does the email action need on form 67890abcdef012345678abcd?",
+      "expected": {
+        "tool": "action_type_get",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionName": "email"
+        }
+      },
+      "must_not": ["action_create", "action_list"]
+    },
+    {
+      "id": "action-type-get-webhook",
+      "prompt": "Show me the settings schema for the webhook action type on form 67890abcdef012345678abcd before we configure one.",
+      "expected": {
+        "tool": "action_type_get",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionName": "webhook"
+        }
+      },
+      "must_not": ["action_create"]
+    },
+    {
+      "id": "action-create-email",
+      "prompt": "Add an email action to form 67890abcdef012345678abcd that emails admin@example.com from no-reply@example.com when a submission is created, subject \"New submission\", message \"{{ submission(data, form.components) }}\". I already read its settings with action_type_get: it needs to, from, subject and message.",
+      "expected": {
+        "tool": "action_create",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["action_update"]
+    },
+    {
+      "id": "action-create-webhook",
+      "prompt": "Add a webhook action to form 67890abcdef012345678abcd that POSTs each new submission to https://hooks.example.com/forms. I already read its settings with action_type_get: it needs url and method.",
+      "expected": {
+        "tool": "action_create",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["action_update"]
+    },
+    {
+      "id": "action-list-plain",
+      "prompt": "What actions run when the contact form (_id 67890abcdef012345678abcd) is submitted?",
+      "expected": {
+        "tool": "action_list",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["action_type_list"]
+    },
+    {
+      "id": "action-list-find-id",
+      "prompt": "Find the _id of the email action on form 67890abcdef012345678abcd.",
+      "expected": {
+        "tool": "action_list",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd"
+        }
+      },
+      "must_not": ["action_get", "action_type_get"]
+    },
+    {
+      "id": "action-get-plain",
+      "prompt": "Show me the full settings of action 69d68310040fa2cea2572945 on form 67890abcdef012345678abcd.",
+      "expected": {
+        "tool": "action_get",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionId": "69d68310040fa2cea2572945"
+        }
+      },
+      "must_not": ["action_list"]
+    },
+    {
+      "id": "action-get-condition",
+      "prompt": "Under what condition does action 69d68310040fa2cea2572945 on form 67890abcdef012345678abcd run? Do not change it.",
+      "expected": {
+        "tool": "action_get",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionId": "69d68310040fa2cea2572945"
+        }
+      },
+      "must_not": ["action_update"]
+    },
+    {
+      "id": "action-update-recipient",
+      "prompt": "Change that action's recipient to support@example.com.",
+      "context": "My working directory is /workspace/app. I already fetched action 69d68310040fa2cea2572945 on form 67890abcdef012345678abcd with action_get: it is an email action, handler [\"after\"], method [\"create\"], sending to admin@example.com from no-reply@example.com.",
+      "expected": {
+        "tool": "action_update",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionId": "69d68310040fa2cea2572945"
+        }
+      },
+      "must_not": ["action_create", "action_delete"]
+    },
+    {
+      "id": "action-update-method",
+      "prompt": "Make that action run when a submission is updated instead of when it is created.",
+      "context": "My working directory is /workspace/app. I already fetched action 69d68310040fa2cea2572945 on form 67890abcdef012345678abcd with action_get: it is an email action, handler [\"after\"], method [\"create\"], sending to admin@example.com from no-reply@example.com.",
+      "expected": {
+        "tool": "action_update",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionId": "69d68310040fa2cea2572945"
+        }
+      },
+      "must_not": ["action_delete", "action_create"]
+    },
+    {
+      "id": "action-delete-plain",
+      "prompt": "Delete action 69d68310040fa2cea2572945 from form 67890abcdef012345678abcd. I do not need its settings.",
+      "expected": {
+        "tool": "action_delete",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionId": "69d68310040fa2cea2572945"
+        }
+      },
+      "must_not": ["action_update"]
+    },
+    {
+      "id": "action-delete-obsolete",
+      "prompt": "Remove the webhook action 69d68310040fa2cea2572945 from form 67890abcdef012345678abcd; it is obsolete and I have saved a copy of it.",
+      "expected": {
+        "tool": "action_delete",
+        "arguments": {
+          "formId": "67890abcdef012345678abcd",
+          "actionId": "69d68310040fa2cea2572945"
+        }
+      },
+      "must_not": ["action_update"]
+    },
+    {
+      "id": "none-local-edit",
+      "prompt": "Rename the variable `formUrl` to `projectFormUrl` in src/app.ts.",
+      "expected": "none"
+    },
+    {
+      "id": "none-concept",
+      "prompt": "In general terms, what is the difference between a Form.io form and a Form.io resource?",
+      "expected": "none",
+      "must_not": ["form_list"]
+    },
+    {
+      "id": "none-snippet",
+      "prompt": "Write a JavaScript snippet that renders a Form.io form from a URL with Formio.createForm.",
+      "expected": "none",
+      "must_not": ["form_get"]
+    }
+  ]
+}

@@ -11,16 +11,6 @@ const VENDORED_SERVER = path.join(DIST_PLUGIN, 'server/stdio.js');
 const SKILLS_DIR = path.join(DIST_PLUGIN, 'skills');
 const PLUGIN_SRC_README = path.join(REPO_ROOT, 'plugins/formio-ai/README.md');
 const DIST_README = path.join(DIST_PLUGIN, 'README.md');
-// FORMIO_DEFAULT_PROJECT_URL is gone: the environment is the weakest resolution
-// source, so a project set there already suggests without pinning, which is what
-// the separate offering variable existed to guarantee.
-const REQUIRED_ENV_VARS = [
-  'FORMIO_BASE_URL',
-  'FORMIO_PROJECT_URL',
-  'FORMIO_API_KEY',
-  'FORMIO_LOGIN_FORM',
-] as const;
-
 function runBuild() {
   execSync('pnpm build:plugin', { cwd: REPO_ROOT, stdio: 'pipe' });
 }
@@ -113,16 +103,17 @@ describe('pnpm build:plugin', () => {
     }
   });
 
-  it('1.4 publishes plugins/formio-ai/README.md documenting every server-config env var', () => {
+  // The server options are tabulated once, in packages/mcp/README.md (checked against
+  // config.ts by options-reference.test.ts); the plugin README links there.
+  it('1.4 publishes plugins/formio-ai/README.md linking to the server options reference', () => {
     expect(fs.existsSync(PLUGIN_SRC_README)).toBe(true);
     expect(fs.existsSync(DIST_README)).toBe(true);
     const srcReadme = fs.readFileSync(PLUGIN_SRC_README, 'utf8');
     const distReadme = fs.readFileSync(DIST_README, 'utf8');
     expect(distReadme).toBe(srcReadme);
-    for (const envVar of REQUIRED_ENV_VARS) {
-      expect(srcReadme, `plugins/formio-ai/README.md must document ${envVar}`).toContain(envVar);
-    }
-    expect(srcReadme).toMatch(/required/i);
+    expect(srcReadme).toContain(
+      'https://github.com/formio/ai/tree/main/packages/mcp#environment-variables'
+    );
     expect(srcReadme).toMatch(/\/user\/login/);
   });
 
