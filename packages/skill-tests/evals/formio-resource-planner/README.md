@@ -23,6 +23,14 @@ export N=2
 export OUT=.eval-artifacts/formio-resource-planner/iteration-$N
 ```
 
+### Run it
+
+```bash
+pnpm eval:skills formio-resource-planner
+```
+
+The runner does steps 1 to 3 below for every eval and arm (see [`../README.md`](../README.md)): it seeds each workspace, answers the interview and the approval gate from the eval's `turns`, and grades. The change-mode evals start from `fixtures/change-task-manager/` and `fixtures/change-crm/`, which hold the baseline's `template.md`, and the baseline `template.json` is copied in at the repository path the prompt names. The grader reads the pair from `outputs/workspace/` when the runner wrote it there. The manual steps below are the fallback.
+
 ### 1. Seed the iteration directory
 
 ```bash
@@ -93,12 +101,14 @@ This is the planner's **one extra step** on top of the standard loop. The planne
 
 When a graded iteration produces better canonical outputs (clearer `template.md`, more correct `template.json`) than what's currently checked in, refresh the examples:
 
+A run from `pnpm eval:skills` leaves the pair in `outputs/workspace/`; a hand-spawned run writes it to `outputs/` itself. Copy from whichever holds it:
+
 ```bash
-# After iteration N has graded cleanly:
-cp $OUT/eval-0-task-manager-classic/with_skill/outputs/{template.md,template.json} \
+# After iteration N has graded cleanly (drop /workspace for a hand-spawned run):
+cp $OUT/eval-0-task-manager-classic/with_skill/outputs/workspace/{template.md,template.json} \
    plugins/formio-ai/skills/formio-resource-planner/references/examples/task-manager/
 
-cp $OUT/eval-3-complex-crm-transitive/with_skill/outputs/{template.md,template.json} \
+cp $OUT/eval-3-complex-crm-transitive/with_skill/outputs/workspace/{template.md,template.json} \
    plugins/formio-ai/skills/formio-resource-planner/references/examples/complex-crm-transitive/
 ```
 

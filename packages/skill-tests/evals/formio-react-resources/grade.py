@@ -61,6 +61,12 @@ def read(p):
         return ""
 
 
+def plan_text(out_dir: Path) -> str:
+    """The Phase A plan: phase-a-plan.md from a hand-spawned run, or the reply before
+    the approval turn (turn-1.md) from `pnpm eval:skills`."""
+    return read(out_dir / "phase-a-plan.md") or read(out_dir / "turn-1.md")
+
+
 def source_files(root):
     """TypeScript sources under `root`, keyed by path RELATIVE to it.
 
@@ -297,7 +303,7 @@ def grade_eval_0(out_dir):
     files = source_files(ws)
     all_src = "\n".join(files.values())
     return (
-        plan_assertions(read(out_dir / "phase-a-plan.md"))
+        plan_assertions(plan_text(out_dir))
         + kernel_assertions(ws, files, all_src)
         + hierarchy_assertions(files, all_src, [
             ("customer", "customerId", "customer"),
@@ -311,7 +317,7 @@ def grade_eval_1(out_dir):
     files = source_files(ws)
     all_src = "\n".join(files.values())
     results = (
-        plan_assertions(read(out_dir / "phase-a-plan.md"))
+        plan_assertions(plan_text(out_dir))
         + kernel_assertions(ws, files, all_src)
         + hierarchy_assertions(files, all_src, [
             ("customer", "customerId", "customer"),
@@ -338,7 +344,7 @@ def grade_eval_2(out_dir):
     ws = out_dir / "workspace"
     files = source_files(ws)
     all_src = "\n".join(files.values())
-    results = plan_assertions(read(out_dir / "phase-a-plan.md")) + kernel_assertions(ws, files, all_src)
+    results = plan_assertions(plan_text(out_dir)) + kernel_assertions(ws, files, all_src)
 
     # Each side composes the join under its OWN item route, so the join's route
     # array is pushed twice, from the per-resource files. Counted there rather
@@ -444,7 +450,7 @@ def grade_eval_4(out_dir):
     ws = out_dir / "workspace"
     files = source_files(ws)
     all_src = "\n".join(files.values())
-    results = plan_assertions(read(out_dir / "phase-a-plan.md")) + kernel_assertions(
+    results = plan_assertions(plan_text(out_dir)) + kernel_assertions(
         ws, files, all_src
     )
 

@@ -21,6 +21,14 @@ export N=3
 export OUT=.eval-artifacts/formio-angular-resources/iteration-$N
 ```
 
+### Run it
+
+```bash
+pnpm eval:skills formio-angular-resources
+```
+
+The runner does steps 1 to 3 below for every eval and arm (see [`../README.md`](../README.md)): it seeds each workspace with `fixtures/existing-workspace-seed/`, tells both arms to use the working directory where a prompt names a `/tmp` path, approves the Phase A plan from the eval's `turns`, and grades. The grader reads the plan from `turn-1.md`, the reply before the approval, when there is no `phase-a-plan.md`. The manual steps below are the fallback.
+
 ### 1. Seed the iteration directory
 
 ```bash

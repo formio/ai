@@ -1,0 +1,37 @@
+{
+  "title": "Eval Registration",
+  "name": "evalRegistration",
+  "path": "evalregistration",
+  "type": "form",
+  "display": "form",
+  "tags": ["skill-evals"],
+  "components": [
+    {
+      "type": "textfield",
+      "key": "firstName",
+      "label": "First name",
+      "input": true,
+      "validate": { "required": true }
+    },
+    {
+      "type": "textfield",
+      "key": "lastName",
+      "label": "Last name",
+      "input": true
+    },
+    {
+      "type": "email",
+      "key": "email",
+      "label": "Email",
+      "input": true,
+      "validate": { "required": true }
+    },
+    {
+      "type": "button",
+      "key": "submit",
+      "label": "Submit",
+      "action": "submit",
+      "input": true
+    }
+  ]
+}

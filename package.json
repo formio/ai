@@ -29,6 +29,8 @@
     "release": "pnpm -r publish --tag $(pnpm -s release:get-tag)",
     "test:live": "pnpm --filter @formio/mcp test:live",
     "eval:tools": "pnpm --filter @formio/mcp eval:tools",
+    "eval:skills": "tsx packages/skill-tests/src/evals/runner/run-skills.ts",
+    "eval:routing": "tsx packages/skill-tests/src/evals/runner/run-routing.ts",
     "sync:plugin-server": "tsx scripts/sync-plugin-server.ts",
     "sync:extension": "tsx scripts/sync-extension-repo.ts"
   },
