@@ -29,6 +29,37 @@ function contentRangeTotal(header) {
     const match = header?.trim().match(/^(?:items\s+)?(?:\d+-\d+|\*)\/(\d+)$/);
     return match ? Number(match[1]) : undefined;
 }
+// A success status whose body is not Form.io's. Whatever answered was not the API, so
+// the error names the URL and what usually stands in front of it.
+function notFormioAnswer(response, url, received) {
+    return new ToolError({
+        code: 'UPSTREAM_ERROR',
+        message: `Expected a Form.io API response but received ${received} (status ${response.status}) | URL: ${url} | Usually the Project URL names a web page rather than a Form.io project, or a proxy or sign-in page answered in its place. Check the Project URL with project_get.`,
+    });
+}
+// `response.json()` rejects with a SyntaxError for a body that is not JSON; a dropped
+// connection or a timeout rejects with something else, and keeps its own error.
+async function readJson(response, url) {
+    try {
+        return await response.json();
+    }
+    catch (error) {
+        if (!(error instanceof SyntaxError)) {
+            throw error;
+        }
+        const type = response.headers?.get('content-type');
+        throw notFormioAnswer(response, url, `a body that is not JSON${type ? ` (${type})` : ''}`);
+    }
+}
+// Form.io sends its short text answers ("Ok") as text/html, so a web page is told by
+// its markup and not by its content type.
+async function readText(response, url) {
+    const text = await response.text();
+    if (text.trimStart().startsWith('<')) {
+        throw notFormioAnswer(response, url, 'a web page');
+    }
+    return text;
+}
 // A `skip` at or past the total is answered 416 with `*/{total}`: that is an empty
 // page past the end, not a failure. Any other error status stays an error.
 async function readPage(response, url) {
@@ -39,7 +70,7 @@ async function readPage(response, url) {
     if (!response.ok) {
         throw await apiError(response, url);
     }
-    return { data: await response.json(), total };
+    return { data: await readJson(response, url), total };
 }
 async function readResponse({ response, url, options }) {
     if (options?.withMeta) {
@@ -48,7 +79,7 @@ async function readResponse({ response, url, options }) {
     if (!response.ok) {
         throw await apiError(response, url);
     }
-    return options?.responseType === 'text' ? response.text() : response.json();
+    return options?.responseType === 'text' ? readText(response, url) : readJson(response, url);
 }
 // Whether a body read was cut off by the request's own timeout: the abort rejects the
 // read with the timeout's TimeoutError. A caller's signal can carry a TimeoutError of

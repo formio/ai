@@ -215,7 +215,7 @@ The bundled `@formio/mcp` server exposes these 25 tools. Skills prefer these ove
 | Tool | Purpose |
 | --- | --- |
 | `project_export` | Export the project's complete template (roles, resources, forms, actions) as a portable JSON document. With `tag`, export the template a version tag stored — how a workspace's `template.json` is refreshed. |
-| `project_import` | Import a template JSON for a first build. Each form it names is replaced in place with its actions deleted and recreated, and a template `access` replaces the project's; forms, roles and actions it does not name are kept. Change an existing project with the form, role and action tools. |
+| `project_import` | Import a template JSON for a first build, from a file with `templatePath` (an absolute path the server can read) or inline with `template`. Each form it names is replaced in place with its actions deleted and recreated, and a template `access` replaces the project's; forms, roles and actions it does not name are kept. Change an existing project with the form, role and action tools. |
 | `project_tag_list` | The project's current version and its version tags, newest first. With `compare: true`, the roles, resources, forms and actions changed since the current version. |
 | `project_tag_create` | Version the project: Form.io snapshots its current state under a semver `tag` with a `description`. |
 | `project_get` | Report which project a directory resolves to, which deployment hosts it, and which layer supplied each. The preflight to run before the first call that reads or writes — it answers from inside the server, with the same resolver every other tool uses, so no shell command is needed to ask it. Returns a `status` of `ok`, `not-configured`, or `base-url-unresolved`. |

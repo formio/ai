@@ -65,7 +65,7 @@ describe('role_update tool', () => {
       method: 'PUT',
       body: role,
     });
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(updated, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(updated) }]);
   });
 
   it('returns isError true on API error', async () => {

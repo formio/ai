@@ -73,7 +73,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -126,7 +126,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -308,7 +308,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -368,7 +368,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -454,7 +454,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -594,7 +594,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -725,7 +725,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -881,7 +881,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -1050,7 +1050,7 @@
       "access": [
         {
           "type": "read_all",
-          "roles": ["administrator", "anonymous", "authenticated"]
+          "roles": ["administrator", "anonymous", "authenticated", "salesRep"]
         }
       ],
       "submissionAccess": [
@@ -1080,7 +1080,7 @@
     },
     {
       "type": "read_all",
-      "roles": ["administrator", "authenticated", "anonymous"]
+      "roles": ["administrator", "authenticated", "anonymous", "salesRep"]
     },
     {
       "type": "update_all",

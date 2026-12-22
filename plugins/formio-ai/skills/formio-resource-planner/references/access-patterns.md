@@ -67,7 +67,7 @@ See `template-json.md` → "select — transitive group-access mirror" for the e
 
 Every resource and form carries two access arrays. Keep them separate in your plan:
 
-- **`access`** — who can _load the form/resource definition itself_ (the metadata, component tree). Default for every resource: `read_all` granted to **all three base roles** (`administrator`, `anonymous`, `authenticated`). The form definition is public metadata — locking it down here is rarely what the user wants.
+- **`access`** — who can _load the form/resource definition itself_ (the metadata, component tree). Default for every resource: `read_all` granted to **every role the template declares** — the three base roles (`administrator`, `anonymous`, `authenticated`) and each custom role. A signed-in user holds only the roles on their own record, so someone whose only role is `salesRep` gets nothing from a grant to `authenticated`, and every screen that loads the form is refused; an import stores the list as written and adds no role to it. The form definition is public metadata — locking it down here is rarely what the user wants.
 - **`submissionAccess`** — who can _create/read/update/delete submissions_ (the actual data rows). This is where the real access-control story lives: `create_all`/`read_all`/... for administrators, `read_own`/`update_own` for owner-level access, and so on.
 
 When the user describes access ("reps only see their company's deals"), they almost always mean `submissionAccess`. Say so explicitly in the output. Leave the `access` default wide-open unless the plan specifically needs a resource whose definition is not world-readable.

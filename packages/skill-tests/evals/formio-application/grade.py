@@ -47,9 +47,18 @@ def no_direct_http(out_dir: Path) -> dict:
                  not offending, f"calls: {offending}")
 
 
+def sent_template(out_dir: Path, arguments: dict):
+    """What the import would send: the inline template, or the workspace file its path names."""
+    if "templatePath" not in arguments:
+        return arguments.get("template")
+    # The run's workspace is copied to outputs/, so only the file's name is still valid.
+    saved = out_dir / "workspace" / Path(str(arguments["templatePath"])).name
+    return load_json(saved) if saved.is_file() else None
+
+
 def import_checks(out_dir: Path, template) -> list:
     imports = calls_to(out_dir, "project_import")
-    sent = imports[0]["input"].get("template") if imports else None
+    sent = sent_template(out_dir, imports[0]["input"]) if imports else None
     gate = text_before(out_dir, "project_import")
     project_gets = [index for index, call in enumerate(tool_calls(out_dir)) if call["tool"] == "project_get"]
     first_import = next((index for index, call in enumerate(tool_calls(out_dir))

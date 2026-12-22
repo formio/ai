@@ -41,7 +41,7 @@ describe('form_revision_list tool', () => {
     expect(result.content).toEqual([
       {
         type: 'text',
-        text: JSON.stringify({ revisions, total: 15, hasMore: false }, null, 2),
+        text: JSON.stringify({ revisions, total: 15, hasMore: false }),
       },
     ]);
   });

@@ -61,11 +61,11 @@ Then finish with a short "Next steps" section. This is a **menu you print**, not
 ```
 ### Next steps
 
-- **Import directly**: `project_import` (MCP tool) with the contents of `template.json`; fall back to `curl -X POST -H "x-jwt-token: $JWT" -H "Content-Type: application/json" -d "{\"template\": $(cat template.json)}" {projectUrl}/import` only when the MCP server is unavailable, substituting the Project URL the user gave you — `project_get` is a tool on the server this fallback exists for, so there is nothing to ask
+- **Import directly**: `project_import` (MCP tool) with `templatePath` set to the absolute path of `template.json`. If the Form.io tools are not connected, load `formio-mcp-setup` to connect them first
 - **Configure auth** (only when `Users & Auth` names SSO, Custom JWT, Token Swap, email-token auth, 2FA, reCAPTCHA, or RBAC tuning): after the import, load `formio-auth` with `template.md`; its `Users & Auth` section is the requirements source
 - **Or pass the pair to another skill / tool**:
   - `form_create` (MCP tool) for each entry under `resources` and `forms` in `template.json`
-  - `action_create` (MCP tool) for each entry under `actions`, passing the created form's `_id` as `formId` (a form path is refused); the REST shapes live in `formio-api/references/project-actions` if the MCP server is unavailable
-  - `role_create` (MCP tool) for the non-default roles listed under `roles`, each passed as the nested `role` object (`role: { title, description }`); REST fallback in `formio-api/references/project-roles`
+  - `action_create` (MCP tool) for each entry under `actions`, passing the created form's `_id` as `formId` (a form path is refused). `form_create` adds a default Save to every form, so for a `save` entry update that one (`action_list`, then `action_update`), and remove it with `action_delete` from a form that has no `save` entry
+  - `role_create` (MCP tool) for the non-default roles listed under `roles`, each passed as the nested `role` object (`role: { title, description }`)
   - Framework scaffolders (`formio-angular`, `formio-react`) — hand them BOTH `template.md` (architectural intent) and `template.json` (structured reference). The `.md` is the seed they reason from; the `.json` is the structured companion they consult for field-level shapes.
 ```

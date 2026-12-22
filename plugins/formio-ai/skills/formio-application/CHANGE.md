@@ -16,7 +16,7 @@ Call `project_tag_list` with `compare: true` and `cwd` set to the directory the 
 - **No current version.** The project was never tagged — built in the portal, or by this skill before versioning. Offer to create a baseline tag `0.1.0` ("Baseline before changes") so the change has a version to be compared against. Either answer continues.
 - **No changes.** Continue.
 
-The baseline the planner reads is the template of the current tag (`project_export` with `tag`) when nothing changed since it, and `project_export` of the project's current state otherwise. Write it beside the workspace's other planner files and pass its path to the planner as the baseline, with the user's feature request. The planner then runs its change mode — [`change-plan.md`](../formio-resource-planner/references/change-plan.md) — and emits a dated change section in `template.md` and `changes.json`: in the template's own shape, only the roles, resources, forms, and actions the change creates, plus an `updates` list of the existing forms it changes. Stash the `changes.json` path and the names of the new resources for Step 4.
+The baseline the planner reads is the template of the current tag (`project_export` with `tag`) when nothing changed since it, and `project_export` of the project's current state otherwise. Write it beside the workspace's other planner files and pass its path to the planner as the baseline, with the user's feature request. The planner then runs its change mode — [`change-plan.md`](../formio-resource-planner/references/change-plan.md) — and emits a dated change section in `template.md` and `changes.json`: in the template's own shape, only the roles, resources, forms, and actions the change creates, plus an `updates` list of the existing forms it changes and an `updateActions` list of the existing actions it changes. Stash the `changes.json` path and the names of the new resources for Step 4.
 
 ## Step 3 — apply the change plan
 
@@ -32,6 +32,8 @@ About to change <projectUrl>:
   Create form       <name>, ...
   Update form       <name>: <what changes>, ...
   Create action     <form>:<action>, ...
+  Update action     <form>:<action>: <what changes>, ...
+  Remove action     <form>:save, which Form.io adds to every new form and this one does not use, ...
 
 Proceed?
 ```
@@ -41,7 +43,10 @@ Proceed?
 1. `role_create` for each new role.
 2. `form_create` for each new resource, then each new form. When a new resource references another new resource — a select's `data.resource`, or a field-based `submissionAccess` on its select — create the referenced one first. For a cycle, where two new resources reference each other, create the first without that one select, then add the select with `form_update` once both exist. Replace each role and resource machine name in an `access` or `submissionAccess` list, and in a resource select's `data.resource`, with the `_id` the project has for it — from `role_list` and `form_get`, or from the create call just made.
 3. For each entry in `updates`: `form_get` the stored form, apply the change to it, and `form_update` it with a `note` naming the change. Machine names inside an update resolve exactly as in a new form: a select added by `addComponents` has its `data.resource` replaced with the resource's `_id`, and role names in a `set` of `access` or `submissionAccess` — or in a field-based `submissionAccess` on an added select — are replaced with role `_id`s. A name the project does not have stops the run, as any failure does. When `form_update` asks for agreement to save without history, relay that to the user rather than answering it yourself.
-4. `action_create` for each new action, on its form's `_id`, with resource machine names in its settings resolved to `_id`s the same way.
+4. Actions, with resource and role machine names in their settings resolved to `_id`s the same way:
+   - **The Save each new form already has.** `form_create` gives every form and resource it creates a default Save Submission action, so call `action_list` on each one created in step 2 before adding anything. When the plan has a Save for it, `action_update` the default to the planned `settings`, `handler`, `method` and `priority`; never `action_create` a second Save, because both run and each stores the submission. When the plan has none — a login form, or a form whose data stays in the browser — `action_delete` the default: left on a login form it stores every sign-in attempt.
+   - **The other new actions.** `action_create` each one on its form's `_id`.
+   - **`updateActions`.** Find the stored action with `action_list` on its form, matching the baseline action's `name` and `title`, then `action_update` it. A property that is sent replaces the stored one whole, so send `settings` complete: the stored settings with the change applied.
 
 **A failure stops the run.** Report what was applied and what was not, by name, and the error. Do not retry with different values and do not roll back what was applied: undoing is itself a change to the project, so it waits for the user's say-so.
 

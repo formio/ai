@@ -20,5 +20,6 @@ Pass to `formio-form`:
 
 - **No framework named** — `formio-form` is the library's default embed skill; hand off to it.
 - **Angular-explicit** — the user named Angular or `@formio/angular` at any point: route through `formio-angular` instead, per the library's standing rule that Angular-explicit phrasing always goes to the Angular skill.
+- **React-explicit** — the user named React or `@formio/react`: route through `formio-react`, whose embed branch owns mounting there.
 
 After the handoff, the embedding skill owns the conversation — do not resume the form-builder flow unless the user asks for another form.

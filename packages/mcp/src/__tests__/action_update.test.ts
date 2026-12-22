@@ -55,7 +55,7 @@ describe('action_update tool', () => {
       TEST_CONFIG,
       { method: 'PUT', body: actionDef }
     );
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(updated, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(updated) }]);
   });
 
   it('returns MCP error on API failure', async () => {

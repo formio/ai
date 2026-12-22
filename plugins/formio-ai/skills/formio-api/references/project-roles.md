@@ -66,7 +66,7 @@ Request body (JSON):
 }
 ```
 
-Required fields: `title`. Optional fields: `description`, `default` (boolean — when `true`, the role is assigned to every new authenticated user), `admin` (boolean — when `true`, holders bypass access checks; use sparingly).
+Required fields: `title`. Optional fields: `description`, `default` (boolean — when `true`, this is the role the server gives a request that is not signed in, so exactly one role, normally Anonymous, carries it; it is not given to new users, who get a role from a Role Assignment action), `admin` (boolean — when `true`, holders bypass access checks; use sparingly).
 
 Response: the created role document with server-assigned `_id`, `project`, `machineName`, `created`, and `modified` fields. `default` and `admin` default to `false` when omitted.
 

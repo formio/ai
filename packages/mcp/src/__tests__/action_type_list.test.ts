@@ -50,7 +50,7 @@ describe('action_type_list tool', () => {
     expect(result.content).toEqual([
       {
         type: 'text',
-        text: JSON.stringify({ actionTypes: catalog, total: 2, hasMore: false }, null, 2),
+        text: JSON.stringify({ actionTypes: catalog, total: 2, hasMore: false }),
       },
     ]);
   });

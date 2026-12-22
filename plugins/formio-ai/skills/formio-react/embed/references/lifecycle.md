@@ -10,14 +10,16 @@ Two parts, deliberately separated. Part one changes the code you write. Part two
 
 **Symptom.** The form flickers, loses focus mid-typing, resets what the user entered, or re-runs `onFormReady` constantly.
 
-**Cause.** Instance creation is keyed on the form source, the constructor, `options`, and `url`. An `options` object whose *identity* changes on every parent render — an inline `options={{}}` — makes that key change, so the component destroys the instance and builds a new one. Every render.
+**Cause.** Instance creation is keyed on the form source, the constructor, `options`, `url`, and `onFormReady`. An `options` object whose *identity* changes on every parent render — an inline `options={{}}` — makes that key change, so the component destroys the instance and builds a new one. Every render. An inline `onFormReady` arrow does the same, because its identity is new each time too.
 
-**Remedy.** Give `options` stable identity — module scope is best — or apply the change to the live instance instead.
+**Remedy.** Give `options` stable identity — module scope is best — and wrap `onFormReady` in `useCallback`, or apply the change to the live instance instead.
 
 ```tsx
 const OPTIONS = { readOnly: true };                        // module scope: best
 
-<Form src={formJson} options={OPTIONS} onFormReady={(i) => { ref.current = i; }} />
+const handleReady = useCallback((instance: Webform) => { ref.current = instance; }, []);
+
+<Form src={formJson} options={OPTIONS} onFormReady={handleReady} />
 ```
 
 **This is a usage requirement, not a library defect.** Any effect-based renderer has it, a hand-rolled wrapper included: the effect keys on its dependencies either way.

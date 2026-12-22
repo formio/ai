@@ -34,8 +34,9 @@ Hold it in a **ref**:
 
 ```tsx
 const formInstance = useRef<Webform | null>(null);
+const handleReady = useCallback((instance: Webform) => { formInstance.current = instance; }, []);
 
-<Form src={formJson} onFormReady={(instance) => { formInstance.current = instance; }} />
+<Form src={formJson} onFormReady={handleReady} />
 
 function fillName() {
   if (!formInstance.current) return;          // not ready yet — guard every use
@@ -46,6 +47,8 @@ function fillName() {
 (`formReady` is this prop's deprecated alias, as `formioform` is the deprecated alias of `FormClass`.)
 
 That reaches the imperative renderer APIs with no prop equivalent: `getComponent(...)`, `submit()`, validation state, redraws.
+
+**`useCallback`, not an inline arrow.** The form is rebuilt whenever this handler's identity changes, so an inline one discards what the user typed on the parent's next render — see [lifecycle.md](./lifecycle.md).
 
 **A ref, not state.** Storing the instance in `useState` triggers a render every time a form loads, and the instance is not render-relevant data — nothing in your JSX derives from it.
 

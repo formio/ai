@@ -450,6 +450,7 @@ import {
   FormioResourceConfig,
   FormioResourceService,
 } from '@formio/angular/resource';
+import { FormioGrid } from '@formio/angular/grid';
 import { TeamUsersIndexComponent } from './index/team-users-index.component';
 
 @NgModule({
@@ -457,6 +458,7 @@ import { TeamUsersIndexComponent } from './index/team-users-index.component';
     CommonModule,
     FormioModule,
     FormioResource,
+    FormioGrid, // declares <formio-grid> for the custom index template
     RouterModule.forChild(FormioResourceRoutes({ index: TeamUsersIndexComponent })),
   ],
   declarations: [TeamUsersIndexComponent],
@@ -514,11 +516,13 @@ export class TeamUsersIndexComponent extends FormioResourceIndexComponent {}
 `team-users-index.component.html`:
 
 ```html
-@if (service.form) {
-  <formio-grid [src]="service.formUrl" (rowSelect)="goToOpposite($event)">
+@if (gridSrc) {
+  <formio-grid [src]="gridSrc" [query]="gridQuery" (rowSelect)="goToOpposite($event)">
   </formio-grid>
 }
 ```
+
+`gridSrc` and `gridQuery` come from the base component. It fills `gridQuery` from `parents` and only then sets `gridSrc`, and the grid reads its query when its source is set — so bind both, and never `service.formUrl`, which is ready before the parent is known. Without them the grid lists every join row in the project, not this team's.
 
 Override `goToOpposite` to `this.router.navigate(['/user', row.data.user._id, 'view'])`.
 
@@ -695,8 +699,8 @@ Counts can wait — add them in iteration 2 with a `service.resources['<childNam
 For the N:N join's custom `IndexComponent` template (mounted under a parent side — see section 5), render the grid but intercept row clicks to navigate to the opposite entity:
 
 ```html
-@if (service.form) {
-  <formio-grid [src]="service.formUrl" (rowSelect)="goToOpposite($event)">
+@if (gridSrc) {
+  <formio-grid [src]="gridSrc" [query]="gridQuery" (rowSelect)="goToOpposite($event)">
   </formio-grid>
 }
 ```

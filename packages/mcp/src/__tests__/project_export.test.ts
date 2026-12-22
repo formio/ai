@@ -42,7 +42,7 @@ describe('project_export tool', () => {
     expect(mockFormioFetch).toHaveBeenCalledWith('export', {}, TEST_CONFIG, {
       timeoutMs: 300_000,
     });
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(template, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(template) }]);
   });
 
   it('returns error response on API failure', async () => {

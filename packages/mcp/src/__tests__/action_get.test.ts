@@ -46,7 +46,7 @@ describe('action_get tool', () => {
       {},
       TEST_CONFIG
     );
-    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(action, null, 2) }]);
+    expect(result.content).toEqual([{ type: 'text', text: JSON.stringify(action) }]);
   });
 
   it('returns MCP error on API failure', async () => {

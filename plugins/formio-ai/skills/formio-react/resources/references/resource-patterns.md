@@ -24,7 +24,7 @@ src/formio/
 
 ```ts
 // parents.ts — no react, no react-router imports
-export function applyParentContext({ form, parents, parentSubmissions }) {
+export function applyParentContext({ form, parents = [], parentSubmissions }) {
   const next = structuredClone(form);
   const submissionDefaults = {};
   for (const binding of parents) {

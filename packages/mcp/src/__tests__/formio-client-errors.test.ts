@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { formioFetch } from '../formio-client.js';
 import { ResolvedFormioConfig } from '../config.js';
-import { FormioApiError, FormioNetworkError, FORMIO_BODY_LIMIT } from '../tool-errors.js';
+import {
+  FormioApiError,
+  FormioNetworkError,
+  FORMIO_BODY_LIMIT,
+  ToolError,
+} from '../tool-errors.js';
 import { TEST_CONFIG as config, TEST_PROJECT_URL } from './test-helpers.js';
 
 vi.mock('../ensure-auth.js', () => ({
@@ -391,5 +396,48 @@ describe('formioFetch times out a response whose body never finishes', () => {
     const error = await caught(formioFetch('form', {}, config, { signal: controller.signal }));
 
     expect(error).toBe(reason);
+  });
+});
+
+// A proxy, a single-page app or a wrong Project URL answers 200 with a web page. The
+// bare parser error ("Unexpected token '<'") names neither the URL nor the cause.
+describe('a successful answer that is not the API', () => {
+  const mockFetch = vi.fn();
+  const PAGE = '<!DOCTYPE html><html><body>Sign in</body></html>';
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', mockFetch);
+    mockFetch.mockReset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['a JSON read', PAGE, {}],
+    ['an index read', PAGE, { withMeta: true as const }],
+    ['a text read', `\n${PAGE}`, { responseType: 'text' as const }],
+    ['an empty JSON read', '', {}],
+  ])('is UPSTREAM_ERROR naming the URL and the likely cause: %s', async (_name, body, options) => {
+    mockFetch.mockResolvedValue(
+      new Response(body, { status: 200, headers: { 'content-type': 'text/html' } })
+    );
+
+    const error = await caught(formioFetch('form', {}, config, options));
+
+    expect(error).toBeInstanceOf(ToolError);
+    expect((error as ToolError).code).toBe('UPSTREAM_ERROR');
+    expect((error as Error).message).toContain(`${TEST_PROJECT_URL}/form`);
+    expect((error as Error).message).toMatch(/Project URL/);
+    expect((error as Error).message).toMatch(/proxy/);
+    expect((error as Error).message).not.toMatch(/Unexpected token/);
+  });
+
+  it('passes a short text answer through, whatever its content type', async () => {
+    mockFetch.mockResolvedValue(
+      new Response('Ok', { status: 200, headers: { 'content-type': 'text/html' } })
+    );
+    await expect(formioFetch('import', {}, config, { responseType: 'text' })).resolves.toBe('Ok');
   });
 });

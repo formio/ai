@@ -7,6 +7,7 @@ import { acknowledgementOutput } from '../output-schemas.js';
 import { overwrites } from '../tool-annotations.js';
 import { cwdSchema } from '../project-resolver.js';
 import { resolveToolConfig } from './project-resolution.js';
+import { loadTemplate } from '../template-file.js';
 import { FormioNetworkError, ToolError } from '../tool-errors.js';
 
 // What Form.io's importer reads before anything else: `forms` and `resources`
@@ -70,14 +71,24 @@ export function registerProjectImportTool(server: McpServer, config: FormioConfi
         "Import a template's roles, resources, forms and actions into the project `cwd` resolves to, for a first build: build it with the formio-resource-planner skill. Each form it names is replaced, its actions deleted and recreated, and its `access` replaces the project's; change an existing project with the form, role and action tools instead.",
       inputSchema: z.strictObject({
         cwd: cwdSchema,
-        template: z.looseObject({}).describe('The template JSON object to import'),
+        templatePath: z
+          .string()
+          .optional()
+          .describe(
+            'Absolute path of the template JSON file. Prefer it to `template` for a template on disk'
+          ),
+        template: z
+          .looseObject({})
+          .optional()
+          .describe('The template JSON object, when it is not in a file'),
       }),
       outputSchema: acknowledgementOutput,
       // Overwrites, but a repeat recreates each named form's actions under new ids.
       annotations: { ...overwrites('Import a project template'), idempotentHint: false },
     },
-    async ({ cwd, template }) => {
+    async ({ cwd, ...source }) => {
       try {
+        const template = await loadTemplate(source);
         refuseMalformedTemplate(template);
         const cfg = await resolveToolConfig({ server, cwd, config });
         const result = await formioFetch('import', {}, cfg, {

@@ -72,6 +72,7 @@ type Component = {
 
 type FormEntry = {
   name?: string;
+  access?: AccessEntry[];
   submissionAccess?: AccessEntry[];
   components?: Component[];
 };
@@ -88,6 +89,7 @@ type Template = {
   forms?: Record<string, FormEntry>;
   resources?: Record<string, FormEntry>;
   actions?: Record<string, ActionEntry>;
+  access?: AccessEntry[];
 };
 
 type MatrixRow = {
@@ -289,6 +291,25 @@ describe.each(exampleDirs())('planner example %s', (example) => {
         `matrix actor "${row.actor}" is not a declared role`
       ).toContain(row.actor);
     }
+  });
+
+  // permissionHandler.js gives a signed-in user the roles on their own record and no
+  // others, so a user holding only a custom role gets nothing from a grant to
+  // `authenticated`. The server adds every role to `read_all` when a form or role is
+  // created through the API (bootstrapFormAccess.js, bootstrapNewRoleAccess.js), but an
+  // import stores the template's list as written.
+  it('lets every declared role load the project and each form definition', () => {
+    const roles = Object.keys(template.roles ?? {});
+    const lists: [string, AccessEntry[] | undefined][] = [
+      ['the project', template.access],
+      ...Object.entries({ ...template.resources, ...template.forms }).map(
+        ([name, entry]): [string, AccessEntry[] | undefined] => [name, entry.access]
+      ),
+    ];
+    const missing = lists.flatMap(([name, access]) =>
+      roles.filter((role) => !grants(access, 'read_all', role)).map((role) => `${name}: ${role}`)
+    );
+    expect(missing).toEqual([]);
   });
 
   // The regression this suite exists for.

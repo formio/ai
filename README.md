@@ -246,7 +246,7 @@ Create a brand-new 'greenfield' form-based application — or introduce a new fo
 - [Help Desk](./examples/apps/help-desk.md) — customer tickets, agent workflows, internal notes, and email notifications.
 - [Storyboard](./examples/apps/storyboard.md) — Trello-style board → swimlane → story kanban with drag-and-drop ordering and team-based access.
 
-***This library currently only supports the Angular application framework for new 'greenfield' applications. It generally supports other frameworks using the Vanilla JS `@formio/js` javascript renderer. Full support for other frameworks are coming soon.***
+***New 'greenfield' applications are generated for Angular (`@formio/angular`) and React (`@formio/react`, with Vite and React Router). In any other framework the agent writes the front end itself, on the Vanilla JS `@formio/js` renderer and SDK.***
 
 ### Build forms and wizards
 
