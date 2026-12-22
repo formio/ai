@@ -147,7 +147,11 @@ Before each submission, re-read the directory's current requirements; these form
 
 #### Claude plugin directory
 
-Submit and manage the listing at `claude.ai/directory/manage`, which serves the plugin across Claude products. Do not open a pull request against `anthropics/claude-plugins-official`: that repository now hosts only Anthropic's own plugins and no longer takes third-party entries. Give the repository URL and the `formio-ai` plugin at `plugins/formio-ai/`. Its listing icon is `plugins/<name>/assets/formio-logo.png`, a square PNG of 512 to 2048 pixels, which `plugin-manifests.test.ts` checks for every plugin. After a release changes the plugin's description or icon, re-check the listing.
+Submit and manage the listing at `claude.ai/directory/manage`, which serves the plugin across Claude products. Do not open a pull request against `anthropics/claude-plugins-official`: that repository now hosts only Anthropic's own plugins and no longer takes third-party entries. A listing's repository and path are fixed when it is created; only its branch or tag can change, so never move a listed plugin's directory without keeping the old path served.
+
+The `formio-ai` listing reads `plugin/` on the `claude-directory` branch. The release workflow generates that branch with `pnpm sync:claude-directory`, and nobody edits it by hand. It carries the Claude Code plugin alone, without the changelog or the other clients' manifests, and with two files replaced from `scripts/claude-directory/`: the directory refuses a plugin whose text adds an MCP server, so `formio-mcp-setup` there gets the bundled server running instead of writing a configuration. When you change `formio-mcp-setup` or its `project-urls.md`, check whether the replacement needs the same change. `pnpm sync:claude-directory --out=<dir>` writes the tree for inspection, and `claude plugin validate <dir>/plugin` checks it.
+
+For a new listing, give the repository URL and the plugin's directory. The listing icon is `plugins/<name>/assets/formio-logo.png`, a square PNG of 512 to 2048 pixels, which `plugin-manifests.test.ts` checks for every plugin. After a release changes the plugin's description or icon, re-check the listing.
 
 #### Cursor marketplace
 

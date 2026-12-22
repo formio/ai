@@ -32,7 +32,8 @@
     "eval:skills": "tsx packages/skill-tests/src/evals/runner/run-skills.ts",
     "eval:routing": "tsx packages/skill-tests/src/evals/runner/run-routing.ts",
     "sync:plugin-server": "tsx scripts/sync-plugin-server.ts",
-    "sync:extension": "tsx scripts/sync-extension-repo.ts"
+    "sync:extension": "tsx scripts/sync-extension-repo.ts",
+    "sync:claude-directory": "tsx scripts/sync-claude-directory.ts"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2",

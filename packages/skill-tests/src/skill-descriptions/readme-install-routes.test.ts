@@ -10,7 +10,7 @@
 // works everywhere: Codex is TOML-only, and VS Code uses a `servers` key.
 
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -294,7 +294,9 @@ describe('official-directory runbook', () => {
       ...readdirSync(join(repoRoot, '.github/workflows')).map(
         (file) => `.github/workflows/${file}`
       ),
-      ...readdirSync(join(repoRoot, 'scripts')).map((file) => `scripts/${file}`),
+      ...readdirSync(join(repoRoot, 'scripts'), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(repoRoot, join(entry.parentPath, entry.name))),
     ];
     const submitting = files.filter((file) =>
       /platform\.openai\.com\/plugins|cursor\.com\/marketplace\/publish|awesome-copilot|claude-plugins-official|claude\.ai\/directory/.test(
