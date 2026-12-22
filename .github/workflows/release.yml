@@ -314,6 +314,36 @@ jobs:
             pnpm sync:extension "$name"
           done
 
+  ### Publish the branch the Claude plugin directory reads.
+  # The directory lists formio-ai from `plugin/`, a path it does not let a listing
+  # change, so `claude-directory` carries the released plugin there. The script
+  # commits only when the tree changed, so running it on every push that released
+  # nothing is harmless, and re-running the job is safe.
+  #
+  # Unlike extension-sync it needs a release job that succeeded: it builds from
+  # this commit, not from npm, so after a failed release it could put a version
+  # in the directory that was never published. Its own job, so a failure here
+  # touches no other channel.
+  claude-directory:
+    needs: plugin-changeset
+    if: needs.plugin-changeset.outputs.has_changesets != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm sync:claude-directory --publish
+
   ### Build the container image, one architecture per native runner.
   # arm64 as well as amd64: a large share of developers run Apple Silicon, where an
   # amd64-only image is emulated and noticeably slower to start.
