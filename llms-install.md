@@ -6,8 +6,12 @@ This repository ships a skill library and an MCP server. They are usually instal
 
 ## Which route to use
 
-- **The agent you are installing into has a plugin marketplace** (Claude Code, Cursor, GitHub Copilot CLI, VS Code, Codex) → install the **plugin**, below. One step, and it carries the skills *and* the MCP server. Do not then also run the skills installer; the plugin already includes them.
-- **Anything else, or you are not sure** → run `npx skills add formio/ai`. That installs the skill library to `.agents/skills/`, which every skills-capable agent reads. It installs **skills only** — no MCP configuration — so also follow the *Connect the MCP server* section below, or simply let the bundled `formio-mcp-setup` skill do it on the user's first Form.io request.
+- **The agent you are installing into has a plugin marketplace** (Claude Code, Cursor, GitHub Copilot CLI, VS Code, Codex), or it is Kiro → install the **plugin**, below. It carries the skills *and* the MCP server. Do not then also run the skills installer; the plugin already includes them.
+- **Anything else, or you are not sure** → run `npx skills add formio/ai`. That installs the skill library to `.agents/skills/`, which most skills-capable agents read (Claude Code reads the links it also makes in `.claude/skills/`). It installs **skills only** — no MCP configuration — so also follow the *Connect the MCP server* section below, or simply let the bundled `formio-mcp-setup` skill do it on the user's first Form.io request.
+
+## Requirements
+
+Node.js 22.12 or newer, for the MCP server.
 
 ## Required configuration
 
@@ -26,16 +30,22 @@ Do **not** set `FORMIO_API_KEY` unless the user explicitly provides one. Authent
 
 ## Option A — plugin install
 
-Every client with a marketplace reads this repository's plugin. The commands differ per client; in Claude Code they are slash commands, not shell commands:
+The commands differ per client. In Claude Code they are slash commands the user types, not shell commands:
 
 ```
 /plugin marketplace add https://github.com/formio/ai.git
 /plugin install formio-ai@formio
 ```
 
-In Cursor, add the plugin from its Customize panel; in GitHub Copilot CLI, `copilot plugin marketplace add formio/ai` then `copilot plugin install formio-ai`; in VS Code, *Chat: Install Plugin From Source* with the repository URL.
+If the first command reports that the source doesn't match, the user already added this marketplace under another spelling: `/plugin marketplace update formio` refreshes it, and the install command then works. From a shell, the same steps are `claude plugin marketplace add …` and `claude plugin install …`.
 
-The plugin registers its own MCP server, so no config file is needed. Install-time prompts are the Base URL and nothing else — Claude Code and Cursor both ask for it, and it is not required, because the agent asks for a project when one is first needed and records it for that working directory. The client must be reloaded before the server becomes available.
+| Client | Install |
+| --- | --- |
+| Codex | `codex plugin marketplace add formio/ai`, then `codex plugin add formio-ai@formio` |
+| GitHub Copilot CLI | `copilot plugin marketplace add formio/ai`, then `copilot plugin install formio-ai@formio` |
+| Cursor, VS Code, Kiro | The client's section of [README.md](./README.md#option-2-agent-plugin-installation). Follow it exactly: Cursor ignores a plugin linked from outside `~/.cursor/plugins/local`. |
+
+The plugin registers its own MCP server, so no config file is needed. Nothing is prompted at install time: the agent asks for a project when one is first needed and records it for that working directory. The client must be reloaded before the server becomes available.
 
 ## Option B — standalone MCP server
 
@@ -64,10 +74,15 @@ Config file locations, and the top-level key each one expects — they are not a
 | Claude Code | `.mcp.json` in the project root | `mcpServers` |
 | Claude Desktop | macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json` | `mcpServers` |
 | Cursor | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global) | `mcpServers` |
+| GitHub Copilot CLI | `.mcp.json` or `.github/mcp.json` (project), or `copilot mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
 | VS Code (Copilot) | `.vscode/mcp.json` | **`servers`** — not `mcpServers` |
 | Codex / ChatGPT | `.codex/config.toml` (project) or `~/.codex/config.toml` (global) | TOML `[mcp_servers.formio-mcp]` |
-| Windsurf | `~/.codeium/windsurf/mcp_config.json` | `mcpServers` |
-| Cline | `cline_mcp_settings.json` | `mcpServers` |
+| Kiro | `.kiro/settings/mcp.json` (project) or `~/.kiro/settings/mcp.json` (global) | `mcpServers` |
+| Antigravity | `.agents/mcp_config.json` (project) or `~/.gemini/config/mcp_config.json` (global) | `mcpServers` |
+| OpenCode | `opencode.json` in the project root | **`mcp.servers`**, with `"type": "local"` and `command` as one list ([example](./README.md#manual-configuration)) |
+| Cline | CLI: `~/.cline/data/settings/cline_mcp_settings.json`, or `cline mcp add formio-mcp --yes -- npx -y @formio/mcp@1.1.0`. Editor extension: opened from its MCP Servers panel | `mcpServers` |
+| Devin Desktop (formerly Windsurf) | macOS and Linux `~/.config/devin/mcp_config.json`, Windows `%AppData%\devin\mcp_config.json` | `mcpServers` |
+| Zed | The Zed settings file | **`context_servers`** |
 
 Merge into the existing object rather than overwriting the file. For VS Code, put the server under `servers`. For Codex, write TOML instead of JSON:
 
@@ -77,11 +92,11 @@ command = "npx"
 args = ["-y", "@formio/mcp@1.1.0"]
 ```
 
-There is no universal `.mcp.json`: a root `.mcp.json` is read by Claude Code only. Writing one file per client is the reliable approach when you do not know which client the user runs.
+There is no universal `.mcp.json`: a root `.mcp.json` is read by Claude Code and the GitHub Copilot CLI, and by few others. Writing one file per client is the reliable approach when you do not know which client the user runs.
 
 ## Connect the MCP server
 
-The skills installer never writes MCP configuration — it handles skills only. There is no universal MCP config file either, so either let the `formio-mcp-setup` skill handle it (it writes every client's file, asks for approval, and explains the reload), or write the file for the client you know you are in, using the table above.
+The skills installer never writes MCP configuration — it handles skills only. There is no universal MCP config file either, so either let the `formio-mcp-setup` skill handle it (it covers Claude Code, Cursor, VS Code and Codex: it writes the running client's file, asks for approval, and explains the reload), or write the file for the client you know you are in, using the table above.
 
 Whichever way, the entry is the same command with no environment block required:
 
@@ -94,14 +109,14 @@ After writing any MCP configuration, tell the user to reload: MCP servers are re
 If the user has volunteered a project URL, you can record it before the reload so the first tool call works:
 
 ```sh
-npx -y @formio/mcp@1.1.0 project set --project-url <url> --base-url <url> --cwd <absolute path>
+npx -y @formio/mcp@1.1.0 project set --project-url <url> --cwd <absolute path>
 npx -y @formio/mcp@1.1.0 project get --cwd <absolute path>
 ```
 
-`project get` prints what the server resolves and which source supplied it. Empty output is not an answer: an `@formio/mcp` too old to have the `project` command ignores these arguments, starts its stdio server, reads end-of-input and exits 0 with no output — a silent no-op that reads as success. Do not invent either URL — if the user has not given them, skip this and let the agent ask when a project is first needed.
+The Base URL is derived from the project URL; add `--base-url <url>` only if `project set` says it cannot be. `project get` prints what the server resolves and which source supplied it. Empty output is not an answer: an `@formio/mcp` too old to have the `project` command ignores these arguments, starts its stdio server, reads end-of-input and exits 0 with no output — a silent no-op that reads as success. Do not invent a URL — if the user has not given one, skip this and let the agent ask when a project is first needed.
 
 ## Verifying the install
 
 Call the `server_status` tool — it needs no authentication, confirms the server is reachable, and reports which project the working directory resolves to. Then call `form_list`, which triggers the login flow on first use.
 
-If `form_list` fails with a missing-configuration error, nothing is recorded for that working directory yet — the error names the value to ask for and the `project_set` call that records it, so relay it rather than reaching for an environment variable, which any mapping overrides anyway. Requires Node.js 20 or newer.
+If `form_list` fails with a missing-configuration error, nothing is recorded for that working directory yet — the error names the value to ask for and the `project_set` call that records it, so relay it rather than reaching for an environment variable, which any mapping overrides anyway.

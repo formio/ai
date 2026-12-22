@@ -19,7 +19,7 @@ The server speaks **stdio**, so the MCP client owns stdin/stdout — always run 
 
 ## Use it from an MCP client
 
-Works with Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, and anything else that speaks MCP over stdio:
+Works with any client that speaks MCP over stdio. This is the `mcpServers` shape that Claude Code, Claude Desktop, Cursor, Kiro, Antigravity, Cline and Devin Desktop read; VS Code, Codex, OpenCode and Zed use [a different file or key](https://github.com/formio/ai#manual-configuration):
 
 ```json
 {
@@ -73,7 +73,7 @@ A private hostname will not resolve inside the container — map it with `--add-
 
 ## Tools
 
-`form_list`, `form_get`, `form_create`, `form_update`, `form_publish`, `form_revert`, `form_revision_list`, `form_revision_get`, `role_list`, `role_create`, `role_update`, `action_list`, `action_get`, `action_create`, `action_update`, `action_delete`, `action_type_list`, `action_type_get`, `project_export`, `project_import`, `project_get`, `project_set`, and `server_status`, which reports the server version and project resolution without credentials.
+`form_list`, `form_get`, `form_create`, `form_update`, `form_publish`, `form_revert`, `form_revision_list`, `form_revision_get`, `role_list`, `role_create`, `role_update`, `action_list`, `action_get`, `action_create`, `action_update`, `action_delete`, `action_type_list`, `action_type_get`, `project_export`, `project_import`, `project_tag_list`, `project_tag_create`, `project_get`, `project_set`, and `server_status`, which reports the server version and project resolution without credentials.
 
 ## Links
 
