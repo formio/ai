@@ -66,7 +66,7 @@ So: build form and submission URLs per request from the config module; let `curr
 
 ## Loaders and actions
 
-- **`resourceListLoader(config)`** — the form plus the requested page of submissions, `parentFilters` applied, page and page size read from the route's search params.
+- **`resourceListLoader(config)`** — the form plus the requested page of submissions, `parentFilters` applied, page and page size read from the route's search params. A page past the end is a rejected request (416), not an empty list, so clamp `skip` below the total and render a first page with no records as empty.
 - **`resourceItemLoader(config)`** — the form, the submission named by the route param, the current user, and the computed permissions, as one payload.
 - **`resourceNewLoader(config)`** — the form, any ancestor submissions the config names, and the result of `applyParentContext`.
 - **`resourceSaveAction(config)`** — create or update, `preserveDraftState` on update, `redirect()` to the item route on success, error data on failure.

@@ -12,7 +12,7 @@ An export with no resources of the user's own is an empty project. Return to bui
 
 ## 2. Ask what the front end covers
 
-In one round, list the resources and forms the export holds and ask which the application needs screens for. Suggest the ones that hold the application's records, and leave out Form.io's own `admin` resource, join resources (which appear inside the screens they connect), and login and registration forms (which become the sign-in screens). Ask in the same round which login form its users sign in with, when there is more than one.
+In one round, list the resources and forms the export holds and ask which the application needs screens for. Suggest the ones that hold the application's records, and leave out Form.io's own `admin` resource, join resources (which appear inside the screens they connect), and login and registration forms (which become the sign-in screens). Ask in the same round which login form its users sign in with, when there is more than one, and for a test account on it, since the finished screens can only be checked signed in.
 
 ## 3. Write `template.md`
 
@@ -29,6 +29,8 @@ Show the map in the chat and ask the user to confirm it before writing the file.
 When the user also wants something the project lacks, finish steps 1–3 and then run [`CHANGE.md`](../CHANGE.md) with this export as the baseline. Come back here for the front end.
 
 ## 5. Hand off
+
+`template.md` and `template.json` must both be on disk first. Confirming the map settles what is built; it is not approval of the file plan, which the receiver shows and gets approved before it writes code.
 
 Skip Step 3 and Step 3.5: nothing is imported, and the project's sign-in already works. Go to Step 4 ([`FRAMEWORK.md`](../FRAMEWORK.md)):
 

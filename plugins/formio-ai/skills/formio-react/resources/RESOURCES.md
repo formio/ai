@@ -93,7 +93,7 @@ Consult the `frontend-design` skill before writing any plan or screen, prependin
 A build passing proves nothing about a page rendering. Before reporting Phase B complete:
 
 1. Serve the app.
-2. **Sign in first** — sign in before loading any resource route. Every guarded route redirects anonymous visitors, so an unauthenticated check inspects the sign-in page twice and learns nothing. The path depends on the branch: `/login` on greenfield, whatever the application already uses on existing — the payload names it.
+2. **Sign in first** — sign in before loading any resource route. Every guarded route redirects anonymous visitors, so an unauthenticated check inspects the sign-in page twice and learns nothing. The path depends on the branch: `/login` on greenfield, whatever the application already uses on existing — the payload names it. Use a test account: register one where the app allows it, otherwise ask the user for one before you start the check.
 3. Load a resource **list** route and confirm the URL that rendered is that route, not the sign-in redirect.
 4. **Then open one record and reach its `view` and `edit` screens.** A list route is not enough: it owns its loader, so it renders even when the nested screens cannot. The view and edit children read the item route by id, and if that wiring is wrong the list still looks perfect while every record page throws `Cannot destructure property 'submission' of 'useLoaderData(...)' as it is undefined`. Create a record if none exists — that is also the only way to see the create action's redirect land.
 

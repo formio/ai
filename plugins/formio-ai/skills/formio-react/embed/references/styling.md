@@ -11,8 +11,11 @@ Two are needed, and they are not interchangeable:
 
 ```ts
 import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import '@formio/js/dist/formio.form.css';
 ```
+
+The middle import is the icon font (package `bootstrap-icons`). The default template marks its icons with `bi bi-*` classes, so without it a date field's calendar button and a grid's remove buttons are blank. An application that ships Font Awesome passes `options={{ icons: 'fontawesome' }}` instead.
 
 `dist/*` is exported by `@formio/js`, so the specifier resolves under npm, Yarn PnP and pnpm alike. Use `formio.form.css` to render forms; `formio.full.css` adds the form **builder** and is only for an app embedding `FormBuilder`.
 
