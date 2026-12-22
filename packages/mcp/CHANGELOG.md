@@ -1,5 +1,12 @@
 # @formio/mcp
 
+## 1.1.0
+
+### Minor Changes
+
+- 0e589d5: `project_import` accepts `templatePath`, the absolute path of a template file, so an agent no longer writes a whole template out as an argument; `template` still takes one inline. A successful response that is not Form.io's, such as a sign-in page or a wrong Project URL's web page, is now an `UPSTREAM_ERROR` that names the URL and the likely cause. Tool results are unindented JSON, which cuts a large export roughly in half.
+- 175fa46: Add two opt-in restrictions, both off by default. `FORMIO_READ_ONLY` refuses every tool that writes to a Form.io deployment, and `FORMIO_DISABLED_TOOLS` refuses each tool it names. A refused tool stays listed and returns the new `TOOL_DISABLED` error code, naming the variable that disabled it. `server_status` reports the active restrictions, including deny-list names that match no tool. The server options are now documented in one table in the `@formio/mcp` README, which also explains how each client can be made to ask before calling the tools annotated destructive.
+
 ## 1.0.2
 
 ### Patch Changes

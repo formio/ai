@@ -123,10 +123,10 @@ Neither install route asks for a URL. Both are resolved per working directory, s
 
 ```bash
 # What does this directory resolve to?
-npx -y @formio/mcp@1.0.2 project get --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.0 project get --cwd "$(pwd)"
 
 # Record it for this machine…
-npx -y @formio/mcp@1.0.2 project set --project-url "<project url>" --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.0 project set --project-url "<project url>" --cwd "$(pwd)"
 
 # …or commit it with the application, tracked in git and shared with everyone who clones it:
 # write a formio.json in the application's own folder (the server reads it, never writes it)
@@ -143,7 +143,7 @@ You usually only supply the first. The Base URL is worked out from the Project U
 Those derivations are also enforced: a `*.form.io` project paired with anything but `https://api.form.io` is refused, because for every project on our SaaS environment that pairing is a mistake that surfaces later as unexplained 404s or a portal login sent to a deployment you do not use. One deployment shape is indistinguishable from that mistake — an internal, non-SaaS deployment served from a `*.form.io` domain, which our QA team tests — so `project set` takes a `--force` flag for it:
 
 ```bash
-npx -y @formio/mcp@1.0.2 project set --force \
+npx -y @formio/mcp@1.1.0 project set --force \
   --project-url "https://myproject.form.io" --base-url "https://api.internal.example" --cwd "$(pwd)"
 ```
 
@@ -152,7 +152,7 @@ npx -y @formio/mcp@1.0.2 project set --force \
 The override belongs to the pair, not to the directory. Re-pointing the directory at a different project drops it and the checks apply again, while a write that leaves both halves untouched keeps it — an agent re-recording the project it already resolved must not undo your decision. That also means re-recording the same pair without `--force` changes nothing, so clearing the record is the way back:
 
 ```bash
-npx -y @formio/mcp@1.0.2 project set --reset --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.0 project set --reset --cwd "$(pwd)"
 ```
 
 `--reset` removes this directory's entry from `~/.formio/projects.json` — nothing else — and prints what the directory resolves to afterwards, which may still be a committed `formio.json` or the environment. It takes no URLs, exits `0` whenever the record was cleared (run `project get` to see whether the directory is serviceable), and is what every forced report names as the way to put the checks back.
@@ -160,7 +160,7 @@ npx -y @formio/mcp@1.0.2 project set --reset --cwd "$(pwd)"
 To sign out, or to switch accounts, remove the cached login for the directory's deployment:
 
 ```bash
-npx -y @formio/mcp@1.0.2 project logout --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.0 project logout --cwd "$(pwd)"
 ```
 
 `project logout` removes one deployment's token from `~/.formio/mcp-tokens.json` — the deployment the directory resolves to, exactly as `project get` resolves it, or the one `--base-url <url>` names — and leaves every other entry in place. A running server notices on its next call there and opens the login page again, so no restart is needed. It exits `0` whether a token was removed or none was cached, and says which; `2` when the command could not answer, including a token cache it cannot read or write; `1` when nothing is mapped for the directory, as `project get` reports it, or when `--base-url` is not a valid URL; and `3` when a project resolved but its deployment could not be determined. In both of those cases `--base-url` names the deployment directly.
@@ -290,7 +290,7 @@ It is also listed in the [official MCP Registry](https://registry.modelcontextpr
   "mcpServers": {
     "formio-mcp": {
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.0.2"]
+      "args": ["-y", "@formio/mcp@1.1.0"]
     }
   }
 }
@@ -305,7 +305,7 @@ That is the **JSON `mcpServers`** shape — what Claude Code (`.mcp.json`), Curs
   "servers": {
     "formio-mcp": {
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.0.2"]
+      "args": ["-y", "@formio/mcp@1.1.0"]
     }
   }
 }
@@ -316,7 +316,7 @@ That is the **JSON `mcpServers`** shape — what Claude Code (`.mcp.json`), Curs
 ```toml
 [mcp_servers.formio-mcp]
 command = "npx"
-args = ["-y", "@formio/mcp@1.0.2"]
+args = ["-y", "@formio/mcp@1.1.0"]
 ```
 
 Authentication is the same everywhere: the first authenticated tool call opens the browser portal-login flow, or set the `FORMIO_API_KEY` environment variable beside `FORMIO_PROJECT_URL` — the key applies only to that project — to skip the browser entirely — required on any host with no browser, such as a cloud agent, a container, or CI.

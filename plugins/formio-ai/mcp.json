@@ -4,7 +4,7 @@
     "formio-mcp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.0.2"]
+      "args": ["-y", "@formio/mcp@1.1.0"]
     }
   }
 }
