@@ -149,10 +149,10 @@ Neither install route asks for a URL. The Project URL and Base URL are resolved 
 
 ```bash
 # What does this directory resolve to?
-npx -y @formio/mcp@1.1.0 project get --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.1 project get --cwd "$(pwd)"
 
 # Record it for this machine…
-npx -y @formio/mcp@1.1.0 project set --project-url "<project url>" --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.1 project set --project-url "<project url>" --cwd "$(pwd)"
 
 # …or commit it with the application, tracked in git and shared with everyone who clones it:
 # write a formio.json in the application's own folder (the server reads it, never writes it)
@@ -169,7 +169,7 @@ You usually only supply the first. The Base URL is worked out from the Project U
 Those derivations are also enforced: a `*.form.io` project paired with anything but `https://api.form.io` is refused, because for every project on our SaaS environment that pairing is a mistake that surfaces later as unexplained 404s or a portal login sent to a deployment you do not use. One deployment shape is indistinguishable from that mistake — an internal, non-SaaS deployment served from a `*.form.io` domain, which our QA team tests — so `project set` takes a `--force` flag for it:
 
 ```bash
-npx -y @formio/mcp@1.1.0 project set --force \
+npx -y @formio/mcp@1.1.1 project set --force \
   --project-url "https://myproject.form.io" --base-url "https://api.internal.example" --cwd "$(pwd)"
 ```
 
@@ -178,7 +178,7 @@ npx -y @formio/mcp@1.1.0 project set --force \
 The override belongs to the pair, not to the directory. Re-pointing the directory at a different project drops it and the checks apply again, while a write that leaves both halves untouched keeps it — an agent re-recording the project it already resolved must not undo your decision. That also means re-recording the same pair without `--force` changes nothing, so clearing the record is the way back:
 
 ```bash
-npx -y @formio/mcp@1.1.0 project set --reset --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.1 project set --reset --cwd "$(pwd)"
 ```
 
 `--reset` removes this directory's entry from `~/.formio/projects.json` — nothing else — and prints what the directory resolves to afterwards, which may still be a committed `formio.json` or the environment. It takes no URLs, exits `0` whenever the record was cleared (run `project get` to see whether the directory is serviceable), and is what every forced report names as the way to put the checks back.
@@ -186,7 +186,7 @@ npx -y @formio/mcp@1.1.0 project set --reset --cwd "$(pwd)"
 To sign out, or to switch accounts, remove the cached login for the directory's deployment:
 
 ```bash
-npx -y @formio/mcp@1.1.0 project logout --cwd "$(pwd)"
+npx -y @formio/mcp@1.1.1 project logout --cwd "$(pwd)"
 ```
 
 `project logout` removes one deployment's token from `~/.formio/mcp-tokens.json` — the deployment the directory resolves to, exactly as `project get` resolves it, or the one `--base-url <url>` names — and leaves every other entry in place. A running server notices on its next call there and opens the login page again, so no restart is needed. It exits `0` whether a token was removed or none was cached, and says which; `2` when the command could not answer, including a token cache it cannot read or write; `1` when nothing is mapped for the directory, as `project get` reports it, or when `--base-url` is not a valid URL; and `3` when a project resolved but its deployment could not be determined. In both of those cases `--base-url` names the deployment directly.
@@ -319,12 +319,12 @@ The server needs Node.js 22.12 or newer. The command is the same in every client
 | Claude Desktop | The `.mcpb` bundle from the [latest release](https://github.com/formio/ai/releases/latest), or `claude_desktop_config.json` (**Settings → Developer → Edit Config**) | `mcpServers` |
 | Cursor | `.cursor/mcp.json`, or `~/.cursor/mcp.json` for every project | `mcpServers` |
 | VS Code | `.vscode/mcp.json` | **`servers`** |
-| GitHub Copilot CLI | `.mcp.json` or `.github/mcp.json`, or run `copilot mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
-| Codex | `.codex/config.toml` or `~/.codex/config.toml`, or run `codex mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | TOML `[mcp_servers.formio-mcp]` |
+| GitHub Copilot CLI | `.mcp.json` or `.github/mcp.json`, or run `copilot mcp add formio-mcp -- npx -y @formio/mcp@1.1.1` | `mcpServers` |
+| Codex | `.codex/config.toml` or `~/.codex/config.toml`, or run `codex mcp add formio-mcp -- npx -y @formio/mcp@1.1.1` | TOML `[mcp_servers.formio-mcp]` |
 | Kiro | `.kiro/settings/mcp.json`, or `~/.kiro/settings/mcp.json` for every project | `mcpServers` |
-| Antigravity | `.agents/mcp_config.json`, or `~/.gemini/config/mcp_config.json` for every project; or run `agy mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
+| Antigravity | `.agents/mcp_config.json`, or `~/.gemini/config/mcp_config.json` for every project; or run `agy mcp add formio-mcp -- npx -y @formio/mcp@1.1.1` | `mcpServers` |
 | OpenCode | `opencode.json` in the project root | **`mcp.servers`** |
-| Cline | Editor extension: **MCP Servers → Configure → Configure MCP Servers**. CLI: `cline mcp add formio-mcp --yes -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
+| Cline | Editor extension: **MCP Servers → Configure → Configure MCP Servers**. CLI: `cline mcp add formio-mcp --yes -- npx -y @formio/mcp@1.1.1` | `mcpServers` |
 | Devin Desktop (formerly Windsurf) | **Open MCP config file** in Cascade's MCP menu, which opens `~/.config/devin/mcp_config.json` on macOS and Linux | `mcpServers` |
 | Zed | Settings file (`zed: open settings file`) | **`context_servers`** |
 
@@ -337,7 +337,7 @@ If the file already exists, add the `formio-mcp` entry beside the servers it hol
   "mcpServers": {
     "formio-mcp": {
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.1.0"]
+      "args": ["-y", "@formio/mcp@1.1.1"]
     }
   }
 }
@@ -350,7 +350,7 @@ If the file already exists, add the `formio-mcp` entry beside the servers it hol
   "servers": {
     "formio-mcp": {
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.1.0"]
+      "args": ["-y", "@formio/mcp@1.1.1"]
     }
   }
 }
@@ -365,7 +365,7 @@ If the file already exists, add the `formio-mcp` entry beside the servers it hol
     "servers": {
       "formio-mcp": {
         "type": "local",
-        "command": ["npx", "-y", "@formio/mcp@1.1.0"]
+        "command": ["npx", "-y", "@formio/mcp@1.1.1"]
       }
     }
   }
@@ -377,7 +377,7 @@ If the file already exists, add the `formio-mcp` entry beside the servers it hol
 ```toml
 [mcp_servers.formio-mcp]
 command = "npx"
-args = ["-y", "@formio/mcp@1.1.0"]
+args = ["-y", "@formio/mcp@1.1.1"]
 ```
 
 Authentication is the same everywhere: the first authenticated tool call opens the browser portal-login flow, or set the `FORMIO_API_KEY` environment variable beside `FORMIO_PROJECT_URL` — the key applies only to that project — to skip the browser entirely — required on any host with no browser, such as a cloud agent, a container, or CI.
