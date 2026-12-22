@@ -77,10 +77,11 @@ The new field is `{ readOnly, disabledTools, unknownTools }`, where `disabledToo
 - The runner:
   - builds an in-process server with an in-memory transport and reads `tools/list` and the instructions, so the models see exactly what clients see;
   - sends each case through `@anthropic-ai/sdk` with the tools and the instructions as the system prompt;
-  - grades the first `tool_use` block that is not a preflight. The server instructions tell an agent to call `project_get` before anything else, so a leading `project_get` or `server_status` is answered with a resolved project and the model's next call is graded, at most three requests per case. A case that expects one of those two calls is graded on it.
+  - grades the first `tool_use` block that is neither a preflight nor a read the case allows. The server instructions tell an agent to call `project_get` before anything else, so a leading `project_get` or `server_status` is answered with a resolved project and the model's next call is graded. A case that expects one of those two calls is graded on it. The tool descriptions also tell an agent to read before some writes, so a case may list read-only tools under `reads`, each with the result it is answered with; the call after them is graded, and a model that stops at the read fails. At most four requests per case.
 
   `none` passes when the model answers without calling a tool. Expected arguments match as a subset after JSON normalisation. A refusal fails the case, and no fallback model is sent, so every result belongs to the model named.
 - Defaults: `claude-sonnet-5-5` and `claude-haiku-5-5`, a capable model and a small one, since a small model is where weak descriptions show first. `--model` repeats, and `--case` filters.
+- Recorded on 2026-12-21 with the 54-case suite: `claude-sonnet-5-5` 54/54 and `claude-haiku-5-5` 52/54, which read first in `form-create-not-update` and `form-revert-plain`. Results vary between runs.
 - Results go to `.eval-artifacts/tool-selection/<timestamp>/<model>.json`, which is gitignored with the other eval artifacts.
 
 **8. What the cases cover.**

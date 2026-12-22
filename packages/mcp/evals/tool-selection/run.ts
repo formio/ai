@@ -15,7 +15,7 @@ import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { createServer } from '../../src/server.js';
 import {
   gradeCase,
-  isPreflight,
+  isLookedPast,
   type ToolCall,
   type ToolSelectionCase,
   type ToolSelectionSuite,
@@ -27,7 +27,8 @@ const repoRoot = resolve(here, '../../../..');
 
 export const DEFAULT_MODELS = ['claude-sonnet-5-5', 'claude-haiku-5-5'];
 const MAX_TOKENS = 16000;
-const MAX_TURNS = 3;
+// A preflight, two reads, and the call that is graded.
+const MAX_TURNS = 4;
 const CONCURRENCY = 4;
 
 // What a preflight call is answered with: the shared context's project, resolved.
@@ -72,6 +73,18 @@ export function userMessage(suite: ToolSelectionSuite, testCase: ToolSelectionCa
   return [testCase.context ?? suite.context, testCase.prompt].filter(Boolean).join('\n\n');
 }
 
+/** What the runner answers a looked-past call with: the case's own read, or the project. */
+export function lookupResult({
+  name,
+  testCase,
+}: {
+  name: string;
+  testCase: ToolSelectionCase;
+}): string {
+  const reads = testCase.reads ?? {};
+  return Object.hasOwn(reads, name) ? JSON.stringify(reads[name]) : PREFLIGHT_RESULT;
+}
+
 export interface CaseResult extends Verdict {
   id: string;
   calls: ToolCall[];
@@ -114,10 +127,9 @@ async function runCase({
     );
     calls.push(...uses.map(({ name, input }) => ({ name, input })));
 
-    // Continue only while every call so far is a preflight the grader looks past.
-    const onlyPreflight =
-      uses.length > 0 && uses.every((use) => isPreflight(use, testCase.expected));
-    if (response.stop_reason !== 'tool_use' || !onlyPreflight) {
+    // Continue only while every call is one the grader looks past.
+    const onlyLookups = uses.length > 0 && uses.every((use) => isLookedPast(use, testCase));
+    if (response.stop_reason !== 'tool_use' || !onlyLookups) {
       break;
     }
     messages.push(
@@ -127,7 +139,7 @@ async function runCase({
         content: uses.map((use) => ({
           type: 'tool_result' as const,
           tool_use_id: use.id,
-          content: PREFLIGHT_RESULT,
+          content: lookupResult({ name: use.name, testCase }),
         })),
       }
     );

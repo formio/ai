@@ -46,6 +46,13 @@
             "type": "array",
             "items": { "type": "string", "pattern": "^[a-z_]+$" },
             "uniqueItems": true
+          },
+          "reads": {
+            "type": "object",
+            "description": "Read-only tools the model may call before the expected one, each with the result the runner answers it with.",
+            "minProperties": 1,
+            "propertyNames": { "pattern": "^[a-z_]+$" },
+            "additionalProperties": { "type": "object" }
           }
         }
       }

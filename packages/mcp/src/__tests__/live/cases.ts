@@ -7,6 +7,8 @@
  * deployment, that every registered tool has a case (coverage.test.ts).
  */
 
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ExpectStatic } from 'vitest';
 import type { ToolOutcome } from './harness.js';
 
@@ -15,7 +17,7 @@ export interface LiveContext {
   expect: ExpectStatic;
   prefix: string;
   projectUrl: string;
-  /** A directory with no mapping of its own, for project_set; clean-up clears it. */
+  /** A directory with no mapping of its own, for project_set and files; clean-up clears it. */
   scratchDir: string;
   state: Record<string, unknown>;
 }
@@ -43,6 +45,24 @@ const probeForm = (prefix: string, components: Components): Record<string, unkno
   type: 'form',
   display: 'form',
   components,
+});
+
+const oneFormTemplate = (name: string): Record<string, unknown> => ({
+  title: 'MCP live run',
+  version: '2.0.0',
+  roles: {},
+  resources: {},
+  actions: {},
+  forms: {
+    [name]: {
+      title: `MCP Live Import ${name}`,
+      name,
+      path: name,
+      type: 'form',
+      display: 'form',
+      components: [field('name', 'Name'), submit],
+    },
+  },
 });
 
 const emailAction = (title: string): Record<string, unknown> => ({
@@ -429,31 +449,22 @@ export const LIVE_CASES: readonly LiveCase[] = [
   },
   {
     tool: 'project_import',
-    name: 'imports a one-form template',
+    name: 'imports a one-form template passed inline',
     async run(ctx) {
-      ok(
-        ctx,
-        await ctx.call('project_import', {
-          template: {
-            title: 'MCP live run',
-            version: '2.0.0',
-            roles: {},
-            resources: {},
-            actions: {},
-            forms: {
-              [`${ctx.prefix}import`]: {
-                title: `MCP Live Import ${ctx.prefix}`,
-                name: `${ctx.prefix}import`,
-                path: `${ctx.prefix}import`,
-                type: 'form',
-                display: 'form',
-                components: [field('name', 'Name'), submit],
-              },
-            },
-          },
-        })
-      );
-      ok(ctx, await ctx.call('form_get', { formIdOrPath: `${ctx.prefix}import`, select: '_id' }));
+      const name = `${ctx.prefix}import`;
+      ok(ctx, await ctx.call('project_import', { template: oneFormTemplate(name) }));
+      ok(ctx, await ctx.call('form_get', { formIdOrPath: name, select: '_id' }));
+    },
+  },
+  {
+    tool: 'project_import',
+    name: 'imports a one-form template from a file',
+    async run(ctx) {
+      const name = `${ctx.prefix}importfile`;
+      const templatePath = join(ctx.scratchDir, 'template.json');
+      writeFileSync(templatePath, JSON.stringify(oneFormTemplate(name)));
+      ok(ctx, await ctx.call('project_import', { templatePath }));
+      ok(ctx, await ctx.call('form_get', { formIdOrPath: name, select: '_id' }));
     },
   },
   {

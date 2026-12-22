@@ -101,7 +101,7 @@
 
 ### Green
 
-- [ ] 6.2 With the maintainer's own `ANTHROPIC_API_KEY`, run `pnpm eval:tools` once on the finished suite and record each default model's pass rate in this design's Decisions; fix any case that is ambiguous rather than any tool description, unless a description is shown to be the cause
+- [x] 6.2 With the maintainer's own `ANTHROPIC_API_KEY`, run `pnpm eval:tools` once on the finished suite and record each default model's pass rate in this design's Decisions; fix any case that is ambiguous rather than any tool description, unless a description is shown to be the cause
 - [x] 6.3 Add a minor changeset for `@formio/mcp` and `@formio/ai`; mention the two controls and `pnpm eval:tools` in CLAUDE.md; run `pnpm test`, `pnpm lint`, `pnpm format:check`, `pnpm check:releases`, `pnpm test:plugin` and `openspec validate --strict`
 
 ### Refactor

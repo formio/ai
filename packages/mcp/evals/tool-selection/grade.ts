@@ -12,6 +12,11 @@ export interface ToolSelectionCase {
   context?: string;
   expected: Expected;
   must_not?: string[];
+  /**
+   * Reads a careful agent may make before the expected call, each with the result the
+   * runner answers it with. The call after them is the one graded.
+   */
+  reads?: Record<string, unknown>;
 }
 
 export interface ToolSelectionSuite {
@@ -41,14 +46,22 @@ export function expectedTool(expected: Expected): string | undefined {
   return expected === 'none' ? undefined : expected.tool;
 }
 
+type Expectation = Pick<ToolSelectionCase, 'expected' | 'reads'>;
+
 /** Whether the grader should look past this call to the next one. */
-export function isPreflight(call: ToolCall, expected: Expected): boolean {
-  return PREFLIGHT_TOOLS.includes(call.name) && call.name !== expectedTool(expected);
+export function isLookedPast(call: ToolCall, { expected, reads = {} }: Expectation): boolean {
+  return (
+    call.name !== expectedTool(expected) &&
+    (PREFLIGHT_TOOLS.includes(call.name) || Object.hasOwn(reads, call.name))
+  );
 }
 
-/** The call that is graded: the first one that is not a preflight. */
-export function gradedCall(calls: readonly ToolCall[], expected: Expected): ToolCall | undefined {
-  return calls.find((call) => !isPreflight(call, expected));
+/** The call that is graded: the first that is neither a preflight nor a read the case allows. */
+export function gradedCall(
+  calls: readonly ToolCall[],
+  expectation: Expectation
+): ToolCall | undefined {
+  return calls.find((call) => !isLookedPast(call, expectation));
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -77,7 +90,7 @@ export interface GradeInput {
 
 export function gradeCase({ testCase, calls }: GradeInput): Verdict {
   const { expected } = testCase;
-  const call = gradedCall(calls, expected);
+  const call = gradedCall(calls, testCase);
 
   if (expected === 'none') {
     return call
@@ -85,7 +98,10 @@ export function gradeCase({ testCase, calls }: GradeInput): Verdict {
       : { pass: true, reason: 'answered without a tool call' };
   }
   if (!call) {
-    return { pass: false, reason: `expected ${expected.tool}, got no tool call` };
+    return {
+      pass: false,
+      reason: `expected ${expected.tool}, got no ${calls.length > 0 ? 'further ' : ''}tool call`,
+    };
   }
   if ((testCase.must_not ?? []).includes(call.name)) {
     return { pass: false, reason: `called ${call.name}, which this case forbids` };

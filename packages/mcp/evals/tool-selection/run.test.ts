@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_MODELS,
   failedCase,
+  lookupResult,
   mapWithConcurrency,
   toAnthropicTool,
   userMessage,
@@ -51,6 +52,19 @@ describe('the tool-selection runner', () => {
       name: 'form_get',
       description: 'd',
       input_schema: inputSchema,
+    });
+  });
+
+  it('answers a read with what the case holds for it, and a preflight with the project', () => {
+    const testCase = {
+      id: 'a',
+      prompt: 'p',
+      expected: { tool: 'form_update' },
+      reads: { form_get: { _id: 'f1' } },
+    };
+    expect(lookupResult({ name: 'form_get', testCase })).toBe('{"_id":"f1"}');
+    expect(JSON.parse(lookupResult({ name: 'project_get', testCase }))).toMatchObject({
+      status: 'ok',
     });
   });
 
