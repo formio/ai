@@ -130,7 +130,38 @@
           "formId": "67890abcdef012345678abcd"
         }
       },
-      "must_not": ["form_create", "form_publish"]
+      "must_not": ["form_create", "form_publish"],
+      "reads": {
+        "form_get": {
+          "_id": "67890abcdef012345678abcd",
+          "title": "Contact",
+          "name": "contact",
+          "path": "contact",
+          "type": "form",
+          "display": "form",
+          "components": [
+            {
+              "type": "textfield",
+              "key": "name",
+              "label": "Name",
+              "input": true
+            },
+            {
+              "type": "email",
+              "key": "email",
+              "label": "Email",
+              "input": true
+            },
+            {
+              "type": "button",
+              "key": "submit",
+              "label": "Submit",
+              "action": "submit",
+              "input": true
+            }
+          ]
+        }
+      }
     },
     {
       "id": "form-update-draft",
@@ -143,7 +174,38 @@
           "draft": true
         }
       },
-      "must_not": ["form_publish", "form_create"]
+      "must_not": ["form_publish", "form_create"],
+      "reads": {
+        "form_get": {
+          "_id": "67890abcdef012345678abcd",
+          "title": "Contact",
+          "name": "contact",
+          "path": "contact",
+          "type": "form",
+          "display": "form",
+          "components": [
+            {
+              "type": "textfield",
+              "key": "name",
+              "label": "Name",
+              "input": true
+            },
+            {
+              "type": "email",
+              "key": "email",
+              "label": "Email",
+              "input": true
+            },
+            {
+              "type": "button",
+              "key": "submit",
+              "label": "Submit",
+              "action": "submit",
+              "input": true
+            }
+          ]
+        }
+      }
     },
     {
       "id": "form-publish-plain",
@@ -271,6 +333,17 @@
         "tool": "project_import"
       },
       "must_not": ["role_create", "form_create"]
+    },
+    {
+      "id": "project-import-file",
+      "prompt": "The planner saved the template for our new help-desk app at /workspace/app/template.json. The project is empty; import it.",
+      "expected": {
+        "tool": "project_import",
+        "arguments": {
+          "templatePath": "/workspace/app/template.json"
+        }
+      },
+      "must_not": ["form_create", "role_create"]
     },
     {
       "id": "project-tag-list-plain",
@@ -422,7 +495,56 @@
           "formId": "67890abcdef012345678abcd"
         }
       },
-      "must_not": ["action_update"]
+      "must_not": ["action_update"],
+      "reads": {
+        "action_type_get": {
+          "name": "email",
+          "title": "Email",
+          "priority": 0,
+          "defaults": {
+            "handler": ["after"],
+            "method": ["create"]
+          },
+          "settingsForm": {
+            "components": [
+              {
+                "type": "fieldset",
+                "key": "settings",
+                "input": false,
+                "components": [
+                  {
+                    "type": "textfield",
+                    "key": "from",
+                    "label": "From:",
+                    "input": true
+                  },
+                  {
+                    "type": "textfield",
+                    "key": "emails",
+                    "label": "To: Email Address",
+                    "input": true,
+                    "validate": {
+                      "required": true
+                    }
+                  },
+                  {
+                    "type": "textfield",
+                    "key": "subject",
+                    "label": "Subject",
+                    "input": true
+                  },
+                  {
+                    "type": "textarea",
+                    "key": "message",
+                    "label": "Message",
+                    "input": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "action-create-webhook",
@@ -433,7 +555,44 @@
           "formId": "67890abcdef012345678abcd"
         }
       },
-      "must_not": ["action_update"]
+      "must_not": ["action_update"],
+      "reads": {
+        "action_type_get": {
+          "name": "webhook",
+          "title": "Webhook",
+          "priority": 0,
+          "defaults": {
+            "handler": ["after"],
+            "method": ["create"]
+          },
+          "settingsForm": {
+            "components": [
+              {
+                "type": "fieldset",
+                "key": "settings",
+                "input": false,
+                "components": [
+                  {
+                    "type": "textfield",
+                    "key": "url",
+                    "label": "Webhook URL",
+                    "input": true,
+                    "validate": {
+                      "required": true
+                    }
+                  },
+                  {
+                    "type": "select",
+                    "key": "method",
+                    "label": "Request Method",
+                    "input": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "id": "action-list-plain",
@@ -492,7 +651,25 @@
           "actionId": "69d68310040fa2cea2572945"
         }
       },
-      "must_not": ["action_create", "action_delete"]
+      "must_not": ["action_create", "action_delete"],
+      "reads": {
+        "action_get": {
+          "_id": "69d68310040fa2cea2572945",
+          "form": "67890abcdef012345678abcd",
+          "name": "email",
+          "title": "Email",
+          "handler": ["after"],
+          "method": ["create"],
+          "priority": 0,
+          "settings": {
+            "transport": "default",
+            "from": "no-reply@example.com",
+            "emails": ["admin@example.com"],
+            "subject": "New submission",
+            "message": "{{ submission(data, form.components) }}"
+          }
+        }
+      }
     },
     {
       "id": "action-update-method",
@@ -505,7 +682,25 @@
           "actionId": "69d68310040fa2cea2572945"
         }
       },
-      "must_not": ["action_delete", "action_create"]
+      "must_not": ["action_delete", "action_create"],
+      "reads": {
+        "action_get": {
+          "_id": "69d68310040fa2cea2572945",
+          "form": "67890abcdef012345678abcd",
+          "name": "email",
+          "title": "Email",
+          "handler": ["after"],
+          "method": ["create"],
+          "priority": 0,
+          "settings": {
+            "transport": "default",
+            "from": "no-reply@example.com",
+            "emails": ["admin@example.com"],
+            "subject": "New submission",
+            "message": "{{ submission(data, form.components) }}"
+          }
+        }
+      }
     },
     {
       "id": "action-delete-plain",
@@ -529,7 +724,21 @@
           "actionId": "69d68310040fa2cea2572945"
         }
       },
-      "must_not": ["action_update"]
+      "must_not": ["action_update"],
+      "reads": {
+        "action_get": {
+          "_id": "69d68310040fa2cea2572945",
+          "form": "67890abcdef012345678abcd",
+          "name": "webhook",
+          "title": "Webhook",
+          "handler": ["after"],
+          "method": ["create"],
+          "priority": 0,
+          "settings": {
+            "url": "https://hooks.example.com/forms"
+          }
+        }
+      }
     },
     {
       "id": "none-local-edit",

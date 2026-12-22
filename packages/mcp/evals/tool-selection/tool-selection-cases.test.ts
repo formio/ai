@@ -66,6 +66,31 @@ describe('the tool-selection cases', () => {
     expect(problems).toEqual([]);
   });
 
+  it('allow a read first only with a read-only tool the case neither expects nor forbids', async () => {
+    const readOnly = (await registeredTools())
+      .filter(({ annotations }) => annotations?.readOnlyHint === true)
+      .map(({ name }) => name);
+    const problems = suite.cases.flatMap(({ id, expected, must_not = [], reads = {} }) =>
+      Object.keys(reads)
+        .filter(
+          (name) =>
+            !readOnly.includes(name) || name === expectedTool(expected) || must_not.includes(name)
+        )
+        .map((name) => `${id}: ${name}`)
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it('cover importing a template from a file as well as inline', () => {
+    const paths = suite.cases.flatMap(({ expected }) =>
+      expected !== 'none' && expected.tool === 'project_import'
+        ? [expected.arguments?.templatePath]
+        : []
+    );
+    expect(paths.some((path) => typeof path === 'string')).toBe(true);
+    expect(paths).toContain(undefined);
+  });
+
   it('expect every registered tool at least twice, and no tool at least once', async () => {
     const counts = new Map<string, number>();
     for (const { expected } of suite.cases) {

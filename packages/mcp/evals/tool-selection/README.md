@@ -8,7 +8,7 @@ The suite runs on your machine with your own API key. No workflow runs it, and t
 
 | File | Purpose |
 | --- | --- |
-| `cases.json` | The cases. `context` is sent before every prompt whose case has none of its own. Each case has an `id`, the `prompt`, an optional `context` that replaces the shared one, `expected` (a `tool` with an optional subset of its `arguments`, or `"none"`) and optional `must_not` (tools the call must not be). |
+| `cases.json` | The cases. `context` is sent before every prompt whose case has none of its own. Each case has an `id`, the `prompt`, an optional `context` that replaces the shared one, `expected` (a `tool` with an optional subset of its `arguments`, or `"none"`) optional `must_not` (tools the call must not be) and optional `reads` (read-only tools the model may call first, each with the result it is answered with). |
 | `cases.schema.json` | The schema `cases.json` is checked against. |
 | `grade.ts` | The grader: pure functions, tested in `grade.test.ts`. |
 | `run.ts` | The runner behind `pnpm eval:tools`. |
@@ -16,14 +16,15 @@ The suite runs on your machine with your own API key. No workflow runs it, and t
 
 ## How a case is graded
 
-The runner builds the server in process, as a client would see it, and sends each case to the model with every tool and with the server instructions as the system prompt. It grades the first call that is not a preflight:
+The runner builds the server in process, as a client would see it, and sends each case to the model with every tool and with the server instructions as the system prompt. It grades the first call that is neither a preflight nor a read the case allows:
 
 - The instructions tell an agent to call `project_get` before anything else, so a leading `project_get` or `server_status` is answered with a resolved project and the model's next call is graded. A case that expects one of those two calls is graded on it.
+- The tools' own descriptions tell an agent to read before it writes: `form_get` before `form_update`, `action_type_get` before `action_create`. A case that lists such a tool under `reads` answers it with the result given there and grades the next call, so reading first is allowed and stopping at the read still fails.
 - A case passes when that call is the expected tool and its arguments contain every expected argument. Objects match as subsets at every depth; other values must be equal.
 - A call named under `must_not` fails the case. So does no call at all, except in a `"none"` case, which passes only when the model answers without a tool.
 - A refusal fails the case. The runner sends no fallback model, so every result belongs to the model named.
 
-The runner makes at most three requests per case: the first, and up to two more after answering preflight calls.
+The runner makes at most four requests per case: the first, and up to three more after answering preflights and reads.
 
 ## Running it
 
@@ -33,6 +34,8 @@ pnpm eval:tools                               # claude-sonnet-5-5 and claude-hai
 pnpm eval:tools --model claude-opus-5-5       # repeat --model for more than one
 pnpm eval:tools --case form-get-plain --case form-get-draft
 ```
+
+Instead of exporting the key, you can put `ANTHROPIC_API_KEY=...` in `.env` at the repository root, which git ignores. An exported key wins over the file. A git worktree has its own root, so it needs its own `.env`.
 
 Without `ANTHROPIC_API_KEY` the runner stops before sending anything. Each run writes `.eval-artifacts/tool-selection/<timestamp>/<model>.json`, holding the model id, the settings, the pass rate and every case's calls and verdict, and prints each failure.
 

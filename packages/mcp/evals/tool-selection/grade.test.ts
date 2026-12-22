@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { gradeCase, gradedCall, matchesSubset, type ToolSelectionCase } from './grade.js';
+import {
+  gradeCase,
+  gradedCall,
+  isLookedPast,
+  matchesSubset,
+  type ToolSelectionCase,
+} from './grade.js';
 
 const formGet: ToolSelectionCase = {
   id: 'form-get',
@@ -57,12 +63,47 @@ describe('the tool-selection grader', () => {
       { name: 'project_get', input: {} },
       { name: 'form_get', input: { formIdOrPath: 'contact' } },
     ];
-    expect(gradedCall(calls, formGet.expected)?.name).toBe('form_get');
+    expect(gradedCall(calls, formGet)?.name).toBe('form_get');
     expect(gradeCase({ testCase: formGet, calls }).pass).toBe(true);
-    expect(gradedCall(calls, { tool: 'project_get' })?.name).toBe('project_get');
+    expect(gradedCall(calls, { ...formGet, expected: { tool: 'project_get' } })?.name).toBe(
+      'project_get'
+    );
     expect(gradeCase({ testCase: none, calls: [{ name: 'project_get', input: {} }] }).pass).toBe(
       true
     );
+  });
+
+  describe('a case that allows a read before its write', () => {
+    const update: ToolSelectionCase = {
+      id: 'form-update',
+      prompt: 'Make the name required.',
+      expected: { tool: 'form_update', arguments: { formId: 'f1' } },
+      must_not: ['form_create'],
+      reads: { form_get: { _id: 'f1' } },
+    };
+    const read = { name: 'form_get', input: { formIdOrPath: 'f1' } };
+
+    it('grades the write that follows the read', () => {
+      const write = { name: 'form_update', input: { formId: 'f1' } };
+      expect(gradeCase({ testCase: update, calls: [read, write] }).pass).toBe(true);
+      expect(gradeCase({ testCase: update, calls: [write] }).pass).toBe(true);
+    });
+
+    it('fails when the read is never followed by the expected write', () => {
+      expect(gradeCase({ testCase: update, calls: [read] }).pass).toBe(false);
+      expect(
+        gradeCase({ testCase: update, calls: [read, { name: 'form_create', input: {} }] }).pass
+      ).toBe(false);
+      expect(
+        gradeCase({ testCase: update, calls: [read, { name: 'form_update', input: {} }] }).pass
+      ).toBe(false);
+    });
+
+    it('looks past only the reads the case names', () => {
+      expect(isLookedPast(read, update)).toBe(true);
+      expect(isLookedPast({ name: 'form_list', input: {} }, update)).toBe(false);
+      expect(isLookedPast(read, formGet)).toBe(false);
+    });
   });
 
   it('matches nested objects as subsets and other values exactly', () => {
