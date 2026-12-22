@@ -1,5 +1,11 @@
 # @formio/mcp
 
+## 1.1.1
+
+### Patch Changes
+
+- d8aef40: README: state the Node.js version the server needs, name more clients, and drop the withdrawn Smithery listing.
+
 ## 1.1.0
 
 ### Minor Changes

@@ -58,7 +58,7 @@ Otherwise write this block into the client's MCP config file, replacing the proj
   "mcpServers": {
     "formio-mcp": {
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.1.0"],
+      "args": ["-y", "@formio/mcp@1.1.1"],
       "env": {
         "FORMIO_PROJECT_URL": "https://your-project.form.io"
       }
@@ -74,13 +74,13 @@ Config file locations, and the top-level key each one expects — they are not a
 | Claude Code | `.mcp.json` in the project root | `mcpServers` |
 | Claude Desktop | macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json` | `mcpServers` |
 | Cursor | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global) | `mcpServers` |
-| GitHub Copilot CLI | `.mcp.json` or `.github/mcp.json` (project), or `copilot mcp add formio-mcp -- npx -y @formio/mcp@1.1.0` | `mcpServers` |
+| GitHub Copilot CLI | `.mcp.json` or `.github/mcp.json` (project), or `copilot mcp add formio-mcp -- npx -y @formio/mcp@1.1.1` | `mcpServers` |
 | VS Code (Copilot) | `.vscode/mcp.json` | **`servers`** — not `mcpServers` |
 | Codex / ChatGPT | `.codex/config.toml` (project) or `~/.codex/config.toml` (global) | TOML `[mcp_servers.formio-mcp]` |
 | Kiro | `.kiro/settings/mcp.json` (project) or `~/.kiro/settings/mcp.json` (global) | `mcpServers` |
 | Antigravity | `.agents/mcp_config.json` (project) or `~/.gemini/config/mcp_config.json` (global) | `mcpServers` |
 | OpenCode | `opencode.json` in the project root | **`mcp.servers`**, with `"type": "local"` and `command` as one list ([example](./README.md#manual-configuration)) |
-| Cline | CLI: `~/.cline/data/settings/cline_mcp_settings.json`, or `cline mcp add formio-mcp --yes -- npx -y @formio/mcp@1.1.0`. Editor extension: opened from its MCP Servers panel | `mcpServers` |
+| Cline | CLI: `~/.cline/data/settings/cline_mcp_settings.json`, or `cline mcp add formio-mcp --yes -- npx -y @formio/mcp@1.1.1`. Editor extension: opened from its MCP Servers panel | `mcpServers` |
 | Devin Desktop (formerly Windsurf) | macOS and Linux `~/.config/devin/mcp_config.json`, Windows `%AppData%\devin\mcp_config.json` | `mcpServers` |
 | Zed | The Zed settings file | **`context_servers`** |
 
@@ -89,7 +89,7 @@ Merge into the existing object rather than overwriting the file. For VS Code, pu
 ```toml
 [mcp_servers.formio-mcp]
 command = "npx"
-args = ["-y", "@formio/mcp@1.1.0"]
+args = ["-y", "@formio/mcp@1.1.1"]
 ```
 
 There is no universal `.mcp.json`: a root `.mcp.json` is read by Claude Code and the GitHub Copilot CLI, and by few others. Writing one file per client is the reliable approach when you do not know which client the user runs.
@@ -101,7 +101,7 @@ The skills installer never writes MCP configuration — it handles skills only. 
 Whichever way, the entry is the same command with no environment block required:
 
 ```json
-{ "command": "npx", "args": ["-y", "@formio/mcp@1.1.0"] }
+{ "command": "npx", "args": ["-y", "@formio/mcp@1.1.1"] }
 ```
 
 After writing any MCP configuration, tell the user to reload: MCP servers are read at session start, not at tool-call time.
@@ -109,8 +109,8 @@ After writing any MCP configuration, tell the user to reload: MCP servers are re
 If the user has volunteered a project URL, you can record it before the reload so the first tool call works:
 
 ```sh
-npx -y @formio/mcp@1.1.0 project set --project-url <url> --cwd <absolute path>
-npx -y @formio/mcp@1.1.0 project get --cwd <absolute path>
+npx -y @formio/mcp@1.1.1 project set --project-url <url> --cwd <absolute path>
+npx -y @formio/mcp@1.1.1 project get --cwd <absolute path>
 ```
 
 The Base URL is derived from the project URL; add `--base-url <url>` only if `project set` says it cannot be. `project get` prints what the server resolves and which source supplied it. Empty output is not an answer: an `@formio/mcp` too old to have the `project` command ignores these arguments, starts its stdio server, reads end-of-input and exits 0 with no output — a silent no-op that reads as success. Do not invent a URL — if the user has not given one, skip this and let the agent ask when a project is first needed.
