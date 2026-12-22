@@ -32,7 +32,7 @@ describe('the tool-selection runner', () => {
     ) as {
       scripts: Record<string, string>;
     };
-    expect(scripts['eval:tools']).toContain('--env-file-if-exists=../../.env');
+    expect(scripts['eval:tools']).toContain('--env-file-if-exists=.env');
     expect(readFileSync(join(here, 'run.ts'), 'utf8')).not.toMatch(/loadEnvFile|dotenv/);
   });
 
