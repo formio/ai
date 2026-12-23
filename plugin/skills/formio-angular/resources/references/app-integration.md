@@ -158,7 +158,7 @@ export class App {
 }
 ```
 
-Match whatever `ng new` actually emitted in this workspace — Angular 20+ generates `app.ts` / `app.html` plus a component stylesheet with class `App` and singular `styleUrl`; older workspaces use the `app.component.*` / `AppComponent` / `styleUrls` set. The stylesheet extension is NOT fixed: the CLI emits `app.css` unless the workspace was scaffolded with `--style=scss` (BOOTSTRAP leaves that choice to `angular-new-app`'s interview), so read the extension off the file on disk rather than copying `.scss` from this snippet — pointing `styleUrl` at a file that does not exist fails the build. Do not rename existing files to match this doc.
+Match whatever `ng new` actually emitted in this workspace — Angular 20+ generates `app.ts` / `app.html` plus a component stylesheet with class `App` and singular `styleUrl`; older workspaces use the `app.component.*` / `AppComponent` / `styleUrls` set. The stylesheet extension is NOT fixed: the CLI emits `app.css` unless the workspace was scaffolded with `--style=scss` (BOOTSTRAP's default, which the user can change), so read the extension off the file on disk rather than copying `.scss` from this snippet — pointing `styleUrl` at a file that does not exist fails the build. Do not rename existing files to match this doc.
 
 ### The app shell template — owned by AUTH, not by this file
 

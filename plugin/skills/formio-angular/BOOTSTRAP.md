@@ -1,4 +1,4 @@
-# BOOTSTRAP — install the Angular scaffolding skill and scaffold the workspace
+# BOOTSTRAP — scaffold the Angular workspace
 
 This document is loaded by the parent `formio-angular` skill during Phase 2. It is **not** a standalone skill — no frontmatter, no independent trigger. The parent reads it after SETUP has been approved and before CONFIG.
 
@@ -7,8 +7,8 @@ This document is loaded by the parent `formio-angular` skill during Phase 2. It 
 - [Why this phase exists](#why-this-phase-exists)
 - [When to skip this phase](#when-to-skip-this-phase)
 - [Step 1 — resolve the target Angular version from @formio/angular](#step-1--resolve-the-target-angular-version-from-formioangular)
-- [Step 2 — offer the Angular angular-new-app skill, then install it if the user agrees](#step-2--offer-the-angular-angular-new-app-skill-then-install-it-if-the-user-agrees)
-- [Step 3 — delegate to angular-new-app](#step-3--delegate-to-angular-new-app)
+- [Step 2 — settle the project name and the Angular version](#step-2--settle-the-project-name-and-the-angular-version)
+- [Step 3 — scaffold with the Angular CLI](#step-3--scaffold-with-the-angular-cli)
 - [Step 4 — confirm the workspace is ready for CONFIG](#step-4--confirm-the-workspace-is-ready-for-config)
 - [Step 5 — add Bootstrap 5 and Bootstrap Icons](#step-5--add-bootstrap-5-and-bootstrap-icons)
 - [Step 6 — pin change detection, then make the build and the tests pass](#step-6--pin-change-detection-then-make-the-build-and-the-tests-pass)
@@ -17,9 +17,7 @@ This document is loaded by the parent `formio-angular` skill during Phase 2. It 
 
 ## Why this phase exists
 
-`formio-angular` does not know how to scaffold an Angular workspace on its own, and it should not try. The Angular team ships a maintained skill library at [`angular/skills`](https://github.com/angular/skills) that already encodes the current best practices for `ng new`, workspace layout, build configuration, and CLI options. The preferred move is to offer to install one skill from it — `angular-new-app`, by name, never the whole repository — the first time `formio-angular` runs; the user decides, because an installed skill adds instructions this session follows. Workspace creation is then delegated to that skill. A user who declines gets the local `@angular/cli` fallback in Step 2 instead; either way the workspace exists before CONFIG. `formio-angular` picks the story back up at CONFIG, where it writes the Form.io-specific files (`config.ts`, `AuthModule`, resource NgModules) into the workspace the Angular skill just created.
-
-Doing it this way keeps the framework-agnostic `formio-application` → `formio-angular` (→ its resources branch, `./resources/RESOURCES.md`) chain focused on Form.io concerns, and leans on the Angular team's own skill for the Angular concerns.
+The Angular CLI owns the workspace: `ng new` encodes the Angular team's current layout, build configuration and options, and this skill never hand-writes one. BOOTSTRAP runs it at the major `@formio/angular` supports, in the NgModule shape the later phases edit. `formio-angular` picks the story back up at CONFIG, where it writes the Form.io-specific files (`config.ts`, `AuthModule`, resource NgModules) into that workspace.
 
 BOOTSTRAP also installs the Form.io SDKs (`@formio/angular`, `@formio/js`) and the Bootstrap 5 + Bootstrap Icons stylesheets that the Form.io renderer's default template assumes. All four are installed with caret ranges by default so ordinary `npm install` in the future picks up minor/patch releases automatically — a workspace whose own `.npmrc` configures a different save prefix keeps it, and the committed lockfile is what fixes the versions either way. Bootstrap can be opted out of by explicit user request; the Form.io SDK pair cannot — every downstream phase imports from them.
 
@@ -33,7 +31,7 @@ Skip BOOTSTRAP if any of the following hold at `workspaceRoot`:
 2. `package.json` exists and lists `@angular/core` as a dependency — same as above, slightly different detection signal (monorepos sometimes relocate `angular.json`).
 3. `formio-application` invoked you in handoff mode and the `workspacePath` it passed — which is `workspaceRoot` — already contains `angular.json`; trust the orchestrator's detection.
 
-If any of those hit, tell the user in one sentence: "Angular workspace already present at `<path>` — skipping BOOTSTRAP, continuing to CONFIG." Do not re-run `npx skills add` on a workspace that already exists; it is not destructive but it is noise.
+If any of those hit, tell the user in one sentence: "Angular workspace already present at `<path>` — skipping BOOTSTRAP, continuing to CONFIG." Never run `ng new` over a workspace that already exists.
 
 **Two parts of this phase still apply, and skipping them is what makes a later phase fail with no visible cause.**
 
@@ -84,13 +82,13 @@ npm view bootstrap-icons version
 
 Capture them as `BOOTSTRAP_VERSION` and `BOOTSTRAP_ICONS_VERSION` — again, the `@5` range prints every 5.x release, so take the last line. The `@5` selector keeps Bootstrap on the major the renderer targets; if it resolves nothing, stop and ask the user rather than installing a different major — Form.io's default template targets Bootstrap 5, and silently picking up Bootstrap 6+ would break the renderer.
 
-**If the registry is unreachable.** On an air-gapped or proxy-restricted host the queries above fail with a network error rather than an empty answer — the same kind of environment `formio-mcp-setup` keeps a documented offline path for. Do not substitute a CDN or any other URL for the registry, and do not guess a major. Work down this list and stop at the first step that answers:
+**If the registry is unreachable.** On an air-gapped or proxy-restricted host the queries above fail with a network error rather than an empty answer — so nothing below can assume it. Do not substitute a CDN or any other URL for the registry, and do not guess a major. Work down this list and stop at the first step that answers:
 
 1. **A manifest already on disk.** If the target directory or its parent workspace has `node_modules/@formio/angular/package.json`, read it with your file tools: its `version` is `FORMIO_ANGULAR_VERSION`, and its `peerDependencies['@angular/core']` carries the same range `npm view` would have printed, so `FORMIO_ANGULAR_SUPPORTED_MAJOR` is still the highest major in it. If `node_modules/@angular/core/package.json` is also present and its `version` is in that major, that full `MAJOR.MINOR.PATCH` is `FORMIO_ANGULAR_TARGET_VERSION`. Resolve `@formio/js`, `bootstrap`, and `bootstrap-icons` the same way from their own installed manifests where present. A file already on this machine is not a document fetched at run time — this is the offline equivalent of the registry query, not a way around it.
 2. **Ask the user for whatever step 1 did not answer.** Tell them in one line that the registry is unreachable, then ask in a single round for exactly the variables still unset: the `@formio/angular` version to install (`FORMIO_ANGULAR_VERSION`), the Angular version to target (`FORMIO_ANGULAR_TARGET_VERSION`), the `@formio/js` version to install alongside it (`FORMIO_JS_VERSION`), and the Bootstrap 5 and Bootstrap Icons versions (`BOOTSTRAP_VERSION`, `BOOTSTRAP_ICONS_VERSION`). Use what they give you verbatim; do not round any of it up to a newer major. If they name only a major rather than a full version for Angular, set `FORMIO_ANGULAR_TARGET_VERSION` to that major alone — `ng new` and `@angular/cli@<major>` both accept a bare major, and inventing a `.MINOR.PATCH` nobody named would pin the workspace to a release that may not exist.
 
    Two of the six are then set from those answers rather than asked for separately:
-   - `FORMIO_ANGULAR_SUPPORTED_MAJOR` is the major of the `FORMIO_ANGULAR_TARGET_VERSION` the user named — both `21.2.24` and a bare `21` give `21`. That is not a guessed major; it is the major the user chose, and it is the value Step 2's `@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>` fallback, Step 3's CLI flag, Step 4's `@angular/core` check, and the approval summary all read. Only the reverse derivation stays forbidden: never build a target version out of a major by appending `.MINOR.PATCH`.
+   - `FORMIO_ANGULAR_SUPPORTED_MAJOR` is the major of the `FORMIO_ANGULAR_TARGET_VERSION` the user named — both `21.2.24` and a bare `21` give `21`. That is not a guessed major; it is the major the user chose, and it is the value Step 3's `@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>` command, Step 4's `@angular/core` check, and the approval summary all read. Only the reverse derivation stays forbidden: never build a target version out of a major by appending `.MINOR.PATCH`.
    - `BOOTSTRAP_VERSION` and `BOOTSTRAP_ICONS_VERSION` are `null` when the user cannot name them. That is the same state as the Step 1 opt-out, so Step 5 skips its install and its `angular.json` edits. Tell the user in one line that submission forms will render unstyled until Bootstrap is added, and report it in the approval summary as `skipped — registry unreachable`, never as a version.
 
    Never fill any of the six in yourself, and never carry an unresolved placeholder into a command: a literal `@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>` on the command line installs nothing, and an invented major fails at CONFIG after `ng new` has already written the tree.
@@ -114,53 +112,26 @@ Never guess an Angular major, and never read a package manifest from a CDN or an
 
 **Opt-out:** if the user has explicitly said they do NOT want Bootstrap (e.g., "use Material", "skip Bootstrap", "I'll style it myself"), skip the two Bootstrap queries above and set `BOOTSTRAP_VERSION` + `BOOTSTRAP_ICONS_VERSION` to `null`. Step 5 will then skip its install and `angular.json` edits entirely. The default stays on Bootstrap 5 because the Form.io renderer's default template is Bootstrap 5 and unstyled forms are a bad first impression — an override needs a real user signal.
 
-## Step 2 — offer the Angular `angular-new-app` skill, then install it if the user agrees
+## Step 2 — settle the project name and the Angular version
 
-Scaffolding is delegated to the Angular team's own `angular-new-app` skill, which arrives by installing it from their skill repository. That install writes a skill into the user's agent configuration, and that skill then directs this session — so it is the user's call, not yours, and it needs an explicit yes before anything runs.
+Step 3's command names both:
 
-First show what the repository contains. `--list` installs nothing and needs no approval of its own — its banner may say "installing non-interactively", which describes the CLI's mode, not an install:
+- **Project name.** Derive it from the Project URL's sub-domain or first path segment when there is one (`https://foo.form.io` gives `foo`), otherwise use the directory's own name. Show it to the user before running anything: `--directory .` writes it permanently into `angular.json` and `package.json`.
+- **Angular version.** The major resolved in Step 1. Never run the CLI without it: an unversioned `@angular/cli` scaffolds the newest Angular, which `@formio/angular` may not support yet, and the install in Step 4 then fails.
 
-```bash
-npx skills add https://github.com/angular/skills --list
-```
+## Step 3 — scaffold with the Angular CLI
 
-Then ask once, showing the exact command you would run and where it comes from:
-
-```bash
-npx skills add https://github.com/angular/skills --skill angular-new-app -a <agent> -y
-```
-
-State three things with the offer: the source is the Angular team's official repository on GitHub (`angular/skills`), exactly one skill is installed from it — `angular-new-app`, which the user has just seen in the listing — and the installed skill becomes instructions this session follows. Then wait for an answer.
-
-**If the user agrees**, run it exactly once per session, before invoking `angular-new-app`, and report what it installed.
-
-- `--skill angular-new-app` names the one skill this flow needs. Never widen it: the CLI's `--all` is shorthand for `--skill '*' --agent '*' -y`, which puts every skill in the repository into every agent's directory and silently discards the `-a <agent>` selection below.
-- `-a <agent>` is the client you are actually running in — substitute it (`claude-code`, `cursor`, `codex`, `copilot`, …) so the skill registers where this session will look for it. If you cannot determine the running client, omit the flag entirely: the default target is the universal `.agents/skills/` directory, which Cursor, Codex, and Copilot all read, and which Claude Code reads through a symlink. Never hardcode one client. Run the command from `workspaceRoot` and stay there — those directories are where the CLI writes, not somewhere to move the shell to, and a session that walks into one scaffolds the user's application inside their agent configuration.
-- `-y` accepts the default install location and any prompts the `skills` CLI emits. It does not stand in for the user's approval above — that approval is what allows the command to run at all.
-- If the command fails, never retry it against a different source. No other repository, fork, or mirror stands in for `angular/skills`, and no hand-assembled copy of those skills stands in for the CLI that installs them.
-
-**If the user declines — or the install fails and they do not want to retry — scaffold the workspace locally instead.** Run the Angular CLI directly, pinned to the major resolved in Step 1, in the target directory:
+Show the user the command and wait for their approval. If they prefer another stylesheet language, change `--style`:
 
 ```bash
-cd "<workspaceRoot>" && npx -y @angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR> new <project-name> --directory . --routing --style=scss --no-standalone
+cd "<workspaceRoot>" && npx -y @angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR> new <project-name> --directory . --routing --style=scss --no-standalone --defaults
 ```
 
-`--no-standalone` makes the CLI generate the NgModule shape every later phase edits — `app-module.ts`, `app-routing-module.ts`, and `platformBrowser().bootstrapModule(AppModule)` in `main.ts` — so this path never needs Step 4's conversion. `--directory .` is relative, so the `cd` in front of it is what decides where the workspace lands. Substitute the absolute `workspaceRoot` there; do not run the command bare and trust the shell to already be in the right place.
+- `--directory .` is relative, so the `cd` in front of it decides where the workspace lands. Substitute the absolute `workspaceRoot` there; do not run the command bare and trust the shell to already be in the right place.
+- `--no-standalone` makes the CLI generate the NgModule shape every later phase edits: `app-module.ts`, `app-routing-module.ts`, and `platformBrowser().bootstrapModule(AppModule)` in `main.ts`.
+- `--defaults` answers the CLI's remaining prompts, which a session without a terminal cannot.
 
-Show the command and get approval for it too, then continue at Step 4 — Step 3 does not apply, because there is no `angular-new-app` to delegate to. The delegated path stays the default because the Angular team's skill encodes current `ng new` practice and keeps up with it; this fallback exists so declining a third-party skill install never leaves the user stuck, not because the two are equivalent.
-
-## Step 3 — delegate to `angular-new-app`
-
-Skip this step entirely when Step 2 took the local `@angular/cli` fallback — there is no `angular-new-app` to call. **Two things it would have decided still need deciding**, because the fallback command names them: the project name (same rule as below — derive it from the Project URL's first path or sub-domain segment when there is one, otherwise use the directory's own name, and never invent one the user has not seen, since `--directory .` writes it permanently into `angular.json` and `package.json`), and the Angular version, which the command already carries as `@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>`. Otherwise, once the install succeeds, invoke the `angular-new-app` skill to create the Angular workspace at `workspaceRoot` — the captured absolute path, never the shell's current directory. The skill is designed to handle its own interview — routing (yes/no), stylesheet choice (CSS/SCSS/etc.), strict mode, and anything else `ng new` accepts — so you do NOT re-ask those questions on its behalf.
-
-What to pass to `angular-new-app`:
-
-- **Working directory:** `workspaceRoot`, the absolute path Pre-flight captured and SETUP stashed. Pass that string. Do not pass `.`, do not pass a path relative to anything, and do not re-read the shell's current directory to fill this in — that is the value a stray `cd` corrupts.
-- **Project name (if asked):** offer a name derived from the Form.io `Project URL`'s subdomain if the user gave one (e.g., `https://foo.form.io` → `foo`). Otherwise let `angular-new-app` default to the directory name.
-- **Angular version (critical):** pass the `FORMIO_ANGULAR_TARGET_VERSION` resolved in Step 1 — the latest patch of the highest Angular major `@formio/angular` supports, or, on the offline path, a bare major the user named. Either form is valid here: `@angular/cli@<major>` resolves the newest CLI in that major, so pass a bare major through unchanged rather than padding it to `<major>.0.0`. If `angular-new-app` exposes a version / CLI-version option, use it; if it shells out to `@angular/cli` and takes CLI flags, pass `@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>` so `npx` resolves the matching CLI major before running `ng new`. Always target the newest Angular `@formio/angular` supports; the only thing to avoid is an even-newer Angular major that `@formio/angular` has not yet declared, which would break `npm install` at Step 4.
-- **Intent note:** "This workspace will be wired against `@formio/angular@<version>`, which supports Angular `<major>`. The Form.io integration (config, auth, resource NgModules) is generated in subsequent phases by `formio-angular` and its resources branch at `./resources/RESOURCES.md`." The Angular skill does not need this for correctness, but surfacing it keeps the flow transparent to the user watching the transcript.
-
-Do not override `angular-new-app`'s approval gates — it runs its own, and layering a second one on top is confusing. When `angular-new-app` reports success and the workspace exists on disk, BOOTSTRAP is done.
+If the command fails, relay its error and stop. Do not hand-write the workspace instead.
 
 ## Step 4 — confirm the workspace is ready for CONFIG
 
@@ -175,7 +146,7 @@ Check them at that absolute path, spelled out. A check written against "the work
 
 ### Which bootstrap shape landed
 
-Every later phase — CONFIG's provider registration, AUTH's `AuthModule` import, and every resource module the resources branch generates — edits `src/app/app-module.ts`, and the skill's stance is NgModules with `standalone: false`. Recent Angular CLI versions scaffold a **standalone** application by default: `app.config.ts` with `ApplicationConfig` providers, a standalone root component, and no `app-module.ts` at all. The CLI fallback's `--no-standalone` avoids that, but nothing this phase passes to `angular-new-app` reliably does, so detect the shape rather than assuming it. A workspace generated before Angular 20 names the same files `app.module.ts` and `app-routing.module.ts`; treat those as the NgModule shape too, and edit them under their own names wherever a later phase says `app-module.ts` or `app-routing-module.ts` — never rename the user's files to match this document.
+Every later phase — CONFIG's provider registration, AUTH's `AuthModule` import, and every resource module the resources branch generates — edits `src/app/app-module.ts`, and the skill's stance is NgModules with `standalone: false`. Recent Angular CLI versions scaffold a **standalone** application by default: `app.config.ts` with `ApplicationConfig` providers, a standalone root component, and no `app-module.ts` at all. Step 3's `--no-standalone` avoids that, but a workspace the user scaffolded another way may have it, so detect the shape rather than assuming it. A workspace generated before Angular 20 names the same files `app.module.ts` and `app-routing.module.ts`; treat those as the NgModule shape too, and edit them under their own names wherever a later phase says `app-module.ts` or `app-routing-module.ts` — never rename the user's files to match this document.
 
 - **`app-module.ts` (or `app.module.ts`) present.** Nothing to do; continue.
 - **`app.config.ts` present and no `app-module.ts`.** Convert the bootstrap here, in BOOTSTRAP, so every later phase finds the file it expects. This is a real change to the user's new workspace, so show it and get approval first — it is small, and it is the alternative to five phases of conditional edits.
@@ -200,7 +171,7 @@ Every later phase — CONFIG's provider registration, AUTH's `AuthModule` import
 
   Say in one line what you changed and why: the generated Form.io wiring is NgModule-based, so the workspace's bootstrap has to be too.
 
-If `angular.json` is missing, or neither bootstrap shape is present, something went wrong inside the scaffolding step (`angular-new-app`, or the `@angular/cli` fallback) or the follow-up install. Do not patch around it; stop BOOTSTRAP and ask the user whether they want to retry, switch to an existing workspace, or abort. If `@angular/core` in the generated `package.json` is a different major than `FORMIO_ANGULAR_SUPPORTED_MAJOR`, the `angular-new-app` invocation did not honor the version pin — stop and surface the mismatch before continuing. If the Form.io entries landed as exact pins or `~` ranges, that is the workspace's configured save prefix at work — leave them, as long as the version they name is the one Step 1 resolved.
+If `angular.json` is missing, or neither bootstrap shape is present, something went wrong in the Angular CLI's run or the follow-up install. Do not patch around it; stop BOOTSTRAP and ask the user whether they want to retry, switch to an existing workspace, or abort. If `@angular/core` in the generated `package.json` is a different major than `FORMIO_ANGULAR_SUPPORTED_MAJOR`, the CLI did not run at the pinned major — stop and surface the mismatch before continuing. If the Form.io entries landed as exact pins or `~` ranges, that is the workspace's configured save prefix at work — leave them, as long as the version they name is the one Step 1 resolved.
 
 ### Which package manager this workspace uses
 
@@ -229,7 +200,7 @@ With npm's default save prefix the resulting `package.json` entries come out as 
 }
 ```
 
-Run this from `workspaceRoot` — the directory `angular-new-app` created the workspace in — either by giving `npm` that path or by prefixing `cd "<workspaceRoot>" && `. Caret is the default because npm's own save-prefix writes `^` already. It is a default, not a rule to enforce: if the workspace has configured `save-prefix=~` or `save-exact=true` in its `.npmrc`, that is the user's decision for their project, and the entries come out as `~` ranges or exact pins — do not pass a `--save-prefix` to override it, and do not edit the entries afterwards. What fixes the installed versions is the committed lockfile, whatever the range spelling in `package.json`; after the install, open `package.json` and verify only that both entries name `FORMIO_ANGULAR_VERSION` and `FORMIO_JS_VERSION`. The lockfile only pins if it is committed: confirm the install wrote the workspace's lockfile and that it is tracked, and use `npm ci` (or the package manager's frozen-lockfile install) wherever the workspace is built from a clean checkout.
+Run this from `workspaceRoot` — the directory the CLI created the workspace in — either by giving `npm` that path or by prefixing `cd "<workspaceRoot>" && `. Caret is the default because npm's own save-prefix writes `^` already. It is a default, not a rule to enforce: if the workspace has configured `save-prefix=~` or `save-exact=true` in its `.npmrc`, that is the user's decision for their project, and the entries come out as `~` ranges or exact pins — do not pass a `--save-prefix` to override it, and do not edit the entries afterwards. What fixes the installed versions is the committed lockfile, whatever the range spelling in `package.json`; after the install, open `package.json` and verify only that both entries name `FORMIO_ANGULAR_VERSION` and `FORMIO_JS_VERSION`. The lockfile only pins if it is committed: confirm the install wrote the workspace's lockfile and that it is tracked, and use `npm ci` (or the package manager's frozen-lockfile install) wherever the workspace is built from a clean checkout.
 
 ## Step 5 — add Bootstrap 5 and Bootstrap Icons
 
@@ -264,10 +235,10 @@ Then wire the stylesheets into `angular.json` so the Angular build pipeline bund
 
 Notes on why these exact paths:
 
-- `bootstrap/dist/css/bootstrap.min.css` is the pre-compiled Bootstrap 5 CSS bundle; using the SCSS entry point (`bootstrap/scss/bootstrap`) would require an SCSS workspace, which the user may not have chosen in `angular-new-app`'s stylesheet interview. The compiled CSS works for both CSS and SCSS workspaces.
+- `bootstrap/dist/css/bootstrap.min.css` is the pre-compiled Bootstrap 5 CSS bundle; using the SCSS entry point (`bootstrap/scss/bootstrap`) would require an SCSS workspace, which the user may not have chosen in Step 3. The compiled CSS works for both CSS and SCSS workspaces.
 - `bootstrap-icons/font/bootstrap-icons.css` registers the `bi bi-*` class family and ships the webfont; this is the same entry point the Bootstrap Icons docs recommend for non-SCSS consumers.
 - **Do NOT add `@formio/js/dist/formio.form.css` here — `@formio/angular` already supplies it.** Its `FormioComponent` declares `styleUrls: ['.../@formio/js/dist/formio.form.min.css']` with `encapsulation: ViewEncapsulation.None`, and ng-packagr inlines that stylesheet into the published FESM bundle. `ViewEncapsulation.None` is what makes it work: the styles are emitted globally, so they reach the DOM the renderer builds imperatively, which scoped component styles never would. Adding the file to `angular.json` would ship a second copy of the same stylesheet for no benefit. This is a real difference between the frameworks — `@formio/react` ships no CSS at all and its applications must import the stylesheet explicitly, which is why `formio-react/BOOTSTRAP.md` requires exactly what this document forbids.
-- None of these go into `main.ts` or an `@import` in `styles.css` — the `angular.json` `styles` array is the Angular-native place to add workspace-wide stylesheets and is what `angular-new-app` expects.
+- None of these go into `main.ts` or an `@import` in `styles.css` — the `angular.json` `styles` array is the Angular-native place to add workspace-wide stylesheets and is what the Angular CLI expects.
 
 Do NOT add Bootstrap's JavaScript bundle (`bootstrap.bundle.min.js` via `angular.json`'s `scripts` array). The Form.io renderer does not depend on Bootstrap's JS behaviors (dropdowns, modals, tooltips), and pulling the JS in would conflict with Angular's own DOM management. If a future resource module needs a Bootstrap JS feature, the resources branch (`./resources/RESOURCES.md`) can add it on a per-module basis.
 
@@ -277,7 +248,7 @@ After editing `angular.json`, re-run a clean install (with the workspace's own p
 
 ## Step 6 — pin change detection, then make the build and the tests pass
 
-A generated app must **pin its change-detection mode explicitly** rather than inherit whatever `angular-new-app` / the CLI happened to default to — that default has drifted across Angular releases, which would make generated apps non-deterministic. Because the skill always targets the latest Angular `@formio/angular` supports (Step 1), the app uses **zoneless** change detection. From Angular 21 on, `ng new` is zoneless by default — it installs no `zone.js` and writes no `polyfills` entry — so on Angular 21 and later the provider below states the mode rather than changing it. `@formio/angular` is change-detection-mode agnostic, so pinning zoneless is safe; pinning it _explicitly_ is what makes the result deterministic.
+A generated app must **pin its change-detection mode explicitly** rather than inherit whatever the CLI happened to default to — that default has drifted across Angular releases, which would make generated apps non-deterministic. Because the skill always targets the latest Angular `@formio/angular` supports (Step 1), the app uses **zoneless** change detection. From Angular 21 on, `ng new` is zoneless by default — it installs no `zone.js` and writes no `polyfills` entry — so on Angular 21 and later the provider below states the mode rather than changing it. `@formio/angular` is change-detection-mode agnostic, so pinning zoneless is safe; pinning it _explicitly_ is what makes the result deterministic.
 
 ### 6a. Wire zoneless
 
@@ -476,7 +447,7 @@ Every later phase that invokes `frontend-design` prepends this brief to the prom
 
 ## The approval gate
 
-BOOTSTRAP's gate covers what happens outside `angular-new-app`. Creating the workspace tree is gated inside that skill's own approval, but Steps 4 through 6 are not: the package installs, the `angular.json` `styles` edits, the change-detection provider, and any bootstrap conversion from Step 4 all land before this gate prints. So the gate is where the user reviews those, and the summary below has to name them rather than only reporting that a workspace exists. After Steps 1–7 succeed, print a one-block summary and pause for acknowledgement:
+The user approved creating the workspace in Step 3, but not what Steps 4 through 6 did to it: the package installs, the `angular.json` `styles` edits, the change-detection provider, and any bootstrap conversion from Step 4 all land before this gate prints. So the gate is where the user reviews those, and the summary below has to name them rather than only reporting that a workspace exists. After Steps 1–7 succeed, print a one-block summary and pause for acknowledgement:
 
 ```
 Bootstrap complete
@@ -486,7 +457,7 @@ Bootstrap complete
   Angular pinned to:        <FORMIO_ANGULAR_TARGET_VERSION>  (latest patch in major)
   Bootstrap version:        <BOOTSTRAP_VERSION>              (or "skipped — user opted out" / "skipped — registry unreachable")
   Bootstrap Icons version:  <BOOTSTRAP_ICONS_VERSION>        (or "skipped — user opted out" / "skipped — registry unreachable")
-  Angular skill installed:  angular-new-app at <path reported by npx>  (or "skipped — user declined; scaffolded with @angular/cli")
+  Scaffolded with:          @angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>
   Package manager:          <PACKAGE_MANAGER>
   Workspace:                <absolute workspace path>
   Key files:                angular.json, src/app/app-module.ts, vitest.config.ts, src/test-setup.ts
@@ -505,7 +476,11 @@ Bootstrap complete
     node_modules/bootstrap/dist/css/bootstrap.min.css
     node_modules/bootstrap-icons/font/bootstrap-icons.css
 
+For better results in the Angular code you write beyond this build, consider the Angular team's own agent skills.
+
 Continuing to CONFIG — I'll generate src/app/config.ts and wire it into AppModule. Proceed?
 ```
+
+The line about the Angular team's skills is a suggestion to the user, printed once. Do not install them, and do not wait for an answer to it: nothing in this skill needs them.
 
 If the user declines, stop. They may want to inspect the freshly-scaffolded workspace before any Form.io-specific code lands in it.
