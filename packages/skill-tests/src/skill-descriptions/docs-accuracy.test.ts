@@ -10,12 +10,21 @@ import { describe, expect, it } from 'vitest';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const read = (path: string) => readFileSync(join(repoRoot, path), 'utf8');
 
-/** Every committed markdown page that speaks for the current release. */
+/**
+ * Every committed markdown page that speaks for the current release. The pages in
+ * scripts/claude-directory/ link from where the build puts them, so
+ * claude-directory.test.ts checks their links in the built tree.
+ */
 const docs = execFileSync('git', ['ls-files', '*.md'], { cwd: repoRoot, encoding: 'utf8' })
   .split('\n')
   .filter(Boolean)
   .filter((path) => existsSync(join(repoRoot, path)))
-  .filter((path) => !/^openspec\/|CHANGELOG\.md$|^\.changeset\/|\/fixtures\/|opsx/.test(path));
+  .filter(
+    (path) =>
+      !/^openspec\/|CHANGELOG\.md$|^\.changeset\/|\/fixtures\/|opsx|^scripts\/claude-directory\//.test(
+        path
+      )
+  );
 
 const withoutFences = (text: string) => text.replace(/^ *```[\s\S]*?^ *```/gm, '');
 

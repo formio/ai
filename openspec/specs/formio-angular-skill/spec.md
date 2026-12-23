@@ -261,31 +261,19 @@ Eval artifact paths SHALL remain `.eval-artifacts/formio-angular-resources/` in 
 - **WHEN** the harness's `grade.py` and `README.md` are inspected
 - **THEN** every repository path they reference exists
 
-### Requirement: BOOTSTRAP installs one named Angular skill, never the repository
+### Requirement: BOOTSTRAP scaffolds with the Angular CLI and installs no other skill
 
-`plugins/formio-ai/skills/formio-angular/BOOTSTRAP.md` Step 2 SHALL install exactly the `angular-new-app` skill from `https://github.com/angular/skills` using the `skills` CLI's `--skill` flag: `npx skills add https://github.com/angular/skills --skill angular-new-app -a <agent> -y`. The `--all` flag SHALL NOT appear in any markdown file under `plugins/formio-ai/skills/formio-angular/`, because the CLI defines it as shorthand for `--skill '*' --agent '*' -y`, which installs every skill in the repository into every agent's directory and silently discards the `-a <agent>` selection.
+`plugins/formio-ai/skills/formio-angular/BOOTSTRAP.md` SHALL create the workspace by running the Angular CLI at the major resolved in Step 1, after showing the user the command and getting their approval: `npx -y @angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR> new <project-name> --directory . --routing --style=scss --no-standalone --defaults`. No document under `plugins/formio-ai/skills/formio-angular/` SHALL tell the agent to install another skill or to follow one fetched during the session. The approval summary MAY suggest the Angular team's own skills to the user, and SHALL NOT install them or wait for an answer about them.
 
-Before asking for approval, the step SHALL show the repository's contents with `npx skills add https://github.com/angular/skills --list`, so the user approves a named skill they have seen listed. The offer SHALL state three things: the source is the Angular team's official repository, exactly one skill named `angular-new-app` is installed, and the installed skill becomes instructions this session follows. `SKILL.md`'s BOOTSTRAP summary SHALL describe the same scoped install.
+#### Scenario: Pinned CLI command
 
-The repository SHALL NOT be pinned to a commit SHA in the skill text: a SHA written into a shipped skill goes stale and breaks the install, and the named-skill scope, the `--list` preview, and the explicit approval gate are the controls this skill applies.
+- **WHEN** `BOOTSTRAP.md` Step 3 is inspected
+- **THEN** its command names `@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>`, `--no-standalone` and `--defaults`
 
-#### Scenario: Scoped install command
+#### Scenario: No skill install in the skill family
 
-- **WHEN** `BOOTSTRAP.md` Step 2 is inspected
-- **THEN** it contains `--skill angular-new-app`
-- **AND** it contains `-a <agent>`
-- **AND** it contains a `--list` preview invocation before the approval question
-
-#### Scenario: --all banned across the skill family
-
-- **WHEN** any `plugins/formio-ai/skills/formio-angular/**/*.md` contains the token `--all`
+- **WHEN** any `plugins/formio-ai/skills/formio-angular/**/*.md` tells the agent to run `skills add`
 - **THEN** the `formio-angular` flow-contracts suite fails naming the file
-
-#### Scenario: Offer names one skill
-
-- **WHEN** the offer paragraph in `BOOTSTRAP.md` is inspected
-- **THEN** it names `angular-new-app` as the only skill installed
-- **AND** it no longer states that every skill in the repository is installed
 
 ### Requirement: Form.io and Bootstrap installs respect the workspace's configured save prefix
 

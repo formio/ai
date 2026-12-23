@@ -74,7 +74,7 @@ describe('the claude-directory tree', () => {
     );
   });
 
-  it('changes no skill file but the two that install or launch the server through npx', () => {
+  it('changes no skill file but the setup skill’s two and the extension catalog', () => {
     const skills = path.join(SOURCE, 'skills');
     expect(filesUnder(path.join(plugin, 'skills'))).toEqual(filesUnder(skills));
     const changed = filesUnder(skills).filter(
@@ -84,6 +84,7 @@ describe('the claude-directory tree', () => {
           .equals(fs.readFileSync(path.join(plugin, 'skills', file)))
     );
     expect(changed).toEqual([
+      'formio-extensions/SKILL.md',
       'formio-mcp-setup/SKILL.md',
       'formio-mcp-setup/references/project-urls.md',
     ]);
@@ -106,6 +107,45 @@ describe('the claude-directory tree', () => {
         )
       );
     expect(offending).toEqual([]);
+  });
+
+  it('suggests extensions by name, with no command or address that installs one', () => {
+    const offending = filesUnder(plugin)
+      .filter((file) => file.endsWith('.md'))
+      .filter((file) => /skills add|plugin (install|add)|marketplace add/.test(read(file)));
+    expect(offending).toEqual([]);
+
+    const catalog = read('skills/formio-extensions/SKILL.md');
+    expect(catalog).toContain('| Extension | Skill | Covers |\n');
+    expect(catalog).toMatch(/^\| Universal Agent Gateway \(UAG\) \| `formio-uag` \| [^|]+ \|$/m);
+    expect(catalog).toContain('`formio-ai-uag`');
+    expect(catalog).not.toMatch(/install column|install route/);
+    expect(catalog).toContain('Do not run the install yourself');
+  });
+
+  it('links only to files it holds', () => {
+    const broken = filesUnder(plugin)
+      .filter((file) => file.endsWith('.md'))
+      .flatMap((file) =>
+        [
+          ...read(file)
+            .replace(/^ *```[\s\S]*?^ *```/gm, '')
+            .matchAll(/\]\((\.{1,2}\/[^)\s#]+)/g),
+        ]
+          .map((match) => path.join(plugin, path.dirname(file), match[1]))
+          .filter((linked) => !linked.startsWith(plugin) || !fs.existsSync(linked))
+          .map((linked) => `${file}: ${path.relative(plugin, linked)}`)
+      );
+    expect(broken).toEqual([]);
+  });
+
+  it('names in its README every host the login page loads from', () => {
+    const auth = read('server/auth.js');
+    const hosts = [...auth.matchAll(/(?:href|src|url)(?:=|: )["']https:\/\/([^/"']+)/g)].map(
+      (match) => match[1]
+    );
+    expect(hosts.length).toBeGreaterThan(0);
+    expect([...new Set(hosts)].filter((host) => !read('README.md').includes(host))).toEqual([]);
   });
 
   it('keeps the setup skill’s route for a forced pair, on the bundled server', () => {

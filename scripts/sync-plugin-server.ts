@@ -59,6 +59,8 @@ interface PackageJson {
 }
 
 interface ClosurePackage {
+  /** Where npm installs it: `node_modules/a`, or `node_modules/b/node_modules/a`. */
+  location: string;
   name: string;
   version: string;
   /** The snapshot key, with pnpm's peer suffix, that describes its dependencies. */
@@ -93,39 +95,59 @@ function importerOf(lock: PnpmLock, importer: string) {
   return entry;
 }
 
+/** The locations Node searches for a dependency of the package at `from`, nearest first. */
+function searchPath(from: string, name: string): string[] {
+  const parents = from === '' ? [] : from.split('/node_modules/');
+  const nested = parents.map((_, i) =>
+    [...parents.slice(0, parents.length - i), name].join('/node_modules/')
+  );
+  return [...nested, `node_modules/${name}`];
+}
+
 /**
- * Every package the importer's runtime dependencies reach, one per name. A name
- * resolved to two versions throws: the lockfile is flat, and picking one would
- * install a version the other dependent was not tested with.
+ * Every package the importer's runtime dependencies reach, where npm installs it.
+ * The first version of a name found is shared from the root; a dependent that pnpm
+ * resolved to another version gets that one nested under itself. All of a package's
+ * dependencies are placed before any of theirs, so nothing placed later comes
+ * between a package and a version already found for it.
  */
 export function runtimeClosure(lock: PnpmLock, importer: string): ClosurePackage[] {
   const direct = Object.entries(importerOf(lock, importer).dependencies ?? {});
   const found = new Map<string, ClosurePackage>();
 
-  const visit = (name: string, ref: string, optional: boolean): void => {
+  const place = (from: string, name: string, ref: string, optional: boolean) => {
+    const search = searchPath(from, name);
     const version = bareVersion(ref);
-    const seen = found.get(name);
-    if (seen && seen.version !== version) {
-      throw new Error(
-        `${name} resolves to both ${seen.version} and ${version}; ` +
-          'a flat plugin lockfile can hold one version of each package.'
-      );
+    const nearest = search.map((location) => found.get(location)).find(Boolean);
+    if (nearest?.version === version) {
+      if (optional || !nearest.optional) return [];
+      const required = { ...nearest, optional: false };
+      found.set(nearest.location, required);
+      return [required];
     }
-    if (seen && (optional || !seen.optional)) {
-      return;
-    }
-    found.set(name, { name, version, ref, optional });
-    const snapshot = lock.snapshots?.[snapshotKey(name, ref)] ?? {};
-    Object.entries(snapshot.dependencies ?? {}).forEach(([dep, depRef]) =>
-      visit(dep, depRef, optional)
-    );
-    Object.entries(snapshot.optionalDependencies ?? {}).forEach(([dep, depRef]) =>
-      visit(dep, depRef, true)
-    );
+    const location = nearest ? search[0] : `node_modules/${name}`;
+    const placed = { location, name, version, ref, optional };
+    found.set(location, placed);
+    return [placed];
   };
 
-  direct.forEach(([name, { version }]) => visit(name, version, false));
-  return [...found.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const dependenciesOf = ({ location, name, ref, optional }: ClosurePackage) => {
+    const snapshot = lock.snapshots?.[snapshotKey(name, ref)] ?? {};
+    return [
+      ...Object.entries(snapshot.dependencies ?? {}).flatMap(([dep, depRef]) =>
+        place(location, dep, depRef, optional)
+      ),
+      ...Object.entries(snapshot.optionalDependencies ?? {}).flatMap(([dep, depRef]) =>
+        place(location, dep, depRef, true)
+      ),
+    ];
+  };
+
+  const visit = (level: ClosurePackage[]): void => {
+    if (level.length > 0) visit(level.flatMap(dependenciesOf));
+  };
+  visit(direct.flatMap(([name, { version }]) => place('', name, version, false)));
+  return [...found.values()].sort((a, b) => a.location.localeCompare(b.location, 'en'));
 }
 
 /** The server's runtime dependencies, each at the exact version pnpm resolved. */
@@ -189,7 +211,7 @@ function lockEntry(lock: PnpmLock, pkg: ClosurePackage): LockEntry {
   );
 }
 
-/** The lockfile Claude Code installs from: lockfile v3, flat, registry-only. */
+/** The lockfile Claude Code installs from: lockfile v3, registry-only. */
 export function pluginLockfile(
   lock: PnpmLock,
   importer: string,
@@ -212,10 +234,7 @@ export function pluginLockfile(
     packages: {
       '': root,
       ...Object.fromEntries(
-        runtimeClosure(lock, importer).map((pkg) => [
-          `node_modules/${pkg.name}`,
-          lockEntry(lock, pkg),
-        ])
+        runtimeClosure(lock, importer).map((pkg) => [pkg.location, lockEntry(lock, pkg)])
       ),
     },
   };

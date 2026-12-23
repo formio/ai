@@ -11,6 +11,8 @@
 // - Claude Code's files only. The other clients' manifests, their mcp.json and
 //   the changelog have no reader here.
 // - The icon at .claude-plugin/icon.png.
+// - No command or address that installs another plugin. formio-extensions names
+//   the extension and suggests installing it; README.md is where the user finds it.
 // - No text that adds an MCP server. The plugin declares and starts its own, so
 //   formio-mcp-setup's configuration steps, written for skills installed without
 //   a plugin, are replaced by steps that get the bundled server running.
@@ -37,6 +39,9 @@ const LISTED_PATH = 'plugin';
 const COPIED = ['.claude-plugin', 'package.json', 'package-lock.json', 'server', 'skills'];
 const ICON = '.claude-plugin/icon.png';
 const PROJECT_URLS = 'skills/formio-mcp-setup/references/project-urls.md';
+const EXTENSIONS = 'skills/formio-extensions/SKILL.md';
+const INSTALL_COLUMN = /\binstall$/;
+const OFFER_STEP = /^2\. Offer the extension by the same route .*$/gm;
 const FORCED_PAIR_PARAGRAPH = /^The first row is enforced, not merely derived:.*$/gm;
 
 const replacement = (name: string): string =>
@@ -63,6 +68,35 @@ function directoryProjectUrls(source: string): string {
   return source.replace(FORCED_PAIR_PARAGRAPH, () => text);
 }
 
+/** The catalog without its install columns, and with the step that reads them replaced. */
+function directoryExtensions(source: string): string {
+  const lines = source.split('\n');
+  const cellsOf = (line: string): string[] => line.slice(1, -1).split('|');
+  const header = lines.find((line) => line.startsWith('| Extension |'));
+  const kept = cellsOf(header ?? '').flatMap((cell, i) =>
+    INSTALL_COLUMN.test(cell.trim()) ? [] : [i]
+  );
+  const steps = source.match(OFFER_STEP)?.length ?? 0;
+  if (kept.length !== 3 || steps !== 1) {
+    throw new Error(
+      `${EXTENSIONS}'s registry table or its "Offer the extension" step has changed; ` +
+        'update scripts/claude-directory/extensions-offer.md and this script together.'
+    );
+  }
+  const offer = replacement('extensions-offer.md').trim();
+  return lines
+    .map((line) =>
+      line.startsWith('|')
+        ? `|${cellsOf(line)
+            .filter((_, i) => kept.includes(i))
+            .join('|')}|`
+        : line
+    )
+    .join('\n')
+    .replace('; an install column says how to add it in that client', '')
+    .replace(OFFER_STEP, () => offer);
+}
+
 /** Writes the branch's whole tree into an empty or absent directory. */
 export function buildDirectoryTree(out: string): void {
   const plugin = path.join(out, LISTED_PATH);
@@ -85,6 +119,9 @@ export function buildDirectoryTree(out: string): void {
   );
   const projectUrls = path.join(plugin, PROJECT_URLS);
   fs.writeFileSync(projectUrls, directoryProjectUrls(fs.readFileSync(projectUrls, 'utf8')));
+
+  const extensions = path.join(plugin, EXTENSIONS);
+  fs.writeFileSync(extensions, directoryExtensions(fs.readFileSync(extensions, 'utf8')));
 
   fs.writeFileSync(path.join(plugin, 'README.md'), replacement('plugin-readme.md'));
   fs.writeFileSync(path.join(out, 'README.md'), replacement('branch-readme.md'));
