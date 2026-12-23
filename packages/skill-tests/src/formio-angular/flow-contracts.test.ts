@@ -508,31 +508,26 @@ describe('the resources sub-skill never conflates a resource name with a form pa
   });
 });
 
-// The `skills` CLI defines `--all` as shorthand for `--skill '*' --agent '*' -y`.
-// The bootstrap used to pass it alongside `-a <agent>`, which the shorthand
-// silently discards — every skill in the repository landed in every agent's
-// directory, not the one named skill in the one agent this session runs in.
-// The repository ships two skills and this flow needs one; the install names it,
-// previews the repository first, and never widens to the whole thing.
-describe('BOOTSTRAP installs one named Angular skill, never the repository', () => {
-  it('no document in the skill family passes --all to the skills CLI', () => {
-    expect(offenders((body) => /\s--all\b/.test(body))).toEqual([]);
+// The Angular CLI scaffolds the workspace. The skill used to install one of the
+// Angular team's skills first and follow it, which made a build depend on
+// instructions fetched mid-session; the CLI alone gives the shape later phases edit.
+describe('BOOTSTRAP scaffolds with the Angular CLI and installs no other skill', () => {
+  it('no document in the skill family installs a skill', () => {
+    expect(offenders((body) => /\bskills add\b|angular-new-app/.test(body))).toEqual([]);
   });
 
-  it('the install names angular-new-app and the agent, and previews the repository first', () => {
-    const body = doc('BOOTSTRAP.md');
-    expect(body).toContain('--skill angular-new-app');
-    expect(body).toContain('-a <agent>');
-    const preview = body.indexOf('--list');
-    const install = body.indexOf('--skill angular-new-app');
-    expect(preview).toBeGreaterThan(-1);
-    expect(preview).toBeLessThan(install);
+  it('runs a major-pinned CLI in the NgModule shape, without prompts', () => {
+    const command = doc('BOOTSTRAP.md').match(/^cd "<workspaceRoot>" && npx .*@angular\/cli.*$/m);
+    expect(command?.[0]).toContain('@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR> new');
+    for (const flag of ['--directory .', '--routing', '--no-standalone', '--defaults']) {
+      expect(command?.[0]).toContain(flag);
+    }
   });
 
-  it('the offer names one skill and no longer says every skill is installed', () => {
+  it("suggests the Angular team's skills to the user without acting on it", () => {
     const body = doc('BOOTSTRAP.md');
-    expect(body).toMatch(/exactly one skill|one skill, named|a single skill/i);
-    expect(body).not.toMatch(/installs every skill/i);
+    expect(body).toMatch(/For better results .*Angular team's own agent skills/);
+    expect(body).toMatch(/Do not install them/);
   });
 });
 

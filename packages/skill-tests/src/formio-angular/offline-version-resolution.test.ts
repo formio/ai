@@ -117,11 +117,12 @@ describe('Bootstrap degrades to the documented skip when it cannot be resolved',
   });
 });
 
-describe('Step 3 tolerates a major-only target version', () => {
-  it('says what to pass when the target version is a bare major', () => {
+describe('Step 3 needs only the major', () => {
+  it('names the CLI by the supported major, which a bare-major answer still supplies', () => {
     const body = bootstrap();
-    const step3 = body.slice(body.indexOf('**Angular version (critical):**'));
+    const step3 = body.slice(body.indexOf('## Step 3 —'), body.indexOf('## Step 4 —'));
 
-    expect(step3.slice(0, 1200)).toMatch(/bare major|major on its own|only a major/i);
+    expect(step3).toContain('@angular/cli@<FORMIO_ANGULAR_SUPPORTED_MAJOR>');
+    expect(step3).not.toContain('FORMIO_ANGULAR_TARGET_VERSION');
   });
 });

@@ -175,7 +175,7 @@ describe('sync:plugin-server', () => {
     expect(pkg.files).toEqual(['skills']);
   }, 30_000);
 
-  it('writes the tested closure as a flat v3 lockfile with registry URLs and hashes', () => {
+  it('writes the tested closure as a v3 lockfile with registry URLs and hashes', () => {
     const { plugin, args } = fixture();
 
     expect(sync(args).status).toBe(0);
@@ -231,7 +231,7 @@ describe('sync:plugin-server', () => {
     );
   }, 30_000);
 
-  it('fails, naming the package and writing nothing, when the closure splits a version', () => {
+  it('nests a second version under the package that needs it, as npm does', () => {
     const split = PNPM_LOCK.replace(
       "  '@scope/b@2.0.0(peer@1.0.0)':\n    dependencies:\n      peer: 1.0.0",
       "  '@scope/b@2.0.0(peer@1.0.0)':\n    dependencies:\n      peer: 1.0.0\n      c: 2.0.0"
@@ -243,11 +243,19 @@ describe('sync:plugin-server', () => {
       );
     const { plugin, args } = fixture(split);
 
-    const { status, output } = sync(args);
+    expect(sync(args).status).toBe(0);
 
-    expect(status).not.toBe(0);
-    expect(output).toMatch(/\bc\b.*1\.0\.0.*2\.0\.0|\bc\b.*2\.0\.0.*1\.0\.0/);
-    expect(fs.existsSync(path.join(plugin, 'package-lock.json'))).toBe(false);
+    const { packages } = readJson(path.join(plugin, 'package-lock.json'));
+    const versionsOfC = Object.entries(packages as Record<string, { version: string }>)
+      .filter(([key]) => key.endsWith('node_modules/c'))
+      .map(([key, entry]) => [key, entry.version]);
+    // `@scope/b` is the importer's first dependency, so its version is the shared one.
+    expect(versionsOfC).toEqual([
+      ['node_modules/a/node_modules/c', '1.0.0'],
+      ['node_modules/c', '2.0.0'],
+    ]);
+    expect(packages['node_modules/a/node_modules/c'].integrity).toBe('sha512-cccc');
+    expect(packages['node_modules/c'].integrity).toBe('sha512-c2');
   }, 30_000);
 
   it('refuses a package that does not come from the npm registry', () => {

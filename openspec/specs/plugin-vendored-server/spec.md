@@ -44,11 +44,11 @@ The closure SHALL be read from `pnpm-lock.yaml`, not re-resolved against the reg
 - **THEN** it succeeds without contacting any registry other than `https://registry.npmjs.org/`
 - **AND** the installed version of every package equals its lockfile entry
 
-#### Scenario: A split version fails generation
+#### Scenario: A split version is nested
 
 - **WHEN** the runtime closure resolves one package name to two versions
-- **THEN** generation exits non-zero naming that package
-- **AND** writes no lockfile
+- **THEN** the lockfile shares one from the root `node_modules`
+- **AND** nests the other under each package that pnpm resolved to it
 
 ### Requirement: One script writes the vendored files and checks them
 

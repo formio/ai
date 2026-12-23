@@ -119,11 +119,4 @@ describe('skill installs target the running client', () => {
 
     expect(offenders).toEqual([]);
   });
-
-  it('BOOTSTRAP.md documents the universal skills directory as the default', () => {
-    const { body } = skillDocument(BOOTSTRAP_MD);
-
-    expect(body).toContain('.agents/skills');
-    expect(body).toMatch(/detected client|client you are running|running client/i);
-  });
 });
