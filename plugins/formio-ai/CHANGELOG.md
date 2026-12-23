@@ -1,5 +1,11 @@
 # @formio/ai
 
+## 1.3.3
+
+### Patch Changes
+
+- b73735d: The Angular skill scaffolds a new workspace with the Angular CLI directly, at the major `@formio/angular` supports, and no longer offers to install another skill first.
+
 ## 1.3.2
 
 ### Patch Changes

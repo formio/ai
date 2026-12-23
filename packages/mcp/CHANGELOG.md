@@ -1,5 +1,11 @@
 # @formio/mcp
 
+## 1.1.2
+
+### Patch Changes
+
+- b73735d: Update the server's dependencies.
+
 ## 1.1.1
 
 ### Patch Changes

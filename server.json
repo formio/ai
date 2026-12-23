@@ -7,13 +7,13 @@
     "source": "github",
     "subfolder": "packages/mcp"
   },
-  "version": "1.1.1",
+  "version": "1.1.2",
   "websiteUrl": "https://form.io",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@formio/mcp",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "transport": {
         "type": "stdio"
       },

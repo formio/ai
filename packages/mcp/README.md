@@ -18,7 +18,7 @@ Run that way it waits for MCP traffic on stdin, which only tells you it starts c
 
 | Transport | Command | Compatible with |
 | --- | --- | --- |
-| stdio | `npx -y @formio/mcp@1.1.1` (or `node dist/stdio.js`) | Claude Code, Claude Desktop, Cursor, VS Code, GitHub Copilot CLI, Codex, Kiro, Antigravity, OpenCode, Cline, Devin Desktop, Zed — anything that speaks MCP over stdio |
+| stdio | `npx -y @formio/mcp@1.1.2` (or `node dist/stdio.js`) | Claude Code, Claude Desktop, Cursor, VS Code, GitHub Copilot CLI, Codex, Kiro, Antigravity, OpenCode, Cline, Devin Desktop, Zed — anything that speaks MCP over stdio |
 
 There is no HTTP or SSE transport. The server's only HTTP listener is the temporary browser-login page described under [Authentication](#authentication), which carries no MCP traffic.
 
@@ -31,7 +31,7 @@ The same stdio entry works everywhere, but the file it goes in **and the key it 
   "mcpServers": {
     "formio-mcp": {
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.1.1"],
+      "args": ["-y", "@formio/mcp@1.1.2"],
       "env": {
         "FORMIO_PROJECT_URL": "https://your-project.form.io"
       }
@@ -320,7 +320,7 @@ This is the one reference for the server's options. Every option is an environme
 
 A boolean is on for `1` or `true` in any case, and off for anything else.
 
-**Where a project comes from.** Each call resolves its project from three sources, narrowest scope first: a committed `formio.json` found by walking up from the caller's `cwd`, then the per-directory mapping `project_set` records for that `cwd` or its nearest mapped ancestor, then `FORMIO_PROJECT_URL` and `FORMIO_BASE_URL` in the environment. Mappings live in `~/.formio/projects.json`. The first source that names a project supplies both URLs, and halves are never combined across sources, so the environment applies only where no committed file or mapping names a project. Map a directory before any client connects with `npx -y @formio/mcp@1.1.1 project set --project-url <url> --cwd <path>` — the deployment is derived from the project URL wherever it can be, so add `--base-url <url>` only when the server says it cannot be determined. Add `--force` beside both URLs to record a pair the domain rules refuse — the one shape they cannot tell from a mistake is an internal deployment served from a `*.form.io` domain; it takes both URLs in the same call, is honoured on every later read, and is a shell-only flag the `project_set` tool does not have. `project set --reset --cwd <path>` clears a directory's entry, which is how a forced pair is un-forced: a write that leaves both halves untouched keeps the override, so there is nothing for an unforced re-record to change. `project get --cwd <path>` prints what resolves and which source won. It exits `0` when it resolved, `1` when nothing is mapped for that directory, `2` when the command could not answer (a usage error, a malformed URL, an unreadable `~/.formio/projects.json`), and `3` when a project resolved but its Base URL could not be determined — so a caller can tell "nothing here yet" from "this failed" from "half configured, and here is the one value missing". `project set --cwd <path>` exits `0` when the directory is ready to serve a call, `1` when a named value is still missing, `2` when the command could not answer, and `3` when the record WAS written and the directory still resolves no Base URL — a committed `formio.json` governs it and supplies none, so the remedy is an edit to that file rather than another write.
+**Where a project comes from.** Each call resolves its project from three sources, narrowest scope first: a committed `formio.json` found by walking up from the caller's `cwd`, then the per-directory mapping `project_set` records for that `cwd` or its nearest mapped ancestor, then `FORMIO_PROJECT_URL` and `FORMIO_BASE_URL` in the environment. Mappings live in `~/.formio/projects.json`. The first source that names a project supplies both URLs, and halves are never combined across sources, so the environment applies only where no committed file or mapping names a project. Map a directory before any client connects with `npx -y @formio/mcp@1.1.2 project set --project-url <url> --cwd <path>` — the deployment is derived from the project URL wherever it can be, so add `--base-url <url>` only when the server says it cannot be determined. Add `--force` beside both URLs to record a pair the domain rules refuse — the one shape they cannot tell from a mistake is an internal deployment served from a `*.form.io` domain; it takes both URLs in the same call, is honoured on every later read, and is a shell-only flag the `project_set` tool does not have. `project set --reset --cwd <path>` clears a directory's entry, which is how a forced pair is un-forced: a write that leaves both halves untouched keeps the override, so there is nothing for an unforced re-record to change. `project get --cwd <path>` prints what resolves and which source won. It exits `0` when it resolved, `1` when nothing is mapped for that directory, `2` when the command could not answer (a usage error, a malformed URL, an unreadable `~/.formio/projects.json`), and `3` when a project resolved but its Base URL could not be determined — so a caller can tell "nothing here yet" from "this failed" from "half configured, and here is the one value missing". `project set --cwd <path>` exits `0` when the directory is ready to serve a call, `1` when a named value is still missing, `2` when the command could not answer, and `3` when the record WAS written and the directory still resolves no Base URL — a committed `formio.json` governs it and supplies none, so the remedy is an edit to that file rather than another write.
 
 ### Restricting what the server can do
 
@@ -338,7 +338,7 @@ For example, an agent that may read a production project but never change it:
   "mcpServers": {
     "formio-mcp": {
       "command": "npx",
-      "args": ["-y", "@formio/mcp@1.1.1"],
+      "args": ["-y", "@formio/mcp@1.1.2"],
       "env": { "FORMIO_READ_ONLY": "true" }
     }
   }
@@ -382,7 +382,7 @@ A client's prompt depends on that client's settings, which change between releas
 
 ## CLI reference: `project get`, `project set` and `project logout`
 
-The `formio-mcp` binary (`npx -y @formio/mcp@1.1.1 project …`) reports what a directory resolves to and records a project for it before any client connects. `project logout` signs out of one deployment — the one the directory resolves to, exactly as `project get` resolves it, or the one `--base-url` names — by removing that deployment's cached token from `~/.formio/mcp-tokens.json` and leaving every other entry in place. A running server notices on its next call there and signs in again, so signing out or switching accounts needs no restart. These flags and exit codes are part of the 1.0 surface.
+The `formio-mcp` binary (`npx -y @formio/mcp@1.1.2 project …`) reports what a directory resolves to and records a project for it before any client connects. `project logout` signs out of one deployment — the one the directory resolves to, exactly as `project get` resolves it, or the one `--base-url` names — by removing that deployment's cached token from `~/.formio/mcp-tokens.json` and leaving every other entry in place. A running server notices on its next call there and signs in again, so signing out or switching accounts needs no restart. These flags and exit codes are part of the 1.0 surface.
 
 | Flag | Command | Meaning |
 | --- | --- | --- |
